@@ -1,9 +1,12 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Orb } from '../../components/Orb/Orb'
 import { SignatureFill } from '../../components/Orb/SignatureFill'
 import { tone } from '../../components/Orb/families'
 import { familyOf } from '../../components/PersonOrb/PersonOrb'
 import type { Moment } from '../LinhaDoTempo/moments'
+import { BOX, joins, slots } from './clusterLayout'
+import { ClusterFloor } from './ClusterFloor'
+import { useClusterLife } from './useClusterLife'
 import './MemoryCluster.css'
 
 export interface ClusterItem {
@@ -18,37 +21,41 @@ interface Props {
   onSelect: (id: string) => void
 }
 
-/** Slots in a 560×460 box: centre and diameter. The first two hold "neste dia", the rest recent moments. */
-const BOX = { w: 560, h: 460 }
-const slots = [
-  { x: 262, y: 236, d: 200 },
-  { x: 404, y: 144, d: 148 },
-  { x: 150, y: 134, d: 112 },
-  { x: 376, y: 322, d: 96 },
-  { x: 154, y: 322, d: 80 },
-  { x: 274, y: 362, d: 64 },
-]
-
 /**
- * The opening moment: memories as overlapping glass, sized by how much they
- * matter today. Glass carries no text; the caption below names what the
- * pointer or focus is on, and choosing one opens it beside the cluster.
+ * The opening moment: memories as a dense body of glass, sized by how much they
+ * matter today, the nearer ones larger and in front. Memories that share a
+ * person and touch are joined by a liquid neck. Glass carries no text; the
+ * caption below names what the pointer or focus is on, and choosing one opens
+ * it beside the cluster. The chosen one swells and takes the light.
  */
+/** the settle-in plays on the first visit of the session only */
+let entered = false
+
 export function MemoryCluster({ items, selectedId, onSelect }: Props) {
+  const [settled] = useState(() => entered)
+  useEffect(() => {
+    entered = true
+  }, [])
   const [hovered, setHovered] = useState<string | null>(null)
+  const box = useRef<HTMLDivElement>(null)
   const shown = items.find((i) => i.moment.id === hovered)
+  const placed = items.slice(0, slots.length)
+  const pairs = useMemo(() => joins(items.slice(0, slots.length).map((i) => i.moment)), [items])
+  useClusterLife(box, pairs)
+  const family = (i: number) => familyOf(placed[i].moment.personIds[0])
   return (
-    <div className="cluster">
-      <div className="cluster__box" role="group" aria-label="Lembranças">
-        {items.slice(0, slots.length).map((item, i) => {
+    <div className={`cluster ${settled ? 'is-settled' : ''}`}>
+      <div className="cluster__box" role="group" aria-label="Lembranças" ref={box}>
+        <ClusterFloor families={placed.map((_, i) => family(i))} pairs={pairs} selected={placed.findIndex((i) => i.moment.id === selectedId)} />
+        {placed.map((item, i) => {
           const s = slots[i]
-          const family = familyOf(item.moment.personIds[0])
           const selected = item.moment.id === selectedId
           const style = {
             left: `${(s.x / BOX.w) * 100}%`,
             top: `${(s.y / BOX.h) * 100}%`,
             '--d': `${(s.d / BOX.w) * 100}cqw`,
             '--i': i,
+            zIndex: selected ? slots.length + 1 : slots.length - i,
           } as CSSProperties
           return (
             <button
@@ -56,7 +63,7 @@ export function MemoryCluster({ items, selectedId, onSelect }: Props) {
               type="button"
               aria-pressed={selected}
               aria-label={`${item.when}: ${item.moment.title}`}
-              className={`cluster__orb ${selected ? 'is-selected' : ''}`}
+              className={`cluster__orb rm-fade ${selected ? 'is-selected' : ''}`}
               style={style}
               onClick={() => onSelect(item.moment.id)}
               onPointerEnter={() => setHovered(item.moment.id)}
@@ -64,9 +71,11 @@ export function MemoryCluster({ items, selectedId, onSelect }: Props) {
               onFocus={() => setHovered(item.moment.id)}
               onBlur={() => setHovered(null)}
             >
-              <Orb size={s.d} glow={tone(family, 2)} interactive lens={selected} tracking={selected} style={{ '--s': 'var(--d)' } as CSSProperties}>
-                <SignatureFill seed={item.moment.id} family={family} kind="memory" />
-              </Orb>
+              <span className="cluster__drift" data-drift>
+                <Orb size={s.d} glow={tone(family(i), 2)} interactive style={{ '--s': 'var(--d)' } as CSSProperties}>
+                  <SignatureFill seed={item.moment.id} family={family(i)} kind="memory" />
+                </Orb>
+              </span>
             </button>
           )
         })}

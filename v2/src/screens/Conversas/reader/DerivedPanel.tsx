@@ -19,7 +19,7 @@ export function DerivedPanel({ info, selectedId, onSelect, onClear }: Props) {
   return (
     <aside className="dpanel" aria-label={message ? 'Desta mensagem' : 'Desta conversa'}>
       {message ? (
-        <div className="dpanel__content" key={message.id}>
+        <div className="dpanel__content">
           <header className="dpanel__head">
             <div>
               <h2>Desta mensagem</h2>

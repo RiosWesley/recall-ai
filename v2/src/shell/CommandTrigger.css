@@ -18,8 +18,10 @@
   -webkit-app-region: no-drag;
 }
 
-.cmdtrigger__hint:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .cmdtrigger__hint:hover {
+    color: var(--ink);
+  }
 }
 
 kbd {

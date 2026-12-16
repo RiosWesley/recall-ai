@@ -1,5 +1,4 @@
 .mnode {
-  --lift: 0px;
   position: absolute;
   left: var(--x);
   top: var(--line);
@@ -12,8 +11,7 @@
 }
 
 .mnode--lifted {
-  --lift: var(--lift-h);
-  /* its thread runs behind the orb that already sits on that day */
+  /* it rests behind and above the orb that already sits near that day */
   z-index: 0;
 }
 
@@ -44,6 +42,8 @@
 .mnode__orb {
   display: grid;
   border-radius: 50%;
+  /* depth while scrubbing (useScrubDepth): near orbs lead, far ones trail */
+  translate: calc(var(--v, 0) * var(--depth) * 0.9px) 0;
   transition: transform var(--dur-2) var(--ease-out);
 }
 
@@ -66,10 +66,14 @@
   z-index: 2;
 }
 
-.mnode.is-selected .mnode__orb {
-  box-shadow:
-    0 0 0 4px var(--canvas),
-    0 0 0 6px var(--accent);
+/* the open moment is shown by the material: it swells toward you and takes the full light */
+.mnode.is-selected .orb__body {
+  transform: scale(1.1);
+  transition: transform var(--dur-delight) var(--ease-spring);
+}
+
+.mnode.is-selected .orb__shadow {
+  transform: scale(1.12, 1.2) translateY(3%);
 }
 
 .mnode.is-selected .mnode__title {
@@ -133,4 +137,14 @@
   font-size: var(--fs-label);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
+}
+
+/* short windows: a big moment's title can reach the month ruler; it masks the ruler instead of mixing with it */
+@media (max-height: 760px) {
+  .mnode--below .mnode__label {
+    z-index: 1;
+    padding: 0 var(--sp-1) 2px;
+    border-radius: var(--r-xs);
+    background: var(--canvas);
+  }
 }

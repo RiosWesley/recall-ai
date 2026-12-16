@@ -67,9 +67,15 @@
   border-top: 1px solid var(--line);
 }
 
-.graph__zoom button:hover {
-  background: var(--wash);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .graph__zoom button:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
+}
+
+.graph__zoom button:active {
+  scale: 0.97;
 }
 
 .graph__zoom button:focus-visible {

@@ -1,5 +1,7 @@
 .inicio {
   height: 100%;
+  /* the cluster may bleed past the left edge; it never scrolls sideways */
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -7,14 +9,27 @@
 .inicio__inner {
   max-width: 1320px;
   margin: 0 auto;
-  padding: var(--sp-4) var(--sp-7) var(--sp-6);
+  /* the scroll end clears the "+" bead that rises out of the nav */
+  padding: var(--sp-2) var(--sp-7) var(--sp-4);
 }
 
 .inicio__hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(400px, 1fr);
   align-items: center;
-  gap: var(--sp-6);
+  gap: var(--sp-5);
+}
+
+/* the cluster runs into the page margin, so it reads as a body larger than its column */
+.inicio__hero .cluster {
+  margin-left: calc(var(--sp-7) * -1.5);
+  width: calc(100% + var(--sp-7) * 1.5);
+}
+
+/* every orb is sized in cqw of this box: capping its width by the height left
+   after the band keeps the hero and the row below on one screen */
+.inicio__hero .cluster__box {
+  max-width: min(720px, calc((100dvh - var(--titlebar-h) - var(--dock-h) - 272px) * 640 / 540));
 }
 
 .inicio__story {
@@ -24,15 +39,15 @@
 }
 
 .inicio__story .t-display {
-  margin-bottom: var(--sp-4);
+  margin-bottom: var(--sp-3);
 }
 
 .inicio__band {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
   gap: var(--sp-7);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-4);
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
   border-top: 1px solid var(--line);
 }
 

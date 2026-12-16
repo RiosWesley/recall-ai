@@ -76,7 +76,7 @@ export function BuscarScreen() {
 
   return (
     <div className="buscar">
-      <SearchRail filters={filters} onChange={(patch) => set(patch)} />
+      <SearchRail filters={filters} onChange={(patch) => set(patch)} people={Boolean(result)} />
       <section className="buscar__main" aria-label="Resultados">
         <div className="buscar__column">
           <SearchField
@@ -87,7 +87,7 @@ export function BuscarScreen() {
             activeId={result && passages[active] ? `res-${passages[active].key}` : undefined}
           />
           {!result ? (
-            <SearchStart onPick={(v) => set({ q: v }, true)} />
+            <SearchStart onPick={(v) => set({ q: v }, true)} person={filters.pessoa} onPerson={(pessoa) => set({ pessoa })} />
           ) : (
             <>
               {(result.hitCount > 0 || !meaningReady) && <ResultsBar result={result} order={order} meaningReady={meaningReady} onChange={(patch) => set(patch)} />}

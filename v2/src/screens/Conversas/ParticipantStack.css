@@ -4,13 +4,17 @@
   flex: none;
 }
 
-.pstack__item {
+.pstack__chain {
   position: relative;
   display: inline-flex;
+  gap: var(--gap);
 }
 
-.pstack__item + .pstack__item {
-  margin-left: var(--o);
+.pstack__necks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
 }
 
 .pstack__more {

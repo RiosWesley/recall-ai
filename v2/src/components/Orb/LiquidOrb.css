@@ -1,0 +1,107 @@
+.lq-host {
+  display: inline-grid;
+}
+
+.lq {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  /* the empty part of the glass: a pale breath of the family */
+  background: radial-gradient(circle at 40% 30%, var(--lq-1), color-mix(in oklab, var(--lq-1) 70%, var(--lq-2)));
+}
+
+/* wider than the orb so a tipped surface never shows its ends */
+.lq__tilt {
+  position: absolute;
+  inset: 0 -30%;
+  transform-origin: 50% 60%;
+}
+
+/* the level: the surface sits at the top of this box, which travels by transform only */
+.lq__rise {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc((1 - var(--lq)) * 100% - 3%));
+  transition: transform 900ms var(--ease-out);
+  /* a fresh mount pours in from empty (rare, so it may take its time) */
+  animation: lq-pour 1100ms var(--ease-out) backwards;
+}
+
+/* light the ball focuses through the liquid: a soft pool low on the far side; it rides the level, never the waves */
+.lq__rise::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 0;
+  height: 100%;
+  background: radial-gradient(ellipse 34% 22% at 60% 78%, color-mix(in oklab, var(--lq-1) 55%, transparent), transparent);
+  pointer-events: none;
+}
+
+.lq.is-settled .lq__rise {
+  animation: none;
+}
+
+@keyframes lq-pour {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.lq__wave {
+  position: absolute;
+  left: 0;
+  top: -4%;
+  width: 200%;
+  height: 130%;
+  overflow: visible;
+}
+
+.lq__wave--back {
+  left: -60%;
+  opacity: 0.55;
+  top: -6%;
+}
+
+.lq__meniscus {
+  fill: none;
+  stroke: var(--lq-2);
+  stroke-opacity: 0.9;
+  stroke-width: 6;
+  transform: translateY(5px);
+}
+
+.lq__crest {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.75;
+  stroke-width: 1.5;
+}
+
+/* rolling waves mean "working"; a calm, full or paused glass is flat and still */
+.lq.is-running .lq__wave--front {
+  animation: lq-roll 5.2s linear infinite;
+}
+
+.lq.is-running .lq__wave--back {
+  animation: lq-roll 8.4s linear infinite reverse;
+}
+
+@keyframes lq-roll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq__rise {
+    animation: none;
+    transition: none;
+  }
+
+  .lq.is-running .lq__wave {
+    animation: none;
+  }
+}

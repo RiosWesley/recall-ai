@@ -11,6 +11,8 @@ import { SourceList } from './SourceList'
 import { CopyButton } from './CopyButton'
 import { EngineNote } from './EngineNote'
 import { AskField } from './AskField'
+import { LiquidOrb } from '../../components/Orb/LiquidOrb'
+import { familyOf } from '../../components/PersonOrb/PersonOrb'
 import './AnswerView.css'
 
 interface Props {
@@ -41,6 +43,11 @@ export function AnswerView({ answer, stream, cited, onCite, onAsk }: Props) {
   const { phase, progress, skip } = useAnswerStream(answer.question, stream, answer.kind === 'resposta')
   const [hot, setHot] = useState<number[]>([])
   const done = phase === 'pronta'
+  const lead = useMemo(() => {
+    const tally = new Map<string, number>()
+    for (const id of ids) tally.set(messageById.get(id)!.senderId, (tally.get(messageById.get(id)!.senderId) ?? 0) + 1)
+    return [...tally].sort((a, b) => b[1] - a[1])[0]?.[0]
+  }, [ids])
   const cite = (n: number) => onCite(n === cited ? undefined : n)
   const sourcesTitle = answer.kind === 'resposta' ? 'Fontes' : answer.kind === 'contagem' ? 'Mensagens contadas' : 'Mensagens mais próximas'
 
@@ -48,6 +55,10 @@ export function AnswerView({ answer, stream, cited, onCite, onAsk }: Props) {
     <div className={`aview aview--${answer.kind} ${ids.length ? 'aview--sources' : ''}`}>
       <article className="aview__answer">
         <header className="aview__head">
+          {/* the answer's glass fills from its sources as it is read and written, in the colour of whoever said most; no sources, no liquid */}
+          <span className="aview__vessel" aria-hidden>
+            <LiquidOrb size={88} level={!lead ? 0.06 : phase === 'lendo' ? 0.14 : 0.14 + progress * 0.7} family={lead ? familyOf(lead) : 'noir'} running={!done && Boolean(lead)} />
+          </span>
           {/* the live status takes the date's place, so nothing moves when it finishes */}
           {done ? (
             <p className="t-label aview__when">{answer.askedAt && !stream ? `Perguntado ${formatRelative(answer.askedAt)}` : 'Agora'}</p>

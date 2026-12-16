@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Glyph, type GlyphName } from '../kit/Glyph'
 import './EngineChoice.css'
 
@@ -10,11 +11,13 @@ const options: { id: Engine; icon: GlyphName; title: string; body?: string; tag?
   { id: 'nuvem', icon: 'cloud', title: 'Nuvem, com sua chave', body: 'Algum texto sai daqui' },
 ]
 
-/** Three engines as one native radio group drawn as cards. */
+/** Three engines as one native radio group drawn as cards; the chosen one lifts and the frame glides to it. */
 export function EngineChoice({ value, onChange }: { value: Engine; onChange: (e: Engine) => void }) {
   return (
-    <fieldset className="aj-engines">
+    <fieldset className="aj-engines" style={{ '--i': options.findIndex((o) => o.id === value) } as CSSProperties}>
       <legend className="visually-hidden">Onde a IA roda</legend>
+      {/* one frame for the choice, gliding to the card you pick */}
+      <span className="aj-engines__frame" aria-hidden />
       {options.map((o) => (
         <label key={o.id} className={`aj-engine ${value === o.id ? 'is-on' : ''}`}>
           <input type="radio" name="aj-engine" value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} />

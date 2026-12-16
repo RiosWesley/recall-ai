@@ -10,6 +10,8 @@ import './SearchRail.css'
 interface Props {
   filters: Filters
   onChange: (patch: ParamPatch) => void
+  /** the small picker; before a search the people fill the stage instead */
+  people: boolean
 }
 
 const senders = [
@@ -19,7 +21,7 @@ const senders = [
 ] as const
 
 /** Left column: title and the filters that narrow where the search looks. */
-export function SearchRail({ filters, onChange }: Props) {
+export function SearchRail({ filters, onChange, people }: Props) {
   const period = periods.find((p) => p.de === filters.de && p.ate === filters.ate)
   const hasFilters = Boolean(filters.pessoa || filters.conversa || filters.de || filters.ate || filters.enviou)
   return (
@@ -29,7 +31,7 @@ export function SearchRail({ filters, onChange }: Props) {
       </p>
       <h1 className="t-display">Buscar</h1>
 
-      <PersonPicker value={filters.pessoa} onChange={(pessoa) => onChange({ pessoa })} />
+      {people && <PersonPicker value={filters.pessoa} onChange={(pessoa) => onChange({ pessoa })} />}
 
       <label className="srail__select">
         <span className="visually-hidden">Conversa</span>

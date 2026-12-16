@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon/Icon'
 import { formatRelative, plural } from '../../lib/format'
 import { search } from './search/engine'
 import { exampleSearches, recentSearches } from './search/examples'
+import { PeopleField } from './PeopleField'
 import './SearchStart.css'
 
 const counted = (q: string) => search(q, {})
@@ -10,10 +11,18 @@ const recent = recentSearches.map((r) => ({ ...r, count: counted(r.q).hitCount }
 const examples = exampleSearches.map((q) => ({ q, ...counted(q).byVia }))
 const indexing = data.jobs.find((j) => j.kind === 'embeddings' && j.status === 'em-andamento')
 
-/** Before typing: recent searches, and examples that show what meaning search finds. */
-export function SearchStart({ onPick }: { onPick: (q: string) => void }) {
+interface Props {
+  onPick: (q: string) => void
+  person?: string
+  onPerson: (id: string | undefined) => void
+}
+
+/** Before typing: the people to search among, recent searches, and examples that show what meaning search finds. */
+export function SearchStart({ onPick, person, onPerson }: Props) {
   return (
     <div className="sstart">
+      <PeopleField value={person} onChange={onPerson} />
+      <div className="sstart__side">
       <section aria-labelledby="sstart-recent">
         <h2 id="sstart-recent" className="sstart__title">
           Buscas recentes
@@ -51,6 +60,7 @@ export function SearchStart({ onPick }: { onPick: (q: string) => void }) {
         </ul>
       </section>
 
+      </div>
       {indexing && (
         <p className="sstart__foot">
           {indexing.label.replace('Indexando ', '')} ainda não entra na busca pelo significado ({Math.round(indexing.progress * 100)}%)

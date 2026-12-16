@@ -1,6 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { Orb } from '../../../components/Orb/Orb'
-import { Glyph } from '../../Ajustes/kit/Glyph'
+import { LiquidOrb } from '../../../components/Orb/LiquidOrb'
 import './DropZone.css'
 
 interface Props {
@@ -8,7 +7,7 @@ interface Props {
   onFiles: (names: string[]) => void
 }
 
-/** The screen's focal point: one glass bead to choose files, the whole card accepts a drop. */
+/** The screen's focal point: an empty glass to choose files with; the whole card accepts a drop. */
 export function DropZone({ onFiles }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
@@ -43,12 +42,8 @@ export function DropZone({ onFiles }: Props) {
         <rect />
       </svg>
       <button type="button" className="imp-drop__bead" onClick={() => input.current?.click()} aria-describedby="imp-drop-hint">
-        <Orb size={84} intensity="clear" interactive glow="var(--fam-noir-2)" lens={false}>
-          <span className="imp-drop__pearl" />
-        </Orb>
-        <span className="imp-drop__icon">
-          <Glyph name="upload" size={28} />
-        </span>
+        {/* an empty glass waiting to be filled; a file dragged over it starts the pour */}
+        <LiquidOrb size={168} level={over ? 0.34 : 0.1} family="noir" running={over} tracking />
         <span className="visually-hidden">Escolher arquivos</span>
       </button>
       <p className="imp-drop__title">{over ? 'Pode soltar' : 'Solte os arquivos aqui'}</p>

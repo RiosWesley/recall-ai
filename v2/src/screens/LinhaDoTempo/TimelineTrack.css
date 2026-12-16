@@ -20,8 +20,8 @@
 
 .track__strip {
   /* the line sits a little under the middle: lifted orbs and their labels need the room above */
-  --line: calc((100% - 36px) * 0.56);
-  --lift-h: 92px;
+  /* never so high that a lifted moment's title leaves the stage */
+  --line: max(calc((100% - 36px) * 0.56), 200px);
   position: absolute;
   top: 0;
   bottom: 0;
@@ -34,10 +34,4 @@
   left: 0;
   top: var(--line);
   translate: 0 -50%;
-}
-
-@media (max-height: 760px) {
-  .track__strip {
-    --lift-h: 72px;
-  }
 }

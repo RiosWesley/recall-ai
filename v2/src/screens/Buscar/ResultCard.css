@@ -1,4 +1,5 @@
 .rcard {
+  position: relative;
   display: grid;
   gap: var(--sp-2);
   padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
@@ -65,4 +66,17 @@
 .rcard__thread {
   display: grid;
   gap: 6px;
+}
+
+/* the passage hangs from its sender: a liquid line in their colour runs from the head
+   down behind the orbs of the matched messages, fading into the context */
+.rcard::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 14px;
+  bottom: 18px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(var(--who-deep), var(--who) 40%, color-mix(in oklab, var(--who) 10%, transparent));
 }

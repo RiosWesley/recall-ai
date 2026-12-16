@@ -1,5 +1,11 @@
 .prc-now {
   display: grid;
+  gap: var(--sp-5);
+}
+
+/* what comes after stays a flat card; the glass and its numbers stand on the canvas */
+.prc-now .prc-next {
+  border-top: 0;
   border-radius: var(--r-lg);
   background: var(--paper);
   box-shadow: var(--sh-1);
@@ -10,12 +16,12 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--sp-7);
-  padding: var(--sp-6) var(--sp-6) var(--sp-5);
 }
 
+/* the glass leans into the gutter, so it reads larger than the column it sits in */
 .prc-now__orb {
   display: grid;
-  padding-left: var(--sp-2);
+  margin-left: calc(var(--sp-5) * -1);
 }
 
 .prc-now.is-paused .prc-now__orb {
@@ -30,7 +36,7 @@
 }
 
 .prc-now__chat {
-  font-size: 28px;
+  font-size: var(--fs-h1);
   font-weight: var(--w-medium);
   letter-spacing: var(--track-head);
   line-height: var(--lh-head);
@@ -43,7 +49,7 @@
 }
 
 .prc-now__count strong {
-  font-size: var(--fs-h1);
+  font-size: var(--fs-display);
   font-weight: var(--w-medium);
   letter-spacing: var(--track-display);
   line-height: 1;

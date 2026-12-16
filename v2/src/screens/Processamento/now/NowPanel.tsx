@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'react'
 import { chatById } from '../../../fixtures/index.ts'
 import { circleFamily } from '../../../components/Orb/families'
 import { navigate } from '../../../router/useHashRoute'
 import { Glyph } from '../../Ajustes/kit/Glyph'
-import { LiquidOrb } from '../LiquidOrb'
+import { LiquidOrb } from '../../../components/Orb/LiquidOrb'
 import { eta, kinds, minutesLeft, type Work } from '../queue'
 import { NextUp } from './NextUp'
 import './NowPanel.css'
@@ -12,7 +13,7 @@ interface Props {
   next: Work[]
 }
 
-/** The focal point: the one job in focus as a filling bead, its numbers beside it. */
+/** The focal point: the one job in focus as a large glass filling with its family's liquid, its numbers beside it on the canvas. */
 export function NowPanel({ work, next }: Props) {
   const chat = chatById.get(work.chatId)!
   const info = kinds[work.kind]
@@ -22,7 +23,7 @@ export function NowPanel({ work, next }: Props) {
     <section className={`prc-now ${paused ? 'is-paused' : ''}`} aria-labelledby="prc-now-title">
       <div className="prc-now__main">
         <div className="prc-now__orb">
-          <LiquidOrb size={152} level={work.done / work.total} family={circleFamily[chat.circle]} running={!paused} tracking />
+          <LiquidOrb size={320} style={{ '--s': 'clamp(200px, 22vw, 320px)' } as CSSProperties} level={work.done / work.total} family={circleFamily[chat.circle]} running={!paused} tracking />
         </div>
         <div className="prc-now__text">
           <p className="t-label">

@@ -35,6 +35,8 @@
 /* bottom padding clears the "+" bead that rises out of the nav bar */
 .rk-frame__inner {
   max-width: 1080px;
+  /* in a wide window the stage centres in the room it has, instead of leaving a band empty on the right */
+  margin-inline: auto;
   padding: var(--sp-7) var(--sp-7) var(--sp-8) var(--sp-5);
   animation: rk-settle var(--dur-2) var(--ease-out);
 }
@@ -48,7 +50,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rk-frame__inner {
-    animation-name: rk-fade;
+    animation: rk-fade var(--dur-fade) var(--ease-out);
   }
 
   @keyframes rk-fade {

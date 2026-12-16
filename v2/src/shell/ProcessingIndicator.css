@@ -7,11 +7,19 @@
   border-radius: var(--r-pill);
   font-size: var(--fs-label);
   color: var(--ink-2);
-  transition: background var(--dur-1);
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
 }
 
-.proc:hover {
-  background: var(--wash);
+@media (hover: hover) and (pointer: fine) {
+  .proc:hover {
+    background: var(--wash);
+  }
+}
+
+.proc:active {
+  transform: scale(0.97);
 }
 
 .proc__level {

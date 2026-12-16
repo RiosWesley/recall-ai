@@ -4,7 +4,7 @@
   justify-items: center;
   align-content: center;
   gap: var(--sp-2);
-  min-height: 320px;
+  min-height: 360px;
   padding: var(--sp-6) var(--sp-6) var(--sp-6);
   border-radius: var(--r-lg);
   background: var(--paper);
@@ -56,25 +56,6 @@
 
 .imp-drop__bead:focus-visible {
   border-radius: 50%;
-}
-
-.imp-drop__pearl {
-  background: linear-gradient(135deg, var(--fam-noir-1) 30%, var(--fam-champagne-1) 46%, var(--fam-noir-2) 78%, var(--fam-noir-3) 120%);
-}
-
-.imp-drop__icon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-  pointer-events: none;
-  transition: transform var(--dur-2) var(--ease-out);
-}
-
-/* the bead leans toward the file being dragged in */
-.imp-drop.is-over .imp-drop__icon {
-  transform: translateY(-3px);
 }
 
 .imp-drop.is-over .orb__body {

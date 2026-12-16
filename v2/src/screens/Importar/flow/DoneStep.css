@@ -3,25 +3,49 @@
   gap: var(--sp-6);
 }
 
-.imp-done__cast {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 0;
-  height: 196px;
+.imp-cast {
+  position: relative;
+  justify-self: center;
+}
+
+.imp-cast__necks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* the liquid runs once everyone has landed */
+  animation: imp-necks var(--dur-delight) var(--ease-out) 420ms backwards;
+}
+
+@keyframes imp-necks {
+  from {
+    opacity: 0;
+  }
+}
+
+.imp-cast__list {
   margin: 0;
-  padding: 0 0 var(--sp-2);
+  padding: 0;
   list-style: none;
 }
 
-.imp-done__who {
+.imp-cast__who {
+  position: absolute;
   display: grid;
   justify-items: center;
-  align-content: end;
-  gap: 4px;
-  width: 104px;
-  translate: 0 var(--lift);
+  gap: var(--sp-2);
+  translate: -50% -50%;
   animation: imp-pour var(--dur-delight) var(--ease-spring) var(--delay) backwards;
+}
+
+/* the name hangs under the orb without moving its centre */
+.imp-cast__name {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
 }
 
 /* rare delight: each orb leaves the middle of the row and springs to its seat */
@@ -35,16 +59,14 @@
   }
 }
 
-.imp-done.is-skipped .imp-done__who,
+.imp-done.is-skipped .imp-cast__who,
+.imp-done.is-skipped .imp-cast__necks,
 .imp-done.is-skipped .imp-done__text {
   animation: none;
 }
 
-.imp-done__name {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-small);
-  font-weight: var(--w-semibold);
-  white-space: nowrap;
+.imp-done__text {
+  animation: none;
 }
 
 .imp-done__text {
@@ -124,9 +146,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .imp-done__who,
+  .imp-cast__who,
+  .imp-cast__necks,
   .imp-done__text {
-    animation: imp-done-fade var(--dur-1) linear backwards;
+    animation: imp-done-fade var(--dur-fade) var(--ease-out) backwards;
   }
 
   @keyframes imp-done-fade {

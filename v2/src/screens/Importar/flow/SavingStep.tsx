@@ -3,7 +3,7 @@ import { navigate } from '../../../router/useHashRoute'
 import { circleFamily } from '../../../components/Orb/families'
 import { plural } from '../../../lib/format'
 import { Glyph } from '../../Ajustes/kit/Glyph'
-import { LiquidOrb } from '../../Processamento/LiquidOrb'
+import { LiquidOrb } from '../../../components/Orb/LiquidOrb'
 import { chatStats, detected, focus } from '../scenario'
 import { goStep } from '../steps'
 import { StepActions, StepHead } from './StepHead'
@@ -66,7 +66,7 @@ export function SavingStep() {
 
       <div className="imp-saving">
         <div className="imp-saving__orb">
-          <LiquidOrb size={132} level={stored / total} family={circleFamily[focus.circle]} running={!done} />
+          <LiquidOrb size={220} level={stored / total} family={circleFamily[focus.circle]} running={!done} />
           <p className="imp-saving__count rk-num" aria-live="polite">
             <strong>{stored}</strong> de {total}
           </p>

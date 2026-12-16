@@ -1,0 +1,82 @@
+.pfield {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pfield__box {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 640 / 420;
+}
+
+.pfield__necks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.pfield__orb {
+  position: absolute;
+  display: grid;
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.pfield__orb:focus-visible {
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+/* a pick is shown by the material: the chosen one swells toward you, the others step back */
+.pfield__orb.is-selected {
+  z-index: 1;
+}
+
+.pfield__orb.is-selected .orb__body {
+  transform: scale(1.12);
+  transition: transform var(--dur-delight) var(--ease-spring);
+}
+
+.pfield.has-selection .pfield__orb:not(.is-selected) {
+  opacity: 0.4;
+}
+
+.pfield.has-selection .pfield__necks {
+  opacity: 0.35;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pfield.has-selection .pfield__orb:not(.is-selected):hover {
+    opacity: 1;
+  }
+}
+
+.pfield__caption {
+  min-height: 20px;
+  margin-top: var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.pfield__caption strong {
+  margin-right: var(--sp-1);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfield__orb.is-selected .orb__body {
+    transition: none;
+  }
+}

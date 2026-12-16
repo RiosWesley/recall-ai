@@ -3,6 +3,7 @@ import { NOW } from '../../fixtures/index.ts'
 import { ago } from '../LinhaDoTempo/moments'
 import { useHashRoute } from '../../router/useHashRoute'
 import { MemoryCluster, type ClusterItem } from './MemoryCluster'
+import { slots } from './clusterLayout'
 import { FeaturedMemory } from './FeaturedMemory'
 import { RecentImport } from './RecentImport'
 import { PeoplePulse } from './PeoplePulse'
@@ -26,7 +27,7 @@ export function InicioScreen() {
 function InicioHome() {
   const { remembered, items } = useMemo(() => {
     const remembered = onThisDay()
-    const recent = recentMoments(new Set(remembered.map((r) => r.moment.id)), 6 - remembered.length)
+    const recent = recentMoments(new Set(remembered.map((r) => r.moment.id)), slots.length - remembered.length)
     const items: ClusterItem[] = [
       ...remembered.map((r) => ({ moment: r.moment, when: yearsAgo(r.yearsAgo) })),
       ...recent.map((m) => ({ moment: m, when: capital(ago(m.date)) })),

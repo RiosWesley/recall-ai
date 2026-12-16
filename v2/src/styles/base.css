@@ -81,8 +81,10 @@ p {
   max-width: 52ch;
 }
 
+/* reduced motion: nothing travels. Elements marked .rm-fade keep their own short fade
+   (their reduced-motion branch already removed the movement) */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.rm-fade),
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
@@ -99,7 +101,7 @@ p {
 
 /* Ctrl+K: the bead stretches into the palette fast enough to never be in the way */
 ::view-transition-group(command) {
-  animation-duration: 140ms;
+  animation-duration: var(--dur-press);
 }
 
 ::view-transition-old(root),

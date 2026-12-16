@@ -1,4 +1,7 @@
+import type { CSSProperties } from 'react'
 import { chatById } from '../../fixtures/index.ts'
+import { tone } from '../../components/Orb/families'
+import { familyOf } from '../../components/PersonOrb/PersonOrb'
 import { Icon } from '../../components/Icon/Icon'
 import { formatDate } from '../../lib/format'
 import { conversaPath, type Passage } from './search/engine'
@@ -16,6 +19,8 @@ interface Props {
 export function ResultCard({ passage, terms, active, onHover }: Props) {
   const chat = chatById.get(passage.chatId)!
   const day = passage.at.slice(0, 10)
+  // whose words these are: the first matched sender's colour runs down the passage
+  const lead = passage.messages.find((m) => passage.hits.has(m.id)) ?? passage.messages[0]
   return (
     <a
       id={`res-${passage.key}`}
@@ -23,6 +28,7 @@ export function ResultCard({ passage, terms, active, onHover }: Props) {
       aria-selected={active}
       href={`#${conversaPath(passage.chatId, passage.key)}`}
       className={`rcard ${active ? 'is-active' : ''}`}
+      style={{ '--who': tone(familyOf(lead.senderId), 2), '--who-deep': tone(familyOf(lead.senderId), 3) } as CSSProperties}
       onMouseEnter={onHover}
     >
       <header className="rcard__head">

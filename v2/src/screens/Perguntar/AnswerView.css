@@ -45,7 +45,15 @@
 
 .aview__head {
   display: grid;
-  gap: var(--sp-1);
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sp-5);
+  row-gap: var(--sp-1);
+}
+
+.aview__vessel {
+  display: grid;
+  grid-row: 1 / span 2;
+  align-self: center;
 }
 
 /* same height as the live status it replaces */

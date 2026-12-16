@@ -26,7 +26,7 @@ export function ScreenFrame({ label, title, aside, children, stageKey, stageLabe
         {aside}
       </aside>
       <section className="rk-frame__stage" aria-label={stageLabel}>
-        <div className="rk-frame__inner" key={stageKey}>
+        <div className="rk-frame__inner rm-fade" key={stageKey}>
           {children}
         </div>
       </section>

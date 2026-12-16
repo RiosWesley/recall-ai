@@ -3,13 +3,13 @@
   gap: var(--sp-2);
   max-width: 520px;
   /* switching memory: the text settles, it never slides across */
-  animation: featured-in var(--dur-2) var(--ease-out);
+  animation: featured-in var(--dur-1) var(--ease-out);
 }
 
 @keyframes featured-in {
   from {
-    opacity: 0.2;
-    transform: translateY(6px);
+    opacity: 0.5;
+    transform: translateY(4px);
   }
 }
 

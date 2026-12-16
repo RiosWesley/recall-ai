@@ -16,6 +16,20 @@ const right = destinations.slice(5)
 export function NavBar({ active }: { active: string }) {
   const nav = useRef<HTMLElement>(null)
   const [dropX, setDropX] = useState<number>()
+  const drop = useRef<HTMLSpanElement>(null)
+  const lastX = useRef<number>(undefined)
+
+  // the droplet is liquid: it stretches along its path and pulls back round as it lands
+  useLayoutEffect(() => {
+    const from = lastX.current
+    lastX.current = dropX
+    if (from === undefined || dropX === undefined || from === dropX || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const stretch = Math.min(2.6, 1 + Math.abs(dropX - from) / 120)
+    drop.current?.firstElementChild?.animate(
+      [{ transform: 'none' }, { transform: `scale(${stretch}, ${1 / Math.sqrt(stretch)})`, offset: 0.35 }, { transform: 'none' }],
+      { duration: 250, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    )
+  }, [dropX])
 
   useLayoutEffect(() => {
     const place = () => {
@@ -49,7 +63,7 @@ export function NavBar({ active }: { active: string }) {
       </div>
       <ul className="navbar__group navbar__group--right">{right.map(item)}</ul>
       {dropX !== undefined && !importing && (
-        <span className="navbar__drop" style={{ translate: `${dropX}px 0` }} aria-hidden>
+        <span className="navbar__drop" ref={drop} style={{ translate: `${dropX}px 0` }} aria-hidden>
           <Orb size={8} lens={false} highlight={0.8} glow="var(--fam-noir-2)">
             <span className="navbar__drop-fill" />
           </Orb>

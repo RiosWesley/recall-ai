@@ -1,7 +1,35 @@
 .sstart {
   display: grid;
-  gap: var(--sp-6);
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: var(--sp-5) var(--sp-7);
   padding-top: var(--sp-4);
+}
+
+/* the people lean into the rail's gutter, so the field reads larger than its column */
+.sstart .pfield {
+  margin-left: calc(var(--sp-5) * -1);
+}
+
+.sstart__side {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.sstart__foot {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1240px) {
+  .sstart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sstart .pfield {
+    justify-self: center;
+    width: min(100%, 620px);
+    margin-left: 0;
+  }
 }
 
 .sstart__title {
@@ -48,7 +76,7 @@
 
 .sstart__examples {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: var(--sp-3);
 }
 

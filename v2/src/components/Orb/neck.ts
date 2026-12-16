@@ -1,4 +1,4 @@
-interface Circle {
+export interface Circle {
   x: number
   y: number
   r: number
@@ -84,4 +84,13 @@ export function neckPath(a: Circle, b: Circle, w: number): Neck {
 export const neckWidth = (weight: number) => Math.min(10, 2 + Math.sqrt(weight) * 1.5)
 
 /** Body opacity from weight, so weak ties read much lighter than strong ones, not just thinner. */
-export const neckAlpha = (weight: number) => Math.min(0.9, 0.18 + Math.sqrt(weight) * 0.16)
+export const neckAlpha = (weight: number) => Math.min(0.9, 0.26 + Math.sqrt(weight) * 0.16)
+
+/** Re-shape a rendered LiquidNeck in place (rest motion): body, shade and shine, in that order. */
+export function reshapeNeck(g: SVGGElement, a: Circle, b: Circle, width: number) {
+  const { d, edge, shade } = neckPath(a, b, width)
+  const [body, s, shine] = g.querySelectorAll('path')
+  body.setAttribute('d', d)
+  s.setAttribute('d', shade)
+  shine.setAttribute('d', edge)
+}

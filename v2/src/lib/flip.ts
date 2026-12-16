@@ -22,13 +22,15 @@ function delta(from: DOMRect, to: DOMRect) {
  * Enter ~350ms, exit ~250ms. Reduced motion: the clone just fades in place.
  */
 export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 350): Animation {
+  // the clone keeps the element's own box (its layers are sized from it); only the transform travels
+  const base = el.getBoundingClientRect()
   const clone = el.cloneNode(true) as HTMLElement
   Object.assign(clone.style, {
     position: 'fixed',
-    left: `${to.left}px`,
-    top: `${to.top}px`,
-    width: `${to.width}px`,
-    height: `${to.height}px`,
+    left: `${base.left}px`,
+    top: `${base.top}px`,
+    width: `${base.width}px`,
+    height: `${base.height}px`,
     margin: '0',
     zIndex: '100',
     pointerEvents: 'none',
@@ -36,10 +38,13 @@ export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 3
   clone.setAttribute('aria-hidden', 'true')
   document.body.append(clone)
   el.style.visibility = 'hidden'
-  const { dx, dy, s } = delta(from, to)
+  const at = (r: DOMRect) => {
+    const { dx, dy, s } = delta(r, base)
+    return `translate(${dx}px, ${dy}px) scale(${s})`
+  }
   const anim = reduced()
     ? clone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'both' })
-    : clone.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: 'none' }], { duration, easing: EASE_IN_OUT, fill: 'both' })
+    : clone.animate([{ transform: at(from) }, { transform: at(to) }], { duration, easing: EASE_IN_OUT, fill: 'both' })
   const cleanup = () => {
     clone.remove()
     el.style.visibility = ''

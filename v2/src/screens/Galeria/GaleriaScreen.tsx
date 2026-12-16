@@ -67,7 +67,7 @@ export function GaleriaScreen() {
         <figure>
           <PersonOrb personId="p-thiago" size={240} tracking />
           <figcaption>
-            <strong>Profundidade</strong> Duas faixas de seda, núcleo claro escurecendo até o aro, crescente de luz refletida e cáustica na sombra.
+            <strong>Profundidade</strong> Seda vista pela lente, aro escuro com borda clara, luz reunida do lado oposto ao brilho e cáustica na sombra.
           </figcaption>
         </figure>
         <figure className="galeria__small">
@@ -76,7 +76,7 @@ export function GaleriaScreen() {
             <PersonOrb personId="p-thiago" size={28} />
           </span>
           <figcaption>
-            <strong>Abaixo de 48 px</strong> Só aro, brilho e uma sombra limpa, para continuar nítido.
+            <strong>Abaixo de 48 px</strong> Só a faixa principal da seda, sem a dobra, para continuar nítido.
           </figcaption>
         </figure>
       </section>

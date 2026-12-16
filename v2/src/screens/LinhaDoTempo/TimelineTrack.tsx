@@ -1,6 +1,7 @@
-import type { CSSProperties, FocusEvent, KeyboardEvent, ReactNode } from 'react'
+import { useRef, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { LABEL_W, TRACK_W, type Placed } from './model'
-import { DensityRibbon } from './DensityRibbon'
+import { River } from './River'
+import { useScrubDepth } from './useScrubDepth'
 import { TimeRuler } from './TimeRuler'
 import { MomentNode } from './MomentNode'
 import type { useScrub } from './useScrub'
@@ -41,9 +42,11 @@ function labelFit(p: Placed, sx: number, room: number) {
   return { shift: 0, clipped: false }
 }
 
-/** The axis itself: a draggable strip of time with moments threaded on the message ribbon. */
+/** The axis itself: a draggable strip of time with moments resting on the river of messages. */
 export function TimelineTrack({ scrub, placed, visible, selectedId, filteredCounts, rightInset, onOpen, children }: Props) {
   const { ref, offset, animated, dragging, handlers, viewW, scrollTo } = scrub
+  const strip = useRef<HTMLDivElement>(null)
+  useScrubDepth(strip, offset, animated)
 
   // keep whatever receives focus inside the visible part of the axis
   const onFocus = (e: FocusEvent) => {
@@ -75,7 +78,7 @@ export function TimelineTrack({ scrub, placed, visible, selectedId, filteredCoun
   const style = {
     width: TRACK_W,
     transform: `translate3d(${offset}px, 0, 0)`,
-    transition: animated ? 'transform var(--dur-4) var(--ease-in-out)' : 'none',
+    transition: animated ? 'transform var(--dur-3) var(--ease-out)' : 'none',
   } as CSSProperties
 
   return (
@@ -88,9 +91,11 @@ export function TimelineTrack({ scrub, placed, visible, selectedId, filteredCoun
       onKeyDown={onKeyDown}
       {...handlers}
     >
-      <div className="track__strip" style={style}>
+      <div className="track__strip" style={style} ref={strip}>
         <TimeRuler />
-        <DensityRibbon className="track__ribbon" filtered={filteredCounts} />
+        <div className="track__ribbon">
+          <River placed={placed} visible={visible} filtered={filteredCounts} />
+        </div>
         {placed.map((p) => (
           <MomentNode
             key={p.moment.id}

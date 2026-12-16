@@ -1,6 +1,6 @@
 import { data } from '../../../fixtures/index.ts'
 import { navigate } from '../../../router/useHashRoute'
-import { LiquidOrb } from '../LiquidOrb'
+import { LiquidOrb } from '../../../components/Orb/LiquidOrb'
 import './CaughtUp.css'
 
 const nf = new Intl.NumberFormat('pt-BR')
@@ -9,7 +9,7 @@ const nf = new Intl.NumberFormat('pt-BR')
 export function CaughtUp() {
   return (
     <section className="prc-calm" aria-labelledby="prc-calm-title">
-      <LiquidOrb size={132} level={1} family="matcha" />
+      <LiquidOrb size={260} level={1} family="matcha" />
       <div className="prc-calm__text">
         <h2 id="prc-calm-title" className="prc-calm__title">
           Nada na fila

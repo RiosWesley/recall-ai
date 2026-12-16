@@ -1,7 +1,9 @@
 .aj-engines {
+  --gap: var(--sp-3);
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+  gap: var(--gap);
   margin: 0 0 var(--sp-6);
   padding: 0;
   border: 0;
@@ -18,8 +20,23 @@
   box-shadow: var(--sh-1);
   cursor: pointer;
   transition:
-    box-shadow var(--dur-hover) var(--ease-hover),
-    transform var(--dur-press) var(--ease-out);
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+
+/* the frame is drawn once and slides between cards (transform only), above them */
+.aj-engines__frame {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: calc((100% - var(--gap) * 2) / 3);
+  height: 100%;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  pointer-events: none;
+  transform: translate(calc(var(--i) * (100% + var(--gap))), -2px);
+  transition: transform var(--dur-3) var(--ease-out);
 }
 
 .aj-engine input {
@@ -36,12 +53,15 @@
   }
 }
 
-.aj-engine:active {
-  transform: scale(0.99);
+/* physical: the chosen card stands up off the canvas, a press dents whichever you touch */
+.aj-engine.is-on {
+  box-shadow: var(--sh-2);
+  transform: translateY(-2px);
 }
 
-.aj-engine.is-on {
-  box-shadow: var(--sh-1), inset 0 0 0 1.5px var(--ink);
+.aj-engine:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
 }
 
 .aj-engine:has(input:focus-visible) {
@@ -76,6 +96,7 @@
 
 .aj-engine__radio {
   margin-left: auto;
+  flex: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -85,6 +106,28 @@
 
 .aj-engine.is-on .aj-engine__radio {
   box-shadow: inset 0 0 0 5px var(--ink);
+  animation: aj-radio var(--dur-3) var(--ease-spring);
+}
+
+@keyframes aj-radio {
+  from {
+    box-shadow: inset 0 0 0 9px var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aj-engine.is-on {
+    transform: none;
+  }
+
+  /* the frame still marks the choice; it just arrives without travelling */
+  .aj-engines__frame {
+    transition: none;
+  }
+
+  .aj-engine.is-on .aj-engine__radio {
+    animation: none;
+  }
 }
 
 .aj-engine__title {

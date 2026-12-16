@@ -6,8 +6,24 @@
   padding: var(--sp-7) var(--sp-7) var(--sp-8) var(--sp-5);
 }
 
+.astart__stage {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-5);
+}
+
+/* narrow: the glass stays beside the questions, smaller */
+@container perg (max-width: 980px) {
+  .astart__stage .avessel {
+    zoom: 0.66;
+  }
+}
+
 .astart__list {
   display: grid;
+  align-self: start;
+  margin-top: var(--sp-4);
   margin: 0;
   padding: 0;
   list-style: none;

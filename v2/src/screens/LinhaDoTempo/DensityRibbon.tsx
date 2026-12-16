@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { data } from '../../fixtures/index.ts'
-import { monthlyCounts, ribbonPath, TRACK_W } from './model'
+import { archiveCounts, ribbonPath, TRACK_W } from './model'
 import './DensityRibbon.css'
 
-const baseCounts = monthlyCounts(data.messages)
+const baseCounts = archiveCounts()
 const MAX = Math.max(...baseCounts)
 
 interface Props {
