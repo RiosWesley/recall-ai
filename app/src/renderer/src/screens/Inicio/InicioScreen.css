@@ -1,0 +1,75 @@
+.inicio {
+  height: 100%;
+  /* the cluster may bleed past the left edge; it never scrolls sideways */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.inicio__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  /* the scroll end clears the "+" bead that rises out of the nav */
+  padding: var(--sp-2) var(--sp-7) var(--sp-4);
+}
+
+.inicio__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(400px, 1fr);
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+/* the cluster runs into the page margin, so it reads as a body larger than its column */
+.inicio__hero .cluster {
+  margin-left: calc(var(--sp-7) * -1.5);
+  width: calc(100% + var(--sp-7) * 1.5);
+}
+
+/* every orb is sized in cqw of this box: capping its width by the height left
+   after the band keeps the hero and the row below on one screen */
+.inicio__hero .cluster__box {
+  max-width: min(720px, calc((100dvh - var(--titlebar-h) - var(--dock-h) - 272px) * 640 / 540));
+}
+
+.inicio__story {
+  display: grid;
+  align-content: center;
+  gap: var(--sp-1);
+}
+
+.inicio__story .t-display {
+  margin-bottom: var(--sp-3);
+}
+
+.inicio__band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
+  gap: var(--sp-7);
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.inicio__side {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-5);
+}
+
+@media (max-width: 1240px) {
+  .inicio__inner {
+    padding-inline: var(--sp-6);
+  }
+
+  /* four columns get cramped: news and decisions on top, people below */
+  .inicio__band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--sp-5) var(--sp-6);
+  }
+
+  .inicio__side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

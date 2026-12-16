@@ -1,7 +1,7 @@
 // Row <-> UI shape conversions at the IPC boundary.
 import type { Db } from '../core/db/open.ts'
 import type { Filters } from '../core/search/query.ts'
-import { selfParticipants } from '../core/search/filters.ts'
+import { personFilter } from '../core/people/identity.ts'
 import type { UiFilters, UiMessage } from '../shared/api.ts'
 
 export interface MessageRow {
@@ -35,17 +35,10 @@ export function messagesByIds(db: Db, ids: (number | string)[]): UiMessage[] {
   return rows.map(toUiMessage)
 }
 
-const participantNum = (id: string) => Number(id.replace(/^p/, ''))
-
 export function toCoreFilters(db: Db, f: UiFilters): Filters {
   const out: Filters = {}
-  if (f.pessoa) {
-    const id = participantNum(f.pessoa)
-    const self = selfParticipants(db)
-    // "you" across every chat, not only the chat this participant row came from
-    if (self.includes(id)) out.sender = 'self'
-    else out.participantIds = [id]
-  }
+  // a person across every chat they are in, joined or not; "you" is every chat's you
+  if (f.pessoa) Object.assign(out, personFilter(db, f.pessoa))
   if (f.conversa) out.chatId = Number(f.conversa)
   if (f.de) out.from = f.de
   if (f.ate) out.to = f.ate

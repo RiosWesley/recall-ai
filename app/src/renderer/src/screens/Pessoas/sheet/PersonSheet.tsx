@@ -1,0 +1,121 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import type { UiJoinSuggestion, UiPerson } from '../../../../../shared/api.ts'
+import { useIpc } from '../../../data/useIpc'
+import { familyOf } from '../../../components/PersonOrb/PersonOrb'
+import { tone } from '../../../components/Orb/families'
+import { flight, panelIn, panelOut, takeMorphOrigin } from '../../../lib/flip'
+import { SheetHero } from './SheetHero'
+import { PersonStats } from './PersonStats'
+import { DecisionNote, MergeCard } from './MergeCard'
+import { FactList } from './FactList'
+import { RecentMessages } from './RecentMessages'
+import { MemoryList } from './MemoryList'
+import { SharedChats } from './SharedChats'
+import { JoinPicker } from './JoinPicker'
+import type { Actions, Decision } from '../actions'
+import './PersonSheet.css'
+
+interface Props {
+  personId: string
+  people: Map<string, UiPerson>
+  suggestions: UiJoinSuggestion[]
+  decisions: Decision[]
+  actions: Actions
+  onClosed: () => void
+}
+
+/**
+ * Person detail. Composes itself from what is stored for this person: a pending
+ * join leads, many facts get the stage, few facts let their latest words speak,
+ * empty sections are never rendered.
+ */
+export function PersonSheet({ personId, people, suggestions, decisions, actions, onClosed }: Props) {
+  const q = useIpc('people:get', [personId], ['data:changed'])
+  const detail = q.data
+  const panel = useRef<HTMLElement>(null)
+  const hero = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const anims = useRef<Animation[]>([])
+  const wasOpen = useRef(false)
+  const closing = useRef(false)
+  const ready = Boolean(detail)
+
+  // enter: panel slides in once; the orb flows in from wherever it was clicked
+  useLayoutEffect(() => {
+    if (!ready) return
+    closing.current = false
+    const list: Animation[] = []
+    const origin = takeMorphOrigin(personId)
+    if (origin && hero.current) list.push(flight(hero.current, origin, hero.current.getBoundingClientRect()))
+    if (!wasOpen.current && panel.current) list.push(panelIn(panel.current))
+    heading.current?.focus({ preventScroll: true })
+    anims.current = list
+    wasOpen.current = true
+    panel.current?.scrollTo({ top: 0 })
+  }, [personId, ready])
+
+  const close = useCallback(() => {
+    if (closing.current) return
+    closing.current = true
+    const running = anims.current.filter((a) => a.playState === 'running')
+    if (running.length) {
+      running.forEach((a) => a.reverse())
+      running[0].finished.then(onClosed, onClosed)
+      return
+    }
+    const socket = document.querySelector(`[data-node="${personId}"] .gnode__scale`)
+    const out: Animation[] = []
+    if (panel.current) out.push(panelOut(panel.current))
+    if (socket && hero.current) out.push(flight(hero.current, hero.current.getBoundingClientRect(), socket.getBoundingClientRect(), 250))
+    anims.current = out
+    Promise.all(out.map((a) => a.finished)).then(onClosed, onClosed)
+  }, [personId, onClosed])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.palette') && close()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [close])
+
+  const messages = useMemo(() => new Map(detail?.messages.map((m) => [m.id, m])), [detail])
+  if (!detail) {
+    return (
+      <aside className="psheet" aria-busy={q.loading} aria-label="Detalhes da pessoa">
+        {q.error && <p className="psheet__body">{q.error}</p>}
+      </aside>
+    )
+  }
+
+  const { person, facts, events, recent, participants } = detail
+  const family = familyOf(person.id)
+  const lineColor = tone(family, 3)
+  const factCount = facts.filter((f) => f.messageIds.some((id) => messages.has(id))).length
+  const pending = suggestions
+    .filter((s) => s.keep === person.id || s.join === person.id)
+    .flatMap((s) => {
+      const other = people.get(s.keep === person.id ? s.join : s.keep)
+      return other ? [{ s, other }] : []
+    })
+  const notes = decisions.filter((d) => d.personId === person.id)
+
+  return (
+    <aside className="psheet" ref={panel} aria-label={`Detalhes de ${person.name}`}>
+      <SheetHero person={person} onClose={close} onRename={(name) => actions.rename(person, name)} orbRef={hero} headingRef={heading} />
+      <div className="psheet__body">
+        <PersonStats person={person} />
+        {notes.map((d) => (
+          <DecisionNote key={d.id} text={d.text} onUndo={() => actions.undo(d)} />
+        ))}
+        {pending.map(({ s, other }) => (
+          <MergeCard key={`${s.keep}|${s.join}`} a={person} b={other} reason={s.reason} onJoin={() => actions.join(person, other)} onDismiss={() => actions.dismiss(person, other, s.pair)} />
+        ))}
+        {factCount >= 2 && <FactList facts={facts} messages={messages} color={lineColor} />}
+        {factCount < 2 && recent.length > 0 && <RecentMessages messages={recent} />}
+        {factCount === 1 && <FactList facts={facts} messages={messages} color={lineColor} />}
+        {events.length > 0 && <MemoryList events={events} family={family} />}
+        <SharedChats participants={participants} onSeparate={participants.length > 1 && !person.isSelf ? (id) => actions.separate(person, id) : undefined} />
+        {!person.isSelf && <JoinPicker person={person} people={[...people.values()]} onJoin={(other) => actions.join(person, other)} />}
+      </div>
+    </aside>
+  )
+}

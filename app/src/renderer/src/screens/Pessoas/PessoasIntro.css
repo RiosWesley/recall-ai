@@ -1,0 +1,63 @@
+.pintro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-5) var(--sp-6) var(--sp-7);
+  overflow-y: auto;
+}
+
+.pintro .t-display {
+  margin-top: var(--sp-1);
+}
+
+.pintro .gfilters {
+  margin-top: var(--sp-4);
+}
+
+.pintro__count {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.pintro__count:empty {
+  display: none;
+}
+
+.pintro__review {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+.pintro__merge {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2);
+  margin: 0 calc(var(--sp-2) * -1);
+  border-radius: var(--r-sm);
+  text-align: left;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  transition: background var(--dur-1);
+}
+
+.pintro__merge:hover {
+  background: var(--wash);
+}
+
+.pintro__merge strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.pintro__pair {
+  display: flex;
+  flex: none;
+}
+
+.pintro__pair > .orb + .orb {
+  margin-left: -9px;
+}

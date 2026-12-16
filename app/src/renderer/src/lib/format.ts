@@ -23,4 +23,6 @@ export function formatRelative(iso: string): string {
 }
 
 export const firstName = (name: string) => name.split(' ')[0]
+/** first name, or the whole thing when the name is only a phone number */
+export const shortName = (name: string) => (/^[\d\s+()\-\u00a0\u200e\u200f\u202a-\u202e]+$/.test(name) ? name : firstName(name))
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`

@@ -1,0 +1,45 @@
+.tlload {
+  position: relative;
+  height: 100%;
+}
+
+.tlload__line {
+  position: absolute;
+  left: var(--sp-7);
+  right: var(--sp-7);
+  top: calc((100% - 36px) * 0.56);
+  height: 3px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--fam-noir-2);
+  opacity: 0.7;
+}
+
+.tlload__ghost {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  translate: -50% -50%;
+  opacity: 0.55;
+  animation: tlload-breathe 1.8s var(--ease-in-out) calc(var(--i) * 120ms) infinite alternate;
+}
+
+/* quiet, slow and opacity only: something is being read, nothing is wrong */
+@keyframes tlload-breathe {
+  to {
+    opacity: 0.95;
+  }
+}
+
+.tlload__text {
+  position: absolute;
+  left: 50%;
+  top: calc((100% - 36px) * 0.56 + 64px);
+  translate: -50% 0;
+  width: max-content;
+  max-width: 60ch;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

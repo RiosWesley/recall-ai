@@ -1,0 +1,66 @@
+.evidence__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.evidence__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px 8px;
+  margin-top: 1px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  white-space: nowrap;
+  transition: background var(--dur-1);
+}
+
+.evidence__toggle:hover {
+  background: var(--accent-wash);
+}
+
+.evidence__toggle svg {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.evidence.is-open .evidence__toggle svg {
+  transform: rotate(180deg);
+}
+
+.evidence__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-3) var(--ease-out);
+}
+
+.evidence.is-open .evidence__body {
+  grid-template-rows: 1fr;
+}
+
+.evidence__inner {
+  overflow: hidden;
+  display: grid;
+  gap: var(--sp-2);
+  position: relative;
+}
+
+.evidence.is-open .evidence__inner {
+  padding: var(--sp-3) 0 var(--sp-1) var(--sp-4);
+}
+
+/* liquid line tying the claim to its messages */
+.evidence.is-open .evidence__inner::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--line-color), color-mix(in oklab, var(--line-color) 20%, transparent));
+}

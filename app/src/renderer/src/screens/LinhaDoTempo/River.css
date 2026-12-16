@@ -1,0 +1,32 @@
+.river {
+  display: block;
+  overflow: visible;
+}
+
+.river__body {
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+/* volume: a darker line under the liquid, light catching its upper edge */
+.river__shade {
+  fill: none;
+  stroke: var(--fam-noir-3);
+  stroke-opacity: 0.22;
+  stroke-width: 1.2;
+}
+
+.river__edge {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.85;
+  stroke-width: 1.4;
+}
+
+.river.is-filtered .river__body {
+  opacity: 0.4;
+}
+
+.river__inner {
+  fill: var(--fam-noir-3);
+  opacity: 0.75;
+}

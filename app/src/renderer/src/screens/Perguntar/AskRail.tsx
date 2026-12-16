@@ -12,17 +12,17 @@ interface Props {
 
 const kindNote: Partial<Record<Answer['kind'], string>> = { 'nao-encontrei': 'Sem resposta', proximas: 'Sem resposta', contagem: 'Contagem' }
 
-/** Left column: title and the questions asked in this session. */
+/** Left column: title and every question asked, saved between sessions. */
 export function AskRail({ current, onOpen, onNew }: Props) {
   const history = useHistory()
   return (
     <aside className="arail">
-      <p className="t-label">{plural(history.length, 'pergunta nesta sessão', 'perguntas nesta sessão')}</p>
+      <p className="t-label">{plural(history.length, 'pergunta', 'perguntas')}</p>
       <h1 className="t-display">Perguntar</h1>
       <button type="button" className="btn arail__new" onClick={onNew} disabled={!current}>
         <Icon name="plus" size={16} /> Nova pergunta
       </button>
-      <nav className="arail__history" aria-label="Perguntas desta sessão">
+      <nav className="arail__history" aria-label="Perguntas feitas">
         <ul>
           {history.map((a) => {
             const selected = current === a.question

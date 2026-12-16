@@ -1,6 +1,7 @@
 import type { UiAnswer, UiSegment } from '../../../../shared/api.ts'
 import { useSyncExternalStore } from 'react'
 import type { Message } from '../../data/directory'
+import { recall } from '../../data/bridge'
 
 // Answers come from the main process: retrieval in code, one LLM call that must cite or refuse.
 
@@ -13,12 +14,27 @@ export const known = new Map<string, Message>()
 export const remember = (messages: Message[]) => messages.forEach((m) => known.set(m.id, m))
 
 /**
- * Questions asked in this session, newest first.
- * ponytail: kept in memory only; saved questions need their own table and come with the next milestone.
+ * Questions asked, newest first. The main process saves each answer as it finishes,
+ * so this list starts from what was saved and grows with what is asked now.
  */
 let history: Answer[] = []
+/** false until the saved questions arrive: before that, an old question must not be asked again */
+export let historyLoaded = false
 const listeners = new Set<() => void>()
 export const recorded = (question: string) => history.find((a) => a.question === question)
+
+recall.invoke('asked:list').then(
+  (saved) => {
+    const asked = new Set(history.map((a) => a.question))
+    history = [...history, ...saved.filter((s) => !asked.has(s.question)).map((s) => ({ ...s.answer, question: s.question, askedAt: s.askedAt }) as Answer)]
+    historyLoaded = true
+    listeners.forEach((l) => l())
+  },
+  () => {
+    historyLoaded = true
+    listeners.forEach((l) => l())
+  },
+)
 export function record(a: Answer) {
   history = [a, ...history.filter((x) => x.question !== a.question)]
   listeners.forEach((l) => l())

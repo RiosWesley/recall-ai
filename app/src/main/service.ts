@@ -12,6 +12,8 @@ import { usageSummary } from '../core/ai/usage.ts'
 import { addCase, deleteCase, listCases, resolveTargets } from '../core/eval/cases.ts'
 import type { Api, JobAction, UiAnswer, UiAskEvent, UiChat, UiImportRun, UiJob, UiMessage, Overview, EngineStatus } from '../shared/api.ts'
 import { MESSAGE_COLUMNS, messagesByIds, toCoreFilters, toUiFilters, toUiMessage, type MessageRow } from './convert.ts'
+import { createPeopleService } from './peopleService.ts'
+import { saveAsked } from '../core/search/history.ts'
 
 export interface ServiceDeps {
   db: Db
@@ -57,6 +59,8 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
   const answerIds = (a: UiAnswer) => (a.kind === 'resposta' ? a.segments.flatMap((s) => s.cites) : a.kind === 'nao-encontrei' ? [] : a.messageIds)
 
   return {
+    ...createPeopleService(db, () => d.changed('data')),
+
     'app:overview'(): Overview {
       const n = (sql: string) => db.prepare(sql).pluck().get() as number
       return {
@@ -87,10 +91,10 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
       const chats = db.prepare('SELECT id, name, kind FROM chats ORDER BY id').all() as { id: number; name: string; kind: 'group' | 'direct' }[]
       const parts = db
         .prepare(
-          `SELECT p.id, p.chat_id, p.display_name, x.is_self, (SELECT count(*) FROM messages m WHERE m.participant_id = p.id) AS n
-           FROM participants p LEFT JOIN people x ON x.id = p.person_id ORDER BY n DESC`,
+          `SELECT p.participant_id AS id, p.chat_id, p.name, p.person_key, p.is_self, (SELECT count(*) FROM messages m WHERE m.participant_id = p.participant_id) AS n
+           FROM participant_person p ORDER BY n DESC`,
         )
-        .all() as { id: number; chat_id: number; display_name: string; is_self: number | null; n: number }[]
+        .all() as { id: number; chat_id: number; name: string; person_key: string; is_self: number; n: number }[]
       const stats = db.prepare('SELECT count(*) n, min(at) first, max(at) last FROM messages WHERE chat_id = ?')
       const monthly = db.prepare('SELECT substr(at, 1, 7) month, count(*) count FROM messages WHERE chat_id = ? GROUP BY month ORDER BY month')
       const lastImport = db.prepare('SELECT file_name, imported_at FROM import_runs WHERE chat_id = ? ORDER BY id DESC LIMIT 1')
@@ -104,7 +108,7 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
           kind: c.kind === 'group' ? 'grupo' : 'direta',
           participants: parts
             .filter((p) => p.chat_id === c.id)
-            .map((p) => ({ id: `p${p.id}`, chatId: String(c.id), name: p.display_name, isSelf: p.is_self === 1, messages: p.n })),
+            .map((p) => ({ id: `p${p.id}`, chatId: String(c.id), name: p.name, personId: p.person_key, isSelf: p.is_self === 1, messages: p.n })),
           messageCount: s.n,
           firstAt: s.first,
           lastAt: s.last,
@@ -178,6 +182,8 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
             if (e.type === 'sources') d.emitAsk(askId, { type: 'sources', messages: messagesByIds(db, e.messageIds) })
             else if (e.type === 'done') {
               const answer = answerToUi(e.answer)
+              // no key or a failed call is not an answer: asking again later must try again
+              if (answer.kind !== 'proximas' || answer.reason === 'sem-resposta') saveAsked(db, question, answer)
               d.emitAsk(askId, { type: 'done', answer, messages: messagesByIds(db, answerIds(answer)) })
             } else d.emitAsk(askId, e)
           }

@@ -18,7 +18,8 @@ export function CountAnswer({ term, ids }: { term: string; ids: string[] }) {
         <span className="count__n">{ids.length}</span>
         <span className="count__what">{ids.length === 1 ? 'mensagem cita' : 'mensagens citam'} “{term}”</span>
       </p>
-      {ids.length > 0 ? (
+      {/* a saved count draws its detail once its messages arrive */}
+      {ids.length > 0 && !first ? null : ids.length > 0 ? (
         <p className="count__detail">
           {perChat.length === 1 ? 'Todas ' : ''}
           {perChat.map((c, i) => (

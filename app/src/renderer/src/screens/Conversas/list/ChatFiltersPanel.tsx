@@ -36,9 +36,8 @@ interface Props {
 /** Kind, person and order. Counts are conversations, computed from what is imported. */
 export function ChatFiltersPanel({ infos, filters, onChange, disabled }: Props) {
   const set = <K extends keyof ChatFilters>(k: K, v: ChatFilters[K]) => onChange({ ...filters, [k]: v })
-  const people = [...new Set(infos.flatMap((i) => i.people.map((id) => personById.get(id)?.name ?? '')))]
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  const ids = new Set(infos.flatMap((i) => i.people.map((id) => personById.get(id)?.personId ?? '')))
+  const people = [...ids].flatMap((id) => personById.get(id) ?? []).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
   return (
     <div className="cfilters">
@@ -54,9 +53,9 @@ export function ChatFiltersPanel({ infos, filters, onChange, disabled }: Props) 
       </fieldset>
       <FieldSelect label="Com a pessoa" value={filters.person} onChange={(v) => set('person', v)} disabled={disabled}>
         <option value="todas">Qualquer pessoa</option>
-        {people.map((name) => (
-          <option key={name} value={name}>
-            {name}
+        {people.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
           </option>
         ))}
       </FieldSelect>

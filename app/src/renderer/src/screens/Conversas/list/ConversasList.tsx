@@ -30,7 +30,7 @@ export function ConversasList({ infos, loading, notice }: Props) {
         .filter(
           (c) =>
             (filters.kind === 'todas' || c.chat.kind === filters.kind) &&
-            (filters.person === 'todas' || c.people.some((id) => personById.get(id)?.name === filters.person)),
+            (filters.person === 'todas' || c.people.some((id) => personById.get(id)?.personId === filters.person)),
         )
         .sort(sorters[filters.sort]),
     [infos, filters],
@@ -39,8 +39,8 @@ export function ConversasList({ infos, loading, notice }: Props) {
   if (!loading && infos.length === 0) return <EmptyState />
 
   const total = infos.reduce((n, c) => n + c.chat.messageCount, 0)
-  // people are per chat until merged, so the same name in two chats counts once here
-  const people = new Set(infos.flatMap((c) => c.people.map((id) => personById.get(id)?.name))).size
+  // a person joined across chats counts once
+  const people = new Set(infos.flatMap((c) => c.people.map((id) => personById.get(id)?.personId))).size
   return (
     <div className="clist">
       <ListIntro

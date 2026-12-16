@@ -23,7 +23,10 @@ export interface UiMessage {
 export interface UiParticipant {
   id: string
   chatId: string
+  /** the person's name: the one the user gave, else the name as exported */
   name: string
+  /** the person this participant is ('h3' when joined or named, else its own 'p12') */
+  personId: string
   isSelf: boolean
   messages: number
 }
@@ -177,6 +180,85 @@ export interface Api {
   'evalCases:add'(question: string, messageIds: string[]): number
   'evalCases:list'(): UiEvalCase[]
   'evalCases:delete'(id: number): void
+  /** everyone grouped by person; `scoped` counts only inside the period or chat given */
+  'people:list'(scope: { since?: string; chatId?: string }): { people: UiPerson[]; suggestions: UiJoinSuggestion[] }
+  'people:get'(personId: string): UiPersonDetail | null
+  /** joins `join` into `keep` after the user confirmed; returns the person id and how to undo it */
+  'people:join'(keep: string, join: string): { personId: string; undo: UiJoinUndo }
+  'people:undoJoin'(undo: UiJoinUndo): void
+  /** takes one chat's participant back out of its person */
+  'people:separate'(participantId: string): void
+  /** names a person; returns its (possibly new) id */
+  'people:name'(personId: string, name: string): string
+  'people:dismiss'(pair: [number, number]): void
+  'people:undismiss'(pair: [number, number]): void
+  'timeline:get'(): UiTimeline
+  /** messages per month for one person (what they wrote, plus your direct chats with them) */
+  'timeline:monthly'(personId: string): { month: string; count: number }[]
+  /** questions asked in Perguntar, newest first, with their saved answers */
+  'asked:list'(): UiAsked[]
+}
+
+export interface UiPerson {
+  /** 'h3' for a joined or named person, 'p12' for a participant on its own */
+  id: string
+  name: string
+  isSelf: boolean
+  participantIds: string[]
+  chatIds: string[]
+  messages: number
+  scoped: number
+  first: string | null
+  last: string | null
+}
+
+export interface UiJoinSuggestion {
+  keep: string
+  join: string
+  reason: 'nome' | 'telefone'
+  pair: [number, number]
+}
+
+export interface UiJoinUndo {
+  moved: { participantId: number; from: number | null }[]
+}
+
+/** A stored event; people are the senders of its source messages. */
+export interface UiEvent {
+  id: string
+  chatId: string
+  date: string
+  title: string
+  summary: string
+  messageIds: string[]
+  personIds: string[]
+}
+
+export interface UiPersonDetail {
+  person: UiPerson
+  /** one per chat: the name as exported there and how much was written */
+  participants: { id: string; chatId: string; name: string; messages: number; lastAt: string | null }[]
+  /** only facts whose source messages exist */
+  facts: { id: string; chatId: string; text: string; messageIds: string[] }[]
+  events: UiEvent[]
+  /** the last messages they wrote, newest first */
+  recent: UiMessage[]
+  /** every message the facts and events cite */
+  messages: UiMessage[]
+}
+
+export interface UiTimeline {
+  events: UiEvent[]
+  /** messages per month, whole archive */
+  monthly: { month: string; count: number }[]
+  /** every message the events cite */
+  messages: UiMessage[]
+}
+
+export interface UiAsked {
+  question: string
+  askedAt: string
+  answer: UiAnswer
 }
 
 export interface UiEvalCase {

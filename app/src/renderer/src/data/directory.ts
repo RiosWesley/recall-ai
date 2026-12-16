@@ -12,13 +12,16 @@ export interface Person extends UiParticipant {
   isUser: boolean
 }
 
-// Real chats have no circles yet: a chat's colour is a stable pick from its id, never a label.
+// No circles in real data: a chat or person colour is a stable pick from its id, never a label.
 const CHAT_FAMILIES: Family[] = ['clay', 'iris', 'fjord', 'pine', 'bordeaux']
 const familyFor = (id: string) => CHAT_FAMILIES[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % CHAT_FAMILIES.length]
 
 export const chatById = new Map<string, Chat>()
+/** by participant id ('p12') and by person id ('h3'): a joined person answers to both */
 export const personById = new Map<string, Person>()
 export let chats: Chat[] = []
+/** one entry per person (joined participants count once), most messages first */
+export let people: Person[] = []
 /** the user's own name, as they confirmed it on import */
 export let selfName: string | null = null
 /** the main process's local date, 'YYYY-MM-DD' */
@@ -32,10 +35,19 @@ export async function loadDirectory() {
   chatById.clear()
   personById.clear()
   chats = list.map((c) => ({ ...c, memberIds: c.participants.map((p) => p.id), family: familyFor(c.id) }))
+  const byPerson = new Map<string, Person>()
   for (const c of chats) {
     chatById.set(c.id, c)
-    for (const p of c.participants) personById.set(p.id, { ...p, isUser: p.isSelf, family: c.family })
+    for (const p of c.participants) {
+      // a colour per person, so someone keeps it in every chat they are in
+      const person = { ...p, isUser: p.isSelf, family: familyFor(p.personId) }
+      personById.set(p.id, person)
+      const whole = byPerson.get(p.personId)
+      byPerson.set(p.personId, whole ? { ...whole, messages: whole.messages + p.messages } : { ...person, id: p.personId })
+    }
   }
+  people = [...byPerson.values()].sort((a, b) => b.messages - a.messages)
+  for (const p of people) personById.set(p.id, p)
   selfName = overview.selfName
   today = overview.today
   version++

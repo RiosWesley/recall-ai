@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { UiAskEvent } from '../../../../shared/api.ts'
 import { recall } from '../../data/bridge'
-import { record, recorded, remember, type Answer } from './answers'
+import { historyLoaded, known, record, recorded, remember, sourcesOf, useHistory, type Answer } from './answers'
 
 export type Phase = 'lendo' | 'escrevendo' | 'pronta'
 
@@ -20,12 +20,33 @@ const start = (q: string): AskState => {
   return done ? { phase: 'pronta', reading: 0, draft: '', answer: done } : { phase: 'lendo', reading: 0, draft: '' }
 }
 
-/** Asks once per question (a question already answered this session opens finished) and follows its events. */
+/** Asks once per question (a question answered before, saved or this session, opens finished) and follows its events. */
 export function useAsk(question: string): AskState {
   const [state, setState] = useState(() => ({ q: question, ...start(question) }))
   const current = state.q === question ? state : { q: question, ...start(question) }
+  // the saved questions arrive once, shortly after start; nothing is asked before they do
+  useHistory()
+  const ready = historyLoaded
+
+  // a saved answer cites messages this session has not seen yet: fetch them, then draw
+  const answer = current.answer
+  useEffect(() => {
+    // a count reads every counted message (per chat, first and last); other answers show their first sources
+    const ids = !answer ? [] : answer.kind === 'contagem' ? answer.messageIds : sourcesOf(answer).slice(0, 40)
+    const missing = ids.filter((id) => !known.has(id))
+    if (!missing.length) return
+    let live = true
+    recall.invoke('messages:get', missing).then((m) => {
+      remember(m)
+      if (live) setState((s) => ({ ...s }))
+    })
+    return () => {
+      live = false
+    }
+  }, [answer])
 
   useEffect(() => {
+    if (!ready) return
     if (recorded(question)) return setState({ q: question, ...start(question) })
     setState({ q: question, ...start(question) })
     let askId: string | undefined
@@ -63,7 +84,7 @@ export function useAsk(question: string): AskState {
       clearTimeout(timer)
       off()
     }
-  }, [question])
+  }, [question, ready])
 
   return { ...current, draft: current.draft.replace(/\s*\[m\d+\]/g, '') }
 }

@@ -1,0 +1,74 @@
+.shero {
+  position: relative;
+  padding-bottom: var(--sp-5);
+}
+
+.shero__field {
+  height: 132px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.shero__close {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--sh-1);
+}
+
+.shero__close:focus-visible {
+  border-radius: 50%;
+}
+
+.shero__orb {
+  position: absolute;
+  left: var(--sp-6);
+  top: 64px;
+  display: grid;
+}
+
+.shero__text {
+  padding: var(--sp-3) var(--sp-6) 0 calc(var(--sp-6) + 128px + var(--sp-4));
+  min-height: 72px;
+}
+
+.shero__name {
+  font-size: 30px;
+  font-weight: var(--w-medium);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+
+/* Focused programmatically (tabIndex -1) so screen readers announce the person;
+   it is not a control, so no ring. */
+.shero__name:focus-visible {
+  outline: none;
+}
+
+.shero__rel {
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.shero__rename {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+.shero__rename:hover {
+  color: var(--ink);
+}
+
+.namefield {
+  display: flex;
+  gap: var(--sp-2);
+}

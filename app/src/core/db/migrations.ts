@@ -4,7 +4,7 @@
 // facts, events) are rebuildable from messages and carry a version column.
 
 // engine_usage is spend history and eval_cases are answers the user marked: neither can be rebuilt
-export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets']
+export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets', 'person_dismissed', 'asked']
 
 export const migrations: string[] = [
   /* 1: source of truth */ `
@@ -185,6 +185,34 @@ export const migrations: string[] = [
     case_id INTEGER NOT NULL REFERENCES eval_cases(id) ON DELETE CASCADE,
     identity TEXT NOT NULL,
     PRIMARY KEY (case_id, identity)
+  );
+  `,
+  /* 5: one person across chats, only by the user's confirmation; Perguntar history */ `
+  -- "são pessoas diferentes": a suggested pair the user turned down, by participant (a < b)
+  CREATE TABLE person_dismissed (
+    a INTEGER NOT NULL REFERENCES participants(id),
+    b INTEGER NOT NULL REFERENCES participants(id),
+    PRIMARY KEY (a, b),
+    CHECK (a < b)
+  );
+  CREATE INDEX participants_person ON participants(person_id);
+  CREATE INDEX messages_participant_at ON messages(participant_id, at);
+
+  -- The one place a participant becomes a person: linked participants share 'h<people.id>',
+  -- the rest stand alone as 'p<participants.id>'. Every per-person query reads this.
+  CREATE VIEW participant_person AS
+  SELECT p.id AS participant_id, p.chat_id, p.display_name,
+    CASE WHEN p.person_id IS NULL THEN 'p' || p.id ELSE 'h' || p.person_id END AS person_key,
+    COALESCE(x.name, p.display_name) AS name,
+    COALESCE(x.is_self, 0) AS is_self
+  FROM participants p LEFT JOIN people x ON x.id = p.person_id;
+
+  -- questions asked in Perguntar and the answer shown, citations as message ids
+  CREATE TABLE asked (
+    id INTEGER PRIMARY KEY,
+    question TEXT NOT NULL UNIQUE,
+    asked_at TEXT NOT NULL,      -- ISO UTC
+    answer TEXT NOT NULL         -- JSON, the UiAnswer
   );
   `,
 ]

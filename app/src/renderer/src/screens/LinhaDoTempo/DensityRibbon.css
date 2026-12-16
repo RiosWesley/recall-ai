@@ -1,0 +1,19 @@
+.ribbon {
+  display: block;
+  overflow: visible;
+}
+
+.ribbon__base {
+  fill: var(--fam-noir-2);
+  opacity: 0.7;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.ribbon.is-filtered .ribbon__base {
+  opacity: 0.32;
+}
+
+.ribbon__inner {
+  fill: var(--fam-noir-3);
+  opacity: 0.75;
+}

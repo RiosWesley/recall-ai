@@ -1,0 +1,46 @@
+.tl {
+  position: relative;
+  display: grid;
+  /* the river takes every spare px: large moments need the room, and nothing below is left empty */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.tl__top {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-7) var(--sp-2);
+}
+
+.tl__stage {
+  position: relative;
+  min-height: 0;
+}
+
+.tl__overview {
+  padding: var(--sp-2) var(--sp-7) var(--sp-4);
+}
+
+@media (max-height: 760px) {
+  .tl__top {
+    padding-top: var(--sp-5);
+    gap: var(--sp-3);
+  }
+}
+
+/* the moment sheet covers the right side: keep every control and the overview in the open part */
+.tl.has-sheet .tl__top,
+.tl.has-sheet .tl__overview {
+  padding-right: calc(clamp(380px, 32vw, 460px) + var(--sp-3) + var(--sp-5));
+}
+
+/* under the sheet the filters step aside (they still apply; the line above the title says so) */
+.tl.has-sheet .tlfilters {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  .tl.has-sheet .tlhead__years {
+    display: none;
+  }
+}
