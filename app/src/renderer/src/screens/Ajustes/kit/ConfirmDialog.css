@@ -1,0 +1,80 @@
+.rk-dialog {
+  width: min(520px, calc(100vw - 48px));
+  max-height: calc(100vh - 96px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--sh-3);
+  overflow-y: auto;
+  animation: rk-dialog-in var(--dur-2) var(--ease-out);
+}
+
+.rk-dialog::backdrop {
+  background: rgb(19 20 22 / 0.28);
+  animation: rk-backdrop-in var(--dur-2) var(--ease-out);
+}
+
+@keyframes rk-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+@keyframes rk-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.rk-dialog__form {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+}
+
+.rk-dialog__title {
+  font-size: var(--fs-h2);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+  line-height: var(--lh-head);
+  text-wrap: balance;
+}
+
+.rk-dialog__body {
+  display: grid;
+  gap: var(--sp-3);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.rk-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.rk-dialog .btn {
+  position: relative;
+}
+
+.rk-dialog .btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+/* destructive confirm: the one place --warn fills a control */
+.rk-dialog__danger {
+  background: var(--warn);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rk-dialog__danger:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--warn) 88%, var(--ink));
+  }
+}

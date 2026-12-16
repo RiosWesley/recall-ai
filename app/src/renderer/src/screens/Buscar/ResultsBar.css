@@ -1,0 +1,74 @@
+.rbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0 var(--sp-1);
+}
+
+.rbar__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rbar__summary strong {
+  font-size: var(--fs-body);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+/* legend: the same marks the results use */
+.rbar__via::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.rbar__via--palavras::before {
+  border-radius: 3px;
+  background: var(--accent-wash);
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.rbar__via--significado::before {
+  height: 2px;
+  vertical-align: 3px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 5px);
+}
+
+.rbar__pending {
+  color: var(--ink-3);
+  animation: rbar-breathe 900ms var(--ease-in-out) infinite alternate;
+}
+
+@keyframes rbar-breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+
+.rbar__order {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.rbar__order .t-label {
+  margin-right: var(--sp-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbar__pending {
+    animation: none;
+  }
+}

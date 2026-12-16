@@ -1,0 +1,100 @@
+.imp-who {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.imp-who__opt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--sp-4) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+.imp-who__opt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .imp-who__opt:hover {
+    background: var(--wash);
+  }
+}
+
+.imp-who__opt.is-on {
+  background: var(--paper);
+  box-shadow: var(--sh-1), inset 0 0 0 1.5px var(--ink);
+}
+
+.imp-who__opt:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.imp-who__orb {
+  display: grid;
+  margin-bottom: var(--sp-2);
+}
+
+.imp-who__name {
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  line-height: 1.3;
+}
+
+.imp-who__phone {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.imp-who__why {
+  max-width: 64ch;
+  margin-top: var(--sp-4);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.imp-who--list {
+  display: grid;
+  grid-template-columns: minmax(0, 480px);
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-6);
+}
+
+.imp-who__legend {
+  font: var(--w-semibold) 17px/1.3 var(--font);
+  margin-bottom: var(--sp-3);
+}
+
+.imp-who__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.imp-who__row.is-on {
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.imp-who__count {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 13px;
+}

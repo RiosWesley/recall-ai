@@ -1,0 +1,15 @@
+.aj-usage {
+  margin-top: var(--sp-6);
+}
+
+.aj-usage__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.aj-usage__empty {
+  font-size: 13px;
+  color: var(--ink-3);
+}

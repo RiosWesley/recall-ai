@@ -1,0 +1,116 @@
+.aview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* narrow: counted and nearby messages are the answer, so they come before the follow-up field */
+  grid-template-areas: 'answer' 'sources' 'follow';
+  gap: var(--sp-7);
+  /* grows with the window from the rail; the answer text keeps its own measure */
+  max-width: 1360px;
+  /* less on top: the first header row is 40px tall (see .aview__when) */
+  padding: calc(var(--sp-7) - var(--sp-3)) var(--sp-7) var(--sp-8) var(--sp-5);
+}
+
+/* a written answer is read first; its sources follow the field */
+.aview--resposta {
+  grid-template-areas: 'answer' 'follow' 'sources';
+}
+
+/* nothing found: no empty row (and double gap) where sources would go */
+.aview:not(.aview--sources) {
+  grid-template-areas: 'answer' 'follow';
+}
+
+/* wide: sources sit beside the answer, so a sentence and its message share one glance */
+@container perg (min-width: 880px) {
+  .aview--sources {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'answer sources' 'follow sources';
+  }
+
+  .aview__sources {
+    position: sticky;
+    top: var(--sp-5);
+    align-self: start;
+  }
+}
+
+.aview__answer {
+  grid-area: answer;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.aview__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sp-5);
+  row-gap: var(--sp-1);
+}
+
+.aview__vessel {
+  display: grid;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+/* same height as the live status it replaces */
+.aview__when {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.aview__q {
+  max-width: 24ch;
+  font-size: var(--fs-h1);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+
+.aview__body {
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+/* while reading, the answer's space is held but empty */
+.aview__body.is-waiting {
+  opacity: 0;
+}
+
+.aview__near {
+  max-width: 58ch;
+  font-size: var(--fs-h3);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.aview__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.aview__foot.is-waiting {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.aview__sources {
+  grid-area: sources;
+  min-width: 0;
+}
+
+.aview__follow {
+  grid-area: follow;
+  align-self: start;
+  max-width: 720px;
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+}

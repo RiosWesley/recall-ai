@@ -1,0 +1,42 @@
+.stream {
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: var(--sp-6) 0;
+  border-radius: var(--r-md);
+}
+
+.stream:focus-visible {
+  outline-offset: -2px;
+}
+
+.stream__inner {
+  /* message text caps itself at 60ch; this leaves room for the derived-count chips beside it */
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-5) var(--sp-8);
+}
+
+/* system lines read as the export's own voice: centred, small, no sender */
+.stream__system {
+  max-width: 52ch;
+  margin: 0 auto var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--wash);
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.stream__end {
+  max-width: 52ch;
+  margin: var(--sp-6) auto 0;
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  text-align: center;
+  text-wrap: pretty;
+}

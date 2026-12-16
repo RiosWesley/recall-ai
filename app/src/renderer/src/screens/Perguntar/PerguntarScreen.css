@@ -1,0 +1,12 @@
+.perguntar {
+  display: grid;
+  grid-template-columns: clamp(300px, 24vw, 360px) minmax(0, 1fr);
+  height: 100%;
+}
+
+.perguntar__main {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container: perg / inline-size;
+}

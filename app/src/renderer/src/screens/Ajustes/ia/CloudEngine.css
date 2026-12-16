@@ -1,0 +1,38 @@
+.aj-provider {
+  width: 220px;
+}
+
+.aj-key {
+  width: 320px;
+  max-width: 100%;
+}
+
+.aj-cloud__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+.aj-cloud__error,
+.aj-cloud__test {
+  margin-top: var(--sp-4);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.aj-cloud__test.is-ok::before,
+.aj-cloud__test.is-bad::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--sp-2);
+  border-radius: 50%;
+  background: var(--fam-pine-3);
+}
+
+.aj-cloud__test.is-bad::before {
+  background: var(--fam-bordeaux-3);
+}

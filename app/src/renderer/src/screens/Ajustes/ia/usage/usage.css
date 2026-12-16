@@ -1,0 +1,144 @@
+.aj-usage__card {
+  display: grid;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.aj-usage__amount {
+  font-size: var(--fs-h1);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+
+.aj-usage__sub {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+/* chart */
+.aj-usage__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.aj-usage__grid {
+  stroke: var(--line);
+}
+
+.aj-usage__base {
+  stroke: var(--line-strong);
+}
+
+.aj-usage__axis {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.aj-usage__hit {
+  fill: transparent;
+  transition: fill var(--dur-hover) var(--ease-hover);
+}
+
+.aj-usage__day:hover .aj-usage__hit {
+  fill: var(--wash);
+}
+
+.aj-usage__unknown {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+
+/* split */
+.aj-usage__split {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.aj-usage__bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.aj-usage__bar span {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.aj-usage__list {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.aj-usage__list li {
+  display: contents;
+}
+
+.aj-usage__list li > span {
+  padding: 9px 0 9px var(--sp-5);
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.aj-usage__list li > .aj-usage__label {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.aj-usage__swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--sp-2);
+  border-radius: 2px;
+}
+
+.aj-usage__value {
+  font-weight: var(--w-medium);
+}
+
+.aj-usage__share,
+.aj-usage__tok {
+  color: var(--ink-3);
+}
+
+.aj-usage__share {
+  min-width: 4ch;
+}
+
+/* token totals */
+.aj-usage__tokens {
+  display: flex;
+  gap: var(--sp-7);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+.aj-usage__tokens dt {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-usage__tokens dd {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-h3);
+  font-weight: var(--w-medium);
+}

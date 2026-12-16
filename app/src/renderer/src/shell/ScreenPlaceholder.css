@@ -1,0 +1,13 @@
+.placeholder {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  height: 100%;
+  padding: var(--sp-8);
+}
+
+.placeholder__actions {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}

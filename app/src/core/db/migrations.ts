@@ -1,0 +1,190 @@
+// Forward-only migrations. Append new entries; never edit or reorder old ones.
+// Messages and the tables they hang from are user data and are never dropped:
+// the runner refuses any migration that tries. Index tables (fts, chunks, summaries,
+// facts, events) are rebuildable from messages and carry a version column.
+
+// engine_usage is spend history and eval_cases are answers the user marked: neither can be rebuilt
+export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets']
+
+export const migrations: string[] = [
+  /* 1: source of truth */ `
+  CREATE TABLE people (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    is_self INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE UNIQUE INDEX people_one_self ON people(is_self) WHERE is_self = 1;
+
+  CREATE TABLE chats (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('group', 'direct')),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now'))
+  );
+
+  -- One row per name as it appears in one chat. Linking a participant to a person
+  -- other than "you" happens only when the user confirms it.
+  CREATE TABLE participants (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    display_name TEXT NOT NULL,
+    person_id INTEGER REFERENCES people(id),
+    UNIQUE (chat_id, display_name)
+  );
+
+  CREATE TABLE import_runs (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    file_name TEXT NOT NULL,
+    file_sha1 TEXT NOT NULL,
+    format TEXT NOT NULL,
+    imported_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now')),
+    total INTEGER NOT NULL,
+    added INTEGER NOT NULL,
+    already_present INTEGER NOT NULL,
+    media_files INTEGER NOT NULL DEFAULT 0,
+    -- [{line, text}] lines the parser could not read
+    unparsed TEXT NOT NULL DEFAULT '[]'
+  );
+
+  -- Immutable. identity = hash of (minute, sender, kind, body, occurrence of that same
+  -- message inside the minute), so a re-import finds what is already there and two
+  -- identical same-minute messages both survive.
+  CREATE TABLE messages (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    identity TEXT NOT NULL,
+    at TEXT NOT NULL,            -- wall-clock minute 'YYYY-MM-DDTHH:MM' as exported
+    sec INTEGER,                 -- seconds, when the export has them
+    ord REAL NOT NULL,           -- order inside the minute
+    participant_id INTEGER REFERENCES participants(id),  -- null for system lines
+    kind TEXT NOT NULL CHECK (kind IN ('text', 'media', 'system', 'deleted')),
+    media_type TEXT,
+    body TEXT NOT NULL,
+    import_run_id INTEGER NOT NULL REFERENCES import_runs(id),
+    UNIQUE (chat_id, identity)
+  );
+  CREATE INDEX messages_chat_order ON messages(chat_id, at, ord);
+  CREATE INDEX messages_at ON messages(at);
+  CREATE INDEX messages_participant ON messages(participant_id);
+
+  CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+  -- Persistent, idempotent work queue. dedupe_key is unique per (kind, scope, version).
+  CREATE TABLE jobs (
+    id INTEGER PRIMARY KEY,
+    kind TEXT NOT NULL,
+    dedupe_key TEXT NOT NULL UNIQUE,
+    chat_id INTEGER REFERENCES chats(id),
+    status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'done', 'failed', 'paused', 'blocked')),
+    progress REAL NOT NULL DEFAULT 0,
+    done_units INTEGER NOT NULL DEFAULT 0,
+    total_units INTEGER NOT NULL DEFAULT 0,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now'))
+  );
+  CREATE INDEX jobs_status ON jobs(status, id);
+  `,
+
+  /* 2: rebuildable indexes, all pointing at message ids */ `
+  CREATE VIRTUAL TABLE messages_fts USING fts5(body, tokenize = 'unicode61 remove_diacritics 2');
+
+  -- token-bounded windows of consecutive messages in one chat
+  CREATE TABLE chunks (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    version INTEGER NOT NULL,
+    first_message_id INTEGER NOT NULL REFERENCES messages(id),
+    last_message_id INTEGER NOT NULL REFERENCES messages(id),
+    message_ids TEXT NOT NULL,   -- JSON array
+    text TEXT NOT NULL,
+    text_sha1 TEXT NOT NULL,
+    UNIQUE (version, chat_id, first_message_id)
+  );
+  CREATE TABLE embeddings (
+    chunk_id INTEGER NOT NULL REFERENCES chunks(id),
+    model TEXT NOT NULL,
+    dims INTEGER NOT NULL,
+    text_sha1 TEXT NOT NULL,     -- the chunk text this vector was made from
+    vector BLOB NOT NULL,        -- float32
+    PRIMARY KEY (chunk_id, model, dims)
+  );
+
+  CREATE TABLE summaries (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    period TEXT NOT NULL,        -- 'YYYY-MM'
+    version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    input_sha1 TEXT NOT NULL,    -- messages the summary was made from
+    text TEXT NOT NULL,
+    source_message_ids TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now')),
+    UNIQUE (chat_id, period, version)
+  );
+
+  CREATE TABLE facts (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    participant_id INTEGER REFERENCES participants(id),
+    period TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    text TEXT NOT NULL,
+    source_message_ids TEXT NOT NULL
+  );
+  CREATE INDEX facts_scope ON facts(chat_id, period, version);
+
+  CREATE TABLE events (
+    id INTEGER PRIMARY KEY,
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    period TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    date TEXT NOT NULL,
+    title TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    source_message_ids TEXT NOT NULL
+  );
+  CREATE INDEX events_scope ON events(chat_id, period, version);
+
+  -- which (chat, period) went through extraction, so empty results are not redone
+  CREATE TABLE extraction_runs (
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    period TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    input_sha1 TEXT NOT NULL,
+    PRIMARY KEY (chat_id, period, version)
+  );
+  `,
+
+  /* 3: what each paid engine call cost, priced when it was made and never recomputed */ `
+  CREATE TABLE engine_usage (
+    id INTEGER PRIMARY KEY,
+    at TEXT NOT NULL,            -- ISO UTC, 'YYYY-MM-DDTHH:MM:SS.sssZ'
+    purpose TEXT NOT NULL,       -- indexacao, busca, resumo, extracao, resposta, teste
+    model TEXT NOT NULL,
+    input_tokens INTEGER,        -- null when the response carried no usage
+    output_tokens INTEGER,       -- includes thinking tokens, billed at the output rate
+    cost_usd REAL                -- null when the tokens or the model's price are unknown
+  );
+  CREATE INDEX engine_usage_at ON engine_usage(at);
+  `,
+
+  /* 4: gold cases for measuring search on the user's own chats (eval/real.ts) */ `
+  -- AUTOINCREMENT: a deleted case's id is never handed to another question, so baselines stay comparable
+  CREATE TABLE eval_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question TEXT NOT NULL UNIQUE,
+    created_on TEXT NOT NULL     -- local 'YYYY-MM-DD'; the eval reads dates in the question from this day
+  );
+  -- the right messages, by messages.identity: unlike messages.id it survives deleting and re-importing a chat
+  CREATE TABLE eval_case_targets (
+    case_id INTEGER NOT NULL REFERENCES eval_cases(id) ON DELETE CASCADE,
+    identity TEXT NOT NULL,
+    PRIMARY KEY (case_id, identity)
+  );
+  `,
+]

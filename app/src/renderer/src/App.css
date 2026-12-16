@@ -1,0 +1,39 @@
+.app {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) 1fr var(--dock-h);
+  height: 100%;
+  min-width: 1100px;
+  min-height: 700px;
+}
+
+.app__main {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app__screen {
+  height: 100%;
+  animation: screen-settle 240ms var(--ease-out);
+}
+
+/* the new screen is usable from frame one; it only settles: a short drift from the
+   side the droplet came from, and opacity that starts most of the way there */
+@keyframes screen-settle {
+  from {
+    opacity: 0.3;
+    transform: translateX(var(--enter-x, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__screen {
+    animation: screen-fade var(--dur-fade) var(--ease-out);
+  }
+
+  @keyframes screen-fade {
+    from {
+      opacity: 0.5;
+    }
+  }
+}

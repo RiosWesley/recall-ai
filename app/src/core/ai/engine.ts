@@ -1,0 +1,27 @@
+// The AI engine boundary. Gemini implements it today; a local engine can replace it.
+
+/** JSON Schema subset the engines accept for structured output. */
+export type JsonSchema = Record<string, unknown>
+
+/** What a call is for, so spend can be shown per kind of work. */
+export type Purpose = 'indexacao' | 'busca' | 'resumo' | 'extracao' | 'resposta' | 'teste' | 'avaliacao'
+
+export interface AiEngine {
+  /** identifies the model behind each capability, stored next to everything it produces */
+  readonly models: { answer: string; enrich: string; embed: string; embedDims: number }
+  /** one vector per input; 'query' for search text, 'document' for stored chunks */
+  embed(texts: string[], kind: 'query' | 'document', purpose: Purpose): Promise<Float32Array[]>
+  /** JSON that the caller still validates; never trust its shape */
+  generateStructured(req: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' }): Promise<unknown>
+  /** streams the answer text (purpose 'resposta') */
+  answerStream(req: { system: string; prompt: string }): AsyncIterable<string>
+}
+
+export class EngineError extends Error {
+  /** 'auth' means the key is missing or wrong: jobs wait instead of failing */
+  readonly code: 'auth' | 'quota' | 'network' | 'bad-output' | 'other'
+  constructor(message: string, code: 'auth' | 'quota' | 'network' | 'bad-output' | 'other') {
+    super(message)
+    this.code = code
+  }
+}

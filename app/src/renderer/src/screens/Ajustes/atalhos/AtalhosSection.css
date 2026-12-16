@@ -1,0 +1,40 @@
+.aj-keys {
+  margin: 0;
+}
+
+.aj-keys__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 52px;
+}
+
+.aj-keys__row + .aj-keys__row {
+  border-top: 1px solid var(--line);
+}
+
+.aj-keys dt {
+  font-size: 14px;
+}
+
+.aj-keys dd {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+
+.aj-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-xs);
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 0 var(--line-strong);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--ink-2);
+}

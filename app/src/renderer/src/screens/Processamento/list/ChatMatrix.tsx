@@ -1,0 +1,63 @@
+import type { UiJob } from '../../../../../shared/api.ts'
+import { chats } from '../../../data/directory'
+import { formatDate } from '../../../lib/format'
+import { KIND_ORDER, kinds, statusOf } from '../queue'
+import { StateMark } from './StateMark'
+import './ChatMatrix.css'
+
+const rank = (ws: UiJob[]) => (ws.some((w) => w.status === 'running' || w.status === 'queued') ? 0 : ws.some((w) => w.status !== 'done') ? 1 : 2)
+
+/**
+ * Per conversation x kind of work. Ready cells are a quiet tick so the eye lands
+ * on what is not ready; a conversation still working sits on top.
+ */
+export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
+  const rows = chats.map((c) => ({ chat: c, works: jobs.filter((j) => j.chatId === c.id) })).sort((a, b) => rank(a.works) - rank(b.works))
+  if (!rows.length) return null
+  const ready = rows.filter((c) => rank(c.works) === 2).length
+  return (
+    <section className="prc-matrix" aria-labelledby="prc-matrix-title">
+      <div className="prc-matrix__head">
+        <h2 id="prc-matrix-title">Por conversa</h2>
+        <span className="rk-num">
+          {ready} de {rows.length} conversas prontas
+        </span>
+      </div>
+      <div className="prc-matrix__card">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Conversa</th>
+              {KIND_ORDER.map((k) => (
+                <th key={k} scope="col">
+                  {kinds[k].short}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ chat, works }) => (
+              <tr key={chat.id} className={rank(works) === 0 ? 'is-busy' : ''}>
+                <th scope="row">
+                  <span className="prc-matrix__chat">{chat.name}</span>
+                  {chat.lastImport && <span className="prc-matrix__when rk-num">importada {formatDate(chat.lastImport.at)}</span>}
+                </th>
+                {KIND_ORDER.map((k) => {
+                  const w = works.find((x) => x.kind === k)
+                  if (!w) return <td key={k} />
+                  const status = statusOf(w)
+                  const text = status === 'rodando' || status === 'pausado' ? `${Math.round(w.progress * 100)}%` : undefined
+                  return (
+                    <td key={k} title={w.error ?? undefined}>
+                      <StateMark status={status} progress={w.progress} text={text} />
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}

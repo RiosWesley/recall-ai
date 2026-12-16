@@ -1,0 +1,86 @@
+.tline--hit {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-1) 0;
+}
+
+.tline__main {
+  min-width: 0;
+}
+
+.tline__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-2);
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tline--hit .tline__who {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.tline--hit .tline__text {
+  margin-top: 2px;
+  max-width: 64ch;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* a meaning match has no words to mark: the whole message carries a dashed accent line */
+.tline--significado .tline__text {
+  text-decoration: underline dashed color-mix(in oklab, var(--accent) 55%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.tline__why {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+/* the meaning mark from the results bar legend, so the reason needs no label */
+.tline__why::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: 3px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 5px);
+}
+
+/* context: the messages around the match, one quiet line each */
+.tline--context {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding-left: 40px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  min-width: 0;
+}
+
+.tline--context .tline__meta {
+  flex: none;
+}
+
+.tline--context .tline__who {
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+
+.tline--context .tline__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

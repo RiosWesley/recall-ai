@@ -1,0 +1,164 @@
+.imp-file {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.imp-file__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.imp-file__name {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.imp-file__chat {
+  margin-top: 2px;
+  font-size: var(--fs-h2);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+  line-height: var(--lh-head);
+}
+
+.imp-file__tag {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.imp-file__tag.is-merge {
+  background: var(--wash);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.imp-file__people {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.imp-file__orbs {
+  display: flex;
+  flex: none;
+}
+
+.imp-file__orbs > .orb + .orb {
+  margin-left: -8px;
+}
+
+.imp-file__count {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.imp-file__facts {
+  display: grid;
+  grid-template-columns: 0.7fr 1.6fr 1.4fr;
+  gap: var(--sp-4);
+  margin: 0;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+.imp-file__facts dt {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.imp-file__facts dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+}
+
+.imp-file__facts .imp-file__fmt {
+  font-size: 14px;
+  color: var(--ink-2);
+  font-weight: var(--w-regular);
+  letter-spacing: 0;
+}
+
+.imp-file__merge {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.imp-file__merge strong {
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+}
+
+/* known messages vs the new ones this export brings */
+.imp-file__bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+
+.imp-file__bar span {
+  border-radius: var(--r-pill);
+}
+
+.imp-file__bar span:first-child {
+  flex: var(--known);
+  background: var(--line-strong);
+}
+
+.imp-file__bar span:last-child {
+  flex: calc(1 - var(--known));
+  background: var(--ink);
+  transform-origin: left;
+  animation: imp-bar-in var(--dur-delight) var(--ease-out) 120ms backwards;
+}
+
+@keyframes imp-bar-in {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+}
+
+.imp-file__error,
+.imp-file__note {
+  margin-top: var(--sp-3);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.imp-file__target {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.imp-file__target select {
+  flex: 1;
+  min-width: 0;
+}
+
+.imp-file__unread {
+  margin-top: var(--sp-3);
+}
