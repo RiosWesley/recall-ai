@@ -1,0 +1,48 @@
+.aj-nav {
+  margin-top: var(--sp-3);
+}
+
+.aj-nav ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 calc(var(--sp-3) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.aj-nav a {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  padding: 6px var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aj-nav a:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
+}
+
+.aj-nav a:active {
+  transform: scale(0.98);
+}
+
+.aj-nav a[aria-current='page'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--sh-1);
+}
+
+.aj-nav a:focus-visible {
+  border-radius: var(--r-sm);
+}

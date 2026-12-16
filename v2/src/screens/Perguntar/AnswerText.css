@@ -1,0 +1,104 @@
+.atext {
+  max-width: 58ch;
+  font-size: var(--fs-h2);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.atext__seg {
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+/* the clause whose sources are under the pointer, or whose source is open */
+.atext__seg.is-lit {
+  background: var(--accent-wash);
+}
+
+.atext__tail {
+  white-space: nowrap;
+}
+
+.atext__rest {
+  color: transparent;
+}
+
+.atext__cites {
+  display: inline-flex;
+  gap: 3px;
+  margin: 0 2px 0 4px;
+  vertical-align: 0.45em;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.atext__cites.is-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.cite {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+/*
+ * 40px target around a 20px number. Neighbours 3px apart split the gap between
+ * them, and the ends of a group reach outward over the text so a pair still
+ * gets 40px each (18.5 = 40 - 20 - 1.5). Only the middle of three or more is narrower.
+ */
+.cite::before {
+  content: '';
+  position: absolute;
+  inset: -10px -1.5px;
+}
+
+.cite:first-child::before {
+  left: -18.5px;
+}
+
+.cite:last-child::before {
+  right: -18.5px;
+}
+
+.cite:only-child::before {
+  inset: -10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cite:hover {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+}
+
+.cite:active {
+  transform: scale(0.97);
+}
+
+.cite:focus-visible {
+  border-radius: var(--r-pill);
+  outline-offset: 2px;
+}
+
+.cite.is-open {
+  background: var(--accent);
+  color: var(--paper);
+}

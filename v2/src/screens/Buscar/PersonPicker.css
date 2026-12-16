@@ -1,0 +1,62 @@
+.ppick {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ppick__grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -6px;
+}
+
+/* 40px hit area around a 28px orb */
+.ppick__orb {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+
+.ppick__orb:focus-visible {
+  border-radius: 50%;
+  outline-offset: -2px;
+}
+
+/* a pick rescales the others (transform only); nobody moves */
+.ppick__grid.has-selection .ppick__orb:not(.is-selected) {
+  opacity: 0.45;
+  transform: scale(0.86);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ppick__grid.has-selection .ppick__orb:not(.is-selected):hover {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* selection ring sits outside the glass, never on it */
+.ppick__orb.is-selected {
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 4px var(--accent);
+  transform: scale(0.9);
+}
+
+.ppick__caption {
+  min-height: 20px;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.ppick__caption strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}

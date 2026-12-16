@@ -1,0 +1,35 @@
+.aj-lost {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-6);
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--warn) 7%, var(--paper));
+  color: var(--ink);
+}
+
+.aj-lost__models {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.aj-lost__models input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.aj-lost__confirm {
+  display: grid;
+  gap: var(--sp-2);
+  color: var(--ink);
+}
+
+.aj-lost__confirm strong {
+  font-weight: var(--w-semibold);
+}

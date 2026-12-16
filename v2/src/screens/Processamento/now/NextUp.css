@@ -1,0 +1,62 @@
+.prc-next {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-6) var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+
+.prc-next__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.prc-next__head h3 {
+  font-size: 14px;
+  font-weight: var(--w-semibold);
+}
+
+.prc-next__head span {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.prc-next__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: prc-next;
+}
+
+.prc-next__list li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 6px 0;
+  font-size: var(--fs-small);
+  counter-increment: prc-next;
+}
+
+.prc-next__list li::before {
+  content: counter(prc-next);
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.prc-next__what {
+  font-weight: var(--w-medium);
+}
+
+.prc-next__what span {
+  font-weight: var(--w-regular);
+  color: var(--ink-2);
+}
+
+.prc-next__size {
+  color: var(--ink-3);
+  white-space: nowrap;
+}

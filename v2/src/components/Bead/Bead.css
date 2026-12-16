@@ -1,0 +1,37 @@
+.bead {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.bead:focus-visible {
+  border-radius: 50%;
+}
+
+.bead__pearl {
+  /* pearl: Silver Noir tint with a soft Champagne sheen */
+  background:
+    linear-gradient(135deg, var(--fam-noir-1) 30%, var(--fam-champagne-1) 46%, var(--fam-noir-2) 78%, var(--fam-noir-3) 120%);
+}
+
+.bead__icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  pointer-events: none;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bead:hover .bead__icon {
+    transform: scale(1.035);
+  }
+}
+
+.bead:active .bead__icon {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}

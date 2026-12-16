@@ -1,0 +1,60 @@
+.prc-now {
+  display: grid;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.prc-now__main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-7);
+  padding: var(--sp-6) var(--sp-6) var(--sp-5);
+}
+
+.prc-now__orb {
+  display: grid;
+  padding-left: var(--sp-2);
+}
+
+.prc-now.is-paused .prc-now__orb {
+  opacity: 0.85;
+}
+
+.prc-now__text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prc-now__chat {
+  font-size: 28px;
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+  line-height: var(--lh-head);
+}
+
+.prc-now__count {
+  margin-top: var(--sp-3);
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.prc-now__count strong {
+  font-size: var(--fs-h1);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-display);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.prc-now__meta {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.prc-now__actions {
+  margin-top: var(--sp-4);
+}

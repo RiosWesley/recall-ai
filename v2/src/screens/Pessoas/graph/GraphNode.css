@@ -1,0 +1,126 @@
+.gnode {
+  position: absolute;
+  width: calc(var(--base) * 2);
+  height: calc(var(--base) * 2);
+  translate: calc(var(--base) * -1 + var(--yx)) calc(var(--base) * -1 + var(--yy));
+  transition:
+    translate var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+/* hit area never smaller than 44px, even for the smallest orbs */
+.gnode::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(22px - var(--r)));
+  border-radius: 50%;
+}
+
+.gnode:disabled {
+  cursor: default;
+}
+
+.gnode:focus-visible {
+  outline: none;
+}
+
+.gnode:focus-visible .gnode__scale {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+/* filters re-weight people by scaling, never by re-laying out the orb */
+.gnode__scale {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  border-radius: 50%;
+  transform: scale(var(--k));
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gnode.is-hovered .gnode__scale {
+    transform: scale(calc(var(--k) * 1.06));
+    transition-duration: var(--dur-1);
+  }
+}
+
+.gnode.is-hovered {
+  z-index: 2;
+}
+
+/* dragged: the orb is the pointer (no easing), lifted above its neighbours */
+.gnode.is-dragging {
+  z-index: 3;
+  cursor: grabbing;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.gnode.is-dragging .gnode__scale {
+  transform: scale(calc(var(--k) * 1.06));
+}
+
+.gnode.is-muted {
+  opacity: 0.2;
+}
+
+.gnode.is-muted .gnode__label {
+  opacity: 0;
+}
+
+.gnode__socket {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--paper), var(--fam-noir-1) 70%);
+  box-shadow:
+    inset 0 3px 10px rgb(19 20 22 / 0.14),
+    inset 0 -2px 4px rgb(255 255 255 / 0.9),
+    0 0 0 2px var(--accent);
+}
+
+.gnode__label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: 180px;
+  translate: -50% calc(var(--r) + 6px);
+  /* counter-scaled when zoomed out (set on the world), growing from its top edge */
+  scale: var(--ls, 1);
+  transform-origin: 50% 0;
+  text-align: center;
+  line-height: 1.25;
+  pointer-events: none;
+  transition:
+    translate var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+  /* canvas halo keeps labels legible where a bridge passes behind */
+  text-shadow:
+    0 0 3px var(--canvas),
+    0 0 6px var(--canvas),
+    0 0 10px var(--canvas);
+}
+
+.gnode__name {
+  font-size: 13px;
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.gnode__detail {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.gnode--user .gnode__name {
+  font-size: 15px;
+}
+
+.gnode.is-selected .gnode__name {
+  color: var(--accent);
+}

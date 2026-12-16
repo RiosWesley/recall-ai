@@ -1,0 +1,93 @@
+.navbar {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr 96px 1fr;
+  align-items: center;
+  height: var(--dock-h);
+  background: var(--paper);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.navbar__group {
+  display: flex;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0 var(--sp-4);
+  list-style: none;
+}
+
+.navbar__group--left {
+  justify-content: flex-end;
+}
+
+.navbar__group a {
+  position: relative;
+  display: block;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--dur-hover) var(--ease-hover),
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navbar__group a:hover {
+    color: var(--ink);
+    background: var(--wash);
+  }
+}
+
+.navbar__group a:active {
+  transform: scale(0.97);
+}
+
+.navbar__group a[aria-current='page'] {
+  color: var(--ink);
+}
+
+/* the droplet flows between destinations; transition retargets on rapid clicks */
+.navbar__drop {
+  position: absolute;
+  left: -4px;
+  bottom: 7px;
+  display: grid;
+  pointer-events: none;
+  transition: translate var(--dur-3) var(--ease-out);
+}
+
+.navbar__drop-fill {
+  background: radial-gradient(circle at 40% 35%, var(--fam-noir-2), var(--fam-noir-3) 55%, var(--fam-noir-4));
+}
+
+.navbar__import {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.navbar__import .bead {
+  translate: 0 -18px;
+}
+
+.navbar__import.is-active .orb__body {
+  transform: scale(1.08);
+}
+
+@media (max-width: 1240px) {
+  .navbar__group {
+    padding: 0 var(--sp-2);
+    gap: 0;
+  }
+
+  .navbar__group a {
+    padding: var(--sp-2) 10px;
+    font-size: 13px;
+  }
+}

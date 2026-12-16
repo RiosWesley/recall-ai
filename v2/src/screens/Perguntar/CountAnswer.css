@@ -1,0 +1,43 @@
+.count {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.count__figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--sp-4);
+}
+
+.count__n {
+  font-size: var(--fs-display);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.count__what {
+  font-size: var(--fs-h2);
+  letter-spacing: -0.012em;
+}
+
+.count__detail {
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.count__detail a {
+  color: var(--accent);
+  font-weight: var(--w-semibold);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .count__detail a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

@@ -1,0 +1,82 @@
+.dpanel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.dpanel__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-5);
+  padding: var(--sp-5) var(--sp-5) var(--sp-6);
+  animation: dpanel-in var(--dur-1) var(--ease-out);
+}
+
+@keyframes dpanel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes dpanel-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.dpanel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.dpanel__head h2 {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.01em;
+}
+
+.dpanel__head p {
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+
+.dpanel__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: -8px -8px 0 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dpanel__close:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
+}
+
+.dpanel__close:active {
+  transform: scale(0.97);
+}
+
+.dpanel__close:focus-visible {
+  border-radius: 50%;
+}

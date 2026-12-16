@@ -1,0 +1,52 @@
+.prc-rebuild {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.prc-rebuild__opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+.prc-rebuild__opt input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prc-rebuild__opt:hover {
+    background: var(--wash);
+  }
+}
+
+.prc-rebuild__opt.is-on {
+  background: var(--canvas);
+}
+
+.prc-rebuild__name {
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+
+.prc-rebuild__cost {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.prc-rebuild__note {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}

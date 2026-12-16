@@ -1,0 +1,26 @@
+import { build } from './build.ts'
+
+export const pedro = build('ped', 'c-pedro', [
+  [1, '2024-03-05 22:00', 'pedro', 'Ma, vamos dar o que pra mãe? Pensei numa máquina de costura nova'],
+  [2, '2024-03-05 22:10', 'marina', 'Boa! A dela tá falhando há meses. Divide meio a meio?'],
+  [3, '2024-03-05 22:12', 'pedro', 'Fechado. Te mando o pix depois'],
+  [4, '2024-08-12 23:40', 'pedro', 'Resultado do TRT sai semana que vem. Não consigo dormir'],
+  [5, '2024-08-12 23:45', 'marina', 'Vc estudou dois anos pra isso. Vai dar certo, e se não der, a gente tenta de novo'],
+  [6, '2024-08-19 12:35', 'pedro', 'Ma, passei em 7º. Ainda não acredito'],
+  [7, '2024-08-19 12:36', 'marina', 'Tô chorando no meio do escritório'],
+  [8, '2024-12-26 11:00', 'pedro', 'Gostei do Thiago. A mãe também, ela não para de falar que ele lavou a louça'],
+  [9, '2024-12-26 11:10', 'marina', 'Kkkk ele é assim mesmo'],
+  [10, '2025-05-07 20:00', 'pedro', 'Vou ficar com o pai no hospital na noite da cirurgia. Vc consegue vir no fim de semana depois?'],
+  [11, '2025-05-07 20:05', 'marina', 'Consigo, chego sábado 24 de manhã e fico até segunda'],
+  [12, '2025-09-13 15:30', 'pedro', 'A Lívia e eu vamos morar juntos. Achamos um apê no Santo Antônio'],
+  [13, '2025-09-13 15:40', 'marina', 'Que notícia boa! Precisa de ajuda na mudança?'],
+  [14, '2025-09-13 15:45', 'pedro', 'Precisa não, mas aceito aquela poltrona que vc ia doar'],
+  [15, '2026-05-30 21:30', 'pedro', 'Ma, posso te contar uma coisa antes de todo mundo? A Lívia tá grávida. 10 semanas'],
+  [16, '2026-05-30 21:31', 'marina', 'PEDRO. Eu vou ser tia!!!'],
+  [17, '2026-05-30 21:33', 'pedro', 'Shhh. A gente conta pra família semana que vem'],
+  [18, '2026-08-10 19:00', 'pedro', 'Vc topa ser madrinha?'],
+  [19, '2026-08-10 19:01', 'marina', 'Nem precisava perguntar. Topo demais'],
+  [20, '2026-12-02 18:20', 'pedro', 'O chá de bebê vai ser dia 13 de dezembro. Sei que vc não vem, mas queria que vc soubesse'],
+  [21, '2026-12-02 18:30', 'marina', 'Faço chamada de vídeo! E já mandei o berço pelo site, chega dia 10'],
+  [22, '2026-12-13 20:00', 'pedro', 'O berço chegou e a Lívia chorou. Obrigado Ma'],
+])

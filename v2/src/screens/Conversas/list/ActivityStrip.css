@@ -1,0 +1,40 @@
+.strip {
+  position: relative;
+  display: grid;
+  grid-template-rows: 40px;
+  align-items: end;
+}
+
+.strip__cell {
+  grid-row: 1;
+  height: 100%;
+}
+
+.strip__cell.is-year {
+  box-shadow: inset 1px 0 0 var(--line);
+}
+
+/* first to last message: how long the conversation has existed */
+.strip__span {
+  grid-row: 1;
+  align-self: end;
+  height: 2px;
+  margin: 0 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.strip__bar {
+  grid-row: 1;
+  justify-self: center;
+  width: 4px;
+  height: calc(3px + var(--h) * 37px);
+  border-radius: 2px;
+  background: var(--ink-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crow:hover .strip__bar {
+    background: var(--ink);
+  }
+}

@@ -1,0 +1,31 @@
+.imp-people {
+  margin: 0;
+  padding: 0 var(--sp-5);
+  list-style: none;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.imp-people__new {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+.imp-people__new ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imp-people__new li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 14px;
+  font-weight: var(--w-medium);
+}

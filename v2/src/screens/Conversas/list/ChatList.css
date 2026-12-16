@@ -1,0 +1,41 @@
+.chatlist__head {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  column-gap: var(--row-gap);
+  align-items: end;
+  padding: 0 var(--sp-4) var(--sp-2);
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+}
+
+.chatlist__axis {
+  grid-column: 3;
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.chatlist__axis > span {
+  padding-left: 4px;
+  border-left: 1px solid var(--line-strong);
+  line-height: 1;
+}
+
+.chatlist__num {
+  text-align: right;
+}
+
+.chatlist__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.chatlist__none {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--ink-2);
+}

@@ -1,0 +1,11 @@
+.prc-when {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.prc-when__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}

@@ -1,0 +1,53 @@
+.aj-hw {
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr 1.4fr 0.7fr;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: var(--sp-4) 0;
+}
+
+.aj-hw dt {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.aj-hw dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: var(--w-medium);
+}
+
+.aj-can {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: var(--sp-4) 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.aj-can li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.aj-can li svg {
+  flex: none;
+  color: var(--ok);
+}
+
+.aj-can li.is-no {
+  color: var(--ink-3);
+}
+
+.aj-can li.is-no svg {
+  color: var(--ink-3);
+}
+
+.aj-model {
+  width: 340px;
+  max-width: 100%;
+}

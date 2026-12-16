@@ -1,0 +1,20 @@
+.schat {
+  display: grid;
+  width: 100%;
+  text-align: left;
+}
+
+.schat__name {
+  font-weight: var(--w-medium);
+}
+
+.schat:hover .schat__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+.schat__meta {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}

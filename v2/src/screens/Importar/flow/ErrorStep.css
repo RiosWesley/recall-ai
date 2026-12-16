@@ -1,0 +1,4 @@
+.imp-errors {
+  display: grid;
+  gap: var(--sp-3);
+}

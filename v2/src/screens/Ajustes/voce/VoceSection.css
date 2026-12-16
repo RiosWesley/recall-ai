@@ -1,0 +1,33 @@
+.aj-me {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-5) 0;
+}
+
+.aj-me__orb {
+  display: grid;
+  padding-left: var(--sp-2);
+}
+
+.aj-me__fields {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.aj-me__name {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 320px;
+}
+
+.aj-me__photo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.aj-me__select {
+  width: 240px;
+}

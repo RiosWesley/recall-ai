@@ -1,0 +1,35 @@
+.excerpt {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+}
+
+.excerpt__main {
+  min-width: 0;
+}
+
+.excerpt__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-2);
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+.excerpt__sender {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.excerpt__text {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}

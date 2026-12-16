@@ -1,0 +1,59 @@
+.prc-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+.prc-mark__glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.prc-mark.is-pronto .prc-mark__glyph {
+  color: var(--ink-3);
+}
+
+/* running: a flat pie of what is done (the glass bead is only for the job in focus) */
+.prc-mark.is-rodando .prc-mark__glyph {
+  background: conic-gradient(var(--ink) var(--p), var(--line-strong) 0);
+  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+  mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+}
+
+.prc-mark.is-fila .prc-mark__glyph {
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.prc-mark.is-pausado .prc-mark__glyph {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.prc-mark.is-falhou .prc-mark__glyph {
+  color: var(--warn);
+}
+
+.prc-mark__text {
+  color: var(--ink-2);
+}
+
+.prc-mark.is-rodando .prc-mark__text,
+.prc-mark.is-pausado .prc-mark__text {
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+}
+
+.prc-mark.is-fila .prc-mark__text {
+  color: var(--ink-3);
+}
+
+.prc-mark.is-falhou .prc-mark__text {
+  color: var(--warn);
+  font-weight: var(--w-medium);
+}

@@ -1,0 +1,29 @@
+.enote {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.enote svg {
+  flex: none;
+}
+
+.enote a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--accent);
+  font-weight: var(--w-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .enote a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

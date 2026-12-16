@@ -1,0 +1,62 @@
+@property --lq-level {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.lq {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(circle at 40% 30%, var(--lq-1), color-mix(in oklab, var(--lq-1) 70%, var(--lq-2)));
+  /* levels glide; a fresh mount pours in from empty */
+  transition: --lq-level var(--dur-delight) var(--ease-out);
+  animation: lq-pour 600ms var(--ease-out) backwards;
+}
+
+@keyframes lq-pour {
+  from {
+    --lq-level: 0%;
+  }
+}
+
+.lq__body {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--lq-4) 0%, var(--lq-3) 30%, var(--lq-2) 82%, color-mix(in oklab, var(--lq-2) 60%, var(--lq-1)) 100%);
+  clip-path: inset(calc(100% - var(--lq-level)) 0 0 0);
+}
+
+/* meniscus: a lit band riding the liquid's top edge. A full-height layer moved
+   with transform (its own height = the orb), so the level never animates layout. */
+.lq__surface {
+  position: absolute;
+  inset: -4.5% -25% auto;
+  height: 100%;
+  transform: translateY(calc(100% - var(--lq-level)));
+  background: radial-gradient(ellipse 50% 4.5% at 50% 4.5%, color-mix(in oklab, var(--lq-1) 85%, transparent), transparent);
+  opacity: 0.8;
+}
+
+/* while working the surface sways a little; a slow, constant motion that means "running" */
+.lq.is-running .lq__surface {
+  animation: lq-sway calc(var(--dur-delight) * 6) var(--ease-in-out) infinite alternate;
+}
+
+@keyframes lq-sway {
+  from {
+    translate: -4% 0;
+    rotate: -2deg;
+  }
+  to {
+    translate: 4% 0;
+    rotate: 2deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq,
+  .lq.is-running .lq__surface {
+    animation: none;
+  }
+}

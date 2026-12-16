@@ -1,0 +1,44 @@
+.turn {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  margin-left: calc(var(--sp-3) * -1);
+  margin-right: calc(var(--sp-3) * -1);
+  border-radius: var(--r-md);
+}
+
+/* yours: on paper, the record's other voice */
+.turn--mine {
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.turn__orb {
+  display: flex;
+  padding-top: 2px;
+}
+
+.turn__main {
+  min-width: 0;
+}
+
+.turn__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+.turn__name {
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.turn__meta time {
+  font-variant-numeric: tabular-nums;
+}

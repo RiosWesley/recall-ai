@@ -1,0 +1,88 @@
+.rk-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.rk-switch.is-disabled {
+  cursor: default;
+}
+
+.rk-switch__label {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: var(--w-medium);
+}
+
+.rk-switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+.rk-switch__track {
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 22px;
+  border-radius: var(--r-pill);
+  background: var(--line-strong);
+  transition: background var(--dur-1) var(--ease-hover);
+}
+
+.rk-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(20 24 40 / 0.2);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.rk-switch input:checked + .rk-switch__track {
+  background: var(--ink);
+}
+
+.rk-switch input:checked + .rk-switch__track .rk-switch__thumb {
+  transform: translateX(14px);
+}
+
+.rk-switch input:active + .rk-switch__track .rk-switch__thumb {
+  transform: scale(0.94);
+}
+
+.rk-switch input:checked:active + .rk-switch__track .rk-switch__thumb {
+  transform: translateX(14px) scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rk-switch:not(.is-disabled):hover .rk-switch__track {
+    background: rgb(19 20 22 / 0.24);
+  }
+
+  .rk-switch:not(.is-disabled):hover input:checked + .rk-switch__track {
+    background: color-mix(in oklab, var(--ink) 88%, var(--paper));
+  }
+}
+
+.rk-switch input:focus-visible + .rk-switch__track {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.rk-switch input:disabled + .rk-switch__track {
+  opacity: 0.45;
+}
+
+.rk-switch.is-disabled .rk-switch__label {
+  color: var(--ink-3);
+}

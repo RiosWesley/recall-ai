@@ -1,0 +1,6 @@
+.fact__text {
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 46ch;
+}

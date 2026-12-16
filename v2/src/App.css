@@ -1,0 +1,37 @@
+.app {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) 1fr var(--dock-h);
+  height: 100%;
+  min-width: 1100px;
+  min-height: 700px;
+}
+
+.app__main {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app__screen {
+  height: 100%;
+  animation: screen-settle var(--dur-2) var(--ease-out);
+}
+
+@keyframes screen-settle {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__screen {
+    animation: screen-fade var(--dur-1) linear;
+  }
+
+  @keyframes screen-fade {
+    from {
+      opacity: 0.5;
+    }
+  }
+}

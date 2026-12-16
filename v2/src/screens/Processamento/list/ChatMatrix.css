@@ -1,0 +1,82 @@
+.prc-matrix {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.prc-matrix__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.prc-matrix__head h2 {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.01em;
+}
+
+.prc-matrix__head span {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.prc-matrix__card {
+  overflow-x: auto;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.prc-matrix table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prc-matrix th,
+.prc-matrix td {
+  padding: 10px var(--sp-2);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.prc-matrix th:first-child {
+  padding-left: var(--sp-5);
+}
+
+.prc-matrix th:last-child,
+.prc-matrix td:last-child {
+  padding-right: var(--sp-5);
+}
+
+.prc-matrix thead th {
+  padding-top: var(--sp-4);
+  padding-bottom: var(--sp-2);
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+}
+
+.prc-matrix tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.prc-matrix tbody tr.is-busy {
+  background: var(--fam-noir-1);
+}
+
+.prc-matrix tbody th {
+  font-weight: var(--w-regular);
+}
+
+.prc-matrix__chat {
+  display: block;
+  font-size: 14px;
+  font-weight: var(--w-semibold);
+}
+
+.prc-matrix__when {
+  display: block;
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}

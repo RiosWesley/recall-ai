@@ -1,0 +1,43 @@
+.track {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  /* time fades in and out at the edges instead of being cut */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+}
+
+.track.is-dragging {
+  cursor: grabbing;
+}
+
+.track.is-dragging .mnode {
+  pointer-events: none;
+}
+
+.track__strip {
+  /* the line sits a little under the middle: lifted orbs and their labels need the room above */
+  --line: calc((100% - 36px) * 0.56);
+  --lift-h: 92px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.track__ribbon {
+  position: absolute;
+  left: 0;
+  top: var(--line);
+  translate: 0 -50%;
+}
+
+@media (max-height: 760px) {
+  .track__strip {
+    --lift-h: 72px;
+  }
+}

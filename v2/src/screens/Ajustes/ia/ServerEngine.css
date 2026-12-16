@@ -1,0 +1,16 @@
+.aj-url {
+  width: 260px;
+}
+
+.aj-conn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 var(--sp-3);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.aj-conn svg {
+  color: var(--ok);
+}

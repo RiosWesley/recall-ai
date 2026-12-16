@@ -1,0 +1,80 @@
+.overview {
+  display: grid;
+  gap: 6px;
+}
+
+.overview__box {
+  position: relative;
+  height: 40px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.overview__box:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--r-sm);
+}
+
+.overview__ribbon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 26px;
+  translate: 0 -50%;
+}
+
+.overview__dot {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--ink-2);
+  box-shadow: 0 0 0 1.5px var(--canvas);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.overview__dot.is-muted {
+  opacity: 0.25;
+}
+
+/* the part of time the axis is showing: a flat, quiet frame */
+.overview__window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-sm);
+  background: rgb(19 20 22 / 0.035);
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+  cursor: grab;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .overview__window:hover {
+    background: rgb(19 20 22 / 0.08);
+  }
+}
+
+.overview__window:active {
+  cursor: grabbing;
+}
+
+.overview__years {
+  position: relative;
+  height: 16px;
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.overview__years span {
+  position: absolute;
+  padding-left: 6px;
+  border-left: 1px solid var(--line-strong);
+  line-height: 16px;
+}

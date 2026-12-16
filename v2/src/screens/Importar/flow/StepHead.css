@@ -1,0 +1,32 @@
+.imp-head {
+  margin-bottom: var(--sp-5);
+  font-size: var(--fs-h1);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+  line-height: var(--lh-head);
+  text-wrap: balance;
+}
+
+/*
+ * Bleeds into the stage padding (.rk-frame__inner). Sticks to the bottom of the scrolling stage, whatever the list length. The
+ * opaque canvas hides what scrolls under it; the bottom padding lifts the
+ * buttons clear of the "+" bead that rises out of the nav bar.
+ */
+.imp-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-5) calc(var(--sp-7) * -1) 0 calc(var(--sp-5) * -1);
+  padding: var(--sp-4) var(--sp-7) var(--sp-6) var(--sp-5);
+  background: var(--canvas);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+/* keyboard focus scrolls clear of the pinned bar */
+.rk-frame__stage:has(.imp-actions) {
+  scroll-padding-bottom: 104px;
+}

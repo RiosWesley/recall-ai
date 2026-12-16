@@ -1,0 +1,43 @@
+.astart {
+  display: grid;
+  gap: var(--sp-4);
+  /* same width as the Buscar column, so the two fields line up */
+  max-width: 1280px;
+  padding: var(--sp-7) var(--sp-7) var(--sp-8) var(--sp-5);
+}
+
+.astart__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.astart__list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.astart__item {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--sp-3);
+  border-radius: var(--r-sm);
+  text-align: left;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .astart__item:hover {
+    background: var(--wash);
+  }
+}
+
+.astart__item:active {
+  transform: scale(0.97);
+}
+
+.astart__item:focus-visible {
+  border-radius: var(--r-sm);
+}

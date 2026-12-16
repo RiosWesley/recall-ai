@@ -1,0 +1,227 @@
+/*
+ * Glass orb material. Layers, bottom to top:
+ * shadow (contact shadow + focused caustic) / content (lens-magnified, edge-faded)
+ * / fresnel (core-to-rim falloff, tonal edge fringe, dark rim + bright edge line)
+ * / bounce (reflected-light crescent inside the lower rim) / spec (soft top-left
+ * highlight) / glint (sharp window reflection). All static gradients: no per-orb
+ * blur, filter or backdrop-filter. Depth layers drop out below 48px so small orbs stay crisp.
+ */
+.orb {
+  --glow: var(--fam-noir-2);
+  /* the glass tints what passes through it: rim shade and light both carry the family */
+  --rim: color-mix(in oklab, var(--glow) 30%, #0d1024);
+  --lit: color-mix(in oklab, var(--glow) 45%, #fff);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  isolation: isolate;
+}
+
+.orb__shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 78%;
+  height: 34%;
+  z-index: -1;
+  background:
+    /* caustic: light focused by the sphere, a bright tinted core inside the shadow */
+    radial-gradient(ellipse 30% 26% at 56% 66%, color-mix(in oklab, var(--lit) 85%, transparent), color-mix(in oklab, var(--glow) 40%, transparent) 55%, transparent),
+    radial-gradient(closest-side, rgb(20 24 48 / 0.28), rgb(20 24 48 / 0.1) 58%, transparent),
+    radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--glow) 38%, transparent), transparent);
+}
+
+.orb__body {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--fam-noir-1);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.05) calc(var(--s) * 0.1) rgb(10 16 40 / 0.22),
+    inset 0 calc(var(--s) * 0.03) calc(var(--s) * 0.06) rgb(255 255 255 / 0.35);
+}
+
+.orb__content {
+  position: absolute;
+  inset: -12%;
+  display: grid;
+  /* faked lens: magnified content (true displacement only on hero orbs) */
+  transform: scale(1.12);
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 52%, rgb(0 0 0 / 0.9) 68%, rgb(0 0 0 / 0.62) 80.6%);
+  mask-image: radial-gradient(circle closest-side, #000 52%, rgb(0 0 0 / 0.9) 68%, rgb(0 0 0 / 0.62) 80.6%);
+}
+
+.orb--clear .orb__content {
+  -webkit-mask-image: radial-gradient(circle closest-side, rgb(0 0 0 / 0.85) 40%, rgb(0 0 0 / 0.55) 66%, rgb(0 0 0 / 0.3) 80.6%);
+  mask-image: radial-gradient(circle closest-side, rgb(0 0 0 / 0.85) 40%, rgb(0 0 0 / 0.55) 66%, rgb(0 0 0 / 0.3) 80.6%);
+}
+
+.orb__content--lens {
+  transform: none;
+  filter: url(#orb-lens);
+}
+
+.orb__content > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orb__fresnel,
+.orb__bounce,
+.orb__spec,
+.orb__glint {
+  position: absolute;
+  pointer-events: none;
+}
+
+.orb__fresnel {
+  inset: 0;
+  border-radius: 50%;
+  background:
+    /* tonal fringe: the edge bends light, so a thin ring of brighter family tone sits just inside the rim, thicker away from the light */
+    radial-gradient(ellipse 52% 52% at 47% 46%, transparent 86%, color-mix(in oklab, var(--lit) 55%, transparent) 94%, transparent 100%),
+    /* dark rim and the bright edge line */
+    radial-gradient(
+      circle closest-side,
+      transparent 62%,
+      color-mix(in oklab, var(--rim) 8%, transparent) 76%,
+      color-mix(in oklab, var(--rim) 30%, transparent) 91%,
+      color-mix(in oklab, var(--rim) 42%, transparent) 97%,
+      rgb(255 255 255 / 0.55) 100%
+    ),
+    /* core-to-rim falloff, centred toward the light: the middle stays clear, the body darkens as it curves away */
+    radial-gradient(circle at 40% 34%, transparent 30%, color-mix(in oklab, var(--rim) 22%, transparent) 72%);
+}
+
+.orb__bounce {
+  inset: 0;
+  border-radius: 50%;
+  background:
+    /* reflected-light crescent: light entering top-left exits along the lower-right rim */
+    radial-gradient(ellipse 56% 56% at 44% 40%, transparent 86%, color-mix(in oklab, var(--lit) 80%, transparent) 95%, transparent 100%),
+    radial-gradient(ellipse 46% 16% at 60% 92%, color-mix(in oklab, var(--lit) 70%, transparent), transparent 75%);
+  mix-blend-mode: screen;
+}
+
+.orb__spec {
+  left: 10%;
+  top: 6%;
+  width: 52%;
+  height: 34%;
+  border-radius: 50%;
+  transform: rotate(-32deg);
+  opacity: var(--hl);
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.92),
+    rgb(255 255 255 / 0.5) 42%,
+    rgb(255 255 255 / 0.12) 75%,
+    transparent
+  );
+}
+
+.orb__glint {
+  left: 25%;
+  top: 15%;
+  width: 15%;
+  height: 8%;
+  border-radius: 50%;
+  transform: rotate(-32deg);
+  background: rgb(255 255 255 / 0.9);
+  opacity: calc(var(--hl) * 0.85);
+  filter: none;
+  box-shadow: 0 0 calc(var(--s) * 0.03) rgb(255 255 255 / 0.9);
+}
+
+.orb--small .orb__glint {
+  display: none;
+}
+
+/* small orbs: one clean rim and highlight, no fringe or caustic to muddy 28-44px */
+.orb--small .orb__fresnel {
+  background: radial-gradient(
+    circle closest-side,
+    transparent 62%,
+    color-mix(in oklab, var(--rim) 10%, transparent) 78%,
+    color-mix(in oklab, var(--rim) 32%, transparent) 93%,
+    rgb(255 255 255 / 0.5) 100%
+  );
+}
+
+.orb--small .orb__shadow {
+  background:
+    radial-gradient(closest-side, rgb(20 24 48 / 0.24), rgb(20 24 48 / 0.08) 60%, transparent),
+    radial-gradient(closest-side at 50% 60%, color-mix(in oklab, var(--glow) 30%, transparent), transparent);
+}
+
+/* large orbs reward a close look: a second, softer window reflection on the far side and a finer glint */
+.orb--large .orb__spec {
+  background:
+    radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.46) 40%, rgb(255 255 255 / 0.1) 74%, transparent);
+}
+
+.orb--large .orb__bounce {
+  background:
+    radial-gradient(ellipse 9% 5% at 76% 24%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(ellipse 56% 56% at 44% 40%, transparent 86%, color-mix(in oklab, var(--lit) 85%, transparent) 95%, transparent 100%),
+    radial-gradient(ellipse 46% 16% at 60% 92%, color-mix(in oklab, var(--lit) 70%, transparent), transparent 75%);
+}
+
+/* Liquid response. Hover is frequent: small, quick, gated to real pointers. */
+.orb__body,
+.orb__shadow,
+.orb__spec {
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-hover);
+}
+
+.orb--interactive {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .orb--interactive:hover .orb__body,
+  .is-hovered > .orb--interactive .orb__body {
+    transform: scale(1.035);
+  }
+
+  .orb--interactive:hover .orb__shadow {
+    transform: scale(1.05, 1.08) translateY(3%);
+  }
+
+  .orb--interactive:hover .orb__spec {
+    opacity: calc(var(--hl) * 1.15);
+  }
+}
+
+:focus-visible > .orb--interactive .orb__body {
+  transform: scale(1.035);
+}
+
+/* press feedback on pointer-down */
+.orb--interactive:active .orb__body,
+:active > .orb--interactive .orb__body {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}
+
+/* Hero/selected orb only: highlight and lens follow the pointer, spring-smoothed in JS (--mx/--my). */
+.orb--tracking .orb__content {
+  transform: translate(calc(var(--mx, 0) * -5%), calc(var(--my, 0) * -5%)) scale(1.12);
+  transition: none;
+}
+
+.orb--tracking .orb__content--lens {
+  transform: none;
+}
+
+.orb--tracking .orb__spec,
+.orb--tracking .orb__glint {
+  translate: calc(var(--mx, 0) * 14%) calc(var(--my, 0) * 10%);
+}

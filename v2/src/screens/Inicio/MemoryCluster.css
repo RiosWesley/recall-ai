@@ -1,0 +1,87 @@
+.cluster {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+}
+
+.cluster__box {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 560 / 460;
+}
+
+.cluster__orb {
+  position: absolute;
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  display: grid;
+  /* first open: the memories settle in, one after another (rare, so it may take its time) */
+  animation: cluster-in 520ms var(--ease-out) calc(var(--i) * 60ms) both;
+}
+
+@keyframes cluster-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+}
+
+.cluster__orb.is-selected {
+  z-index: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cluster__orb:hover {
+    z-index: 3;
+  }
+}
+
+.cluster__orb:focus-visible {
+  outline: none;
+}
+
+.cluster__orb:focus-visible .orb,
+.cluster__orb.is-selected .orb {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px var(--canvas),
+    0 0 0 7px var(--accent);
+}
+
+.cluster__orb:focus-visible:not(.is-selected) .orb {
+  box-shadow:
+    0 0 0 4px var(--canvas),
+    0 0 0 6px var(--accent);
+}
+
+.cluster__caption {
+  max-width: 44ch;
+  min-height: 1.5em;
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  text-align: center;
+}
+
+.cluster__caption span {
+  color: var(--ink-3);
+  font-weight: var(--w-regular);
+  margin-right: var(--sp-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cluster__orb {
+    animation-name: cluster-fade;
+  }
+
+  @keyframes cluster-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,137 @@
+.imp-done {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.imp-done__cast {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  height: 196px;
+  margin: 0;
+  padding: 0 0 var(--sp-2);
+  list-style: none;
+}
+
+.imp-done__who {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 4px;
+  width: 104px;
+  translate: 0 var(--lift);
+  animation: imp-pour var(--dur-delight) var(--ease-spring) var(--delay) backwards;
+}
+
+/* rare delight: each orb leaves the middle of the row and springs to its seat */
+@keyframes imp-pour {
+  from {
+    opacity: 0;
+    transform: translate(var(--from), 36px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.imp-done.is-skipped .imp-done__who,
+.imp-done.is-skipped .imp-done__text {
+  animation: none;
+}
+
+.imp-done__name {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
+}
+
+.imp-done__text {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+  animation: imp-done-text var(--dur-3) var(--ease-out) var(--dur-2) backwards;
+}
+
+@keyframes imp-done-text {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.imp-done__title {
+  font-size: var(--fs-h1);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+  line-height: var(--lh-head);
+  text-wrap: balance;
+}
+
+.imp-done__stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-5) var(--sp-7);
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-block: 1px solid var(--line);
+}
+
+.imp-done__stats div {
+  text-align: left;
+}
+
+.imp-done__stats dt {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.imp-done__stats dd {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+}
+
+.imp-done__stats dd span {
+  font-size: var(--fs-small);
+  font-weight: var(--w-regular);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.imp-done__merge {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.imp-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.imp-done__queue {
+  max-width: 60ch;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imp-done__who,
+  .imp-done__text {
+    animation: imp-done-fade var(--dur-1) linear backwards;
+  }
+
+  @keyframes imp-done-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

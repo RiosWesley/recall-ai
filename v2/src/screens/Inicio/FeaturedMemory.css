@@ -1,0 +1,133 @@
+.featured {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 520px;
+  /* switching memory: the text settles, it never slides across */
+  animation: featured-in var(--dur-2) var(--ease-out);
+}
+
+@keyframes featured-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(6px);
+  }
+}
+
+.featured__when {
+  display: flex;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.featured__when time {
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}
+
+.featured__title {
+  font-size: 30px;
+  font-weight: var(--w-medium);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+
+.featured__summary {
+  color: var(--ink-2);
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+
+/* the memory and its evidence, tied by a line in the memory's colour */
+.featured__evidence {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  padding-left: var(--sp-4);
+}
+
+.featured__evidence::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--line-color), color-mix(in oklab, var(--line-color) 20%, transparent));
+}
+
+.featured__evidence .excerpt {
+  background: var(--paper);
+}
+
+.featured__more {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  padding-left: var(--sp-3);
+}
+
+.featured__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.featured__foot .btn {
+  height: 40px;
+}
+
+.featured__people {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featured__person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 var(--sp-2) 0 6px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .featured__person:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
+}
+
+.featured__person:active {
+  transform: scale(0.97);
+}
+
+.featured__person:focus-visible {
+  border-radius: var(--r-pill);
+}
+
+.featured__more-people {
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

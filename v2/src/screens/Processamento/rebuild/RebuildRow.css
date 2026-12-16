@@ -1,0 +1,19 @@
+.prc-rebuild-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.prc-rebuild-row h2 {
+  font-size: 14px;
+  font-weight: var(--w-semibold);
+}
+
+.prc-rebuild-row p {
+  max-width: 62ch;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}

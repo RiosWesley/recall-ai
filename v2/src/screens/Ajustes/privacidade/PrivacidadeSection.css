@@ -1,0 +1,10 @@
+.btn.aj-danger {
+  color: var(--warn);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warn) 40%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn.aj-danger:hover {
+    background: color-mix(in oklab, var(--warn) 8%, transparent);
+  }
+}

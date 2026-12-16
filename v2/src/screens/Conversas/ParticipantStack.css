@@ -1,0 +1,22 @@
+.pstack {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.pstack__item {
+  position: relative;
+  display: inline-flex;
+}
+
+.pstack__item + .pstack__item {
+  margin-left: var(--o);
+}
+
+.pstack__more {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

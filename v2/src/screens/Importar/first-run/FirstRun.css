@@ -1,0 +1,118 @@
+.imp-first {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-8);
+  height: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-8) var(--sp-7);
+  overflow-y: auto;
+}
+
+.imp-first__lead {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+}
+
+.imp-first__orb {
+  display: grid;
+  margin-bottom: var(--sp-5);
+  /* up to 600ms allowed for first run */
+  animation: imp-first-orb calc(var(--dur-delight) * 1.2) var(--ease-spring) backwards;
+}
+
+/* first run is one of the two moments allowed the full liquid entrance */
+@keyframes imp-first-orb {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.86);
+  }
+}
+
+.imp-first__pearl {
+  background:
+    radial-gradient(ellipse 70% 50% at 35% 30%, var(--fam-champagne-1), transparent 70%),
+    linear-gradient(140deg, var(--fam-noir-1) 25%, var(--fam-champagne-1) 45%, var(--fam-champagne-2) 72%, var(--fam-champagne-3) 115%);
+}
+
+.imp-first__title {
+  font-size: clamp(48px, 4.6vw, 64px);
+  text-wrap: balance;
+}
+
+.imp-first__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.imp-first__actions .btn {
+  position: relative;
+  height: 40px;
+  padding: 0 var(--sp-5);
+  font-size: 14px;
+}
+
+.imp-first__points {
+  display: grid;
+  gap: var(--sp-5);
+  margin: 0;
+  padding: var(--sp-6);
+  list-style: none;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--sh-1);
+}
+
+.imp-first__points li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--sp-4);
+  font-size: 14px;
+  animation: imp-first-in var(--dur-4) var(--ease-out) backwards;
+}
+
+@keyframes imp-first-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.imp-first__points strong {
+  display: block;
+  font-size: 15px;
+  font-weight: var(--w-semibold);
+}
+
+.imp-first__body {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.imp-first__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+@media (max-width: 1240px) {
+  .imp-first {
+    gap: var(--sp-6);
+    padding-inline: var(--sp-7);
+  }
+
+  .imp-first__orb {
+    margin-bottom: var(--sp-2);
+  }
+}

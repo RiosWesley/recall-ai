@@ -1,0 +1,131 @@
+/* the column grows to fit a long title ("Processamento") so every title stays at display size */
+.rk-frame {
+  display: grid;
+  grid-template-columns: minmax(clamp(300px, 24vw, 360px), auto) minmax(0, 1fr);
+  height: 100%;
+}
+
+.rk-frame__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  padding: var(--sp-7) var(--sp-5) var(--sp-7) var(--sp-7);
+  overflow-y: auto;
+}
+
+/* only the title sizes the column; everything else wraps to it */
+.rk-frame__aside > :not(.rk-frame__title) {
+  contain: inline-size;
+}
+
+.rk-frame__title {
+  margin-top: var(--sp-1);
+  margin-bottom: var(--sp-3);
+  white-space: nowrap;
+}
+
+.rk-frame__stage {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* bottom padding clears the "+" bead that rises out of the nav bar */
+.rk-frame__inner {
+  max-width: 1080px;
+  padding: var(--sp-7) var(--sp-7) var(--sp-8) var(--sp-5);
+  animation: rk-settle var(--dur-2) var(--ease-out);
+}
+
+@keyframes rk-settle {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-frame__inner {
+    animation-name: rk-fade;
+  }
+
+  @keyframes rk-fade {
+    from {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* shared: hit areas for the 36px .btn inside these screens (40px minimum) */
+.rk-frame .btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+.rk-frame .btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+/* shared: quiet text link, used for "ver", "abrir", "acompanhar" */
+.rk-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  margin: 0 calc(var(--sp-2) * -1);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  text-decoration: none;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.rk-link::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rk-link:hover {
+    background: var(--accent-wash);
+  }
+}
+
+.rk-link:active {
+  transform: scale(0.97);
+}
+
+.rk-link:focus-visible {
+  border-radius: var(--r-pill);
+}
+
+.rk-link:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* inside running text: no box, keeps the line height (inline links are exempt from the 40px floor) */
+.rk-link--inline {
+  display: inline;
+  min-height: 0;
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+
+.rk-num {
+  font-variant-numeric: tabular-nums;
+}
