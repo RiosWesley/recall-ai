@@ -1,0 +1,86 @@
+.activity {
+  display: grid;
+  gap: 6px;
+}
+
+.activity__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 84px;
+}
+
+.activity__bar {
+  flex: 1;
+  min-width: 0;
+  /* a month with anything in it always shows */
+  height: max(3px, calc(var(--h) * 100%));
+  border-radius: 3px 3px 1px 1px;
+  background: var(--fam-noir-2);
+  transition: background var(--dur-hover) var(--ease-hover);
+  transform-origin: bottom;
+  animation: activity-rise var(--dur-delight) var(--ease-out) backwards;
+}
+
+@keyframes activity-rise {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+}
+
+.activity__bar.is-empty {
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.activity__bar.is-peak {
+  background: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activity__bar:hover {
+    background: var(--accent);
+  }
+}
+
+.activity__axis {
+  display: flex;
+  gap: 2px;
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity__axis span {
+  flex: 1 0 0;
+  min-width: 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.activity__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin: var(--sp-1) 0 0;
+}
+
+.activity__facts dt {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.activity__facts dd {
+  margin: 0;
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+}
+
+.activity__facts dd span {
+  margin-left: var(--sp-1);
+  font-size: var(--fs-small);
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

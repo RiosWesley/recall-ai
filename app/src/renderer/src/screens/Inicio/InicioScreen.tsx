@@ -1,79 +1,94 @@
-import { useMemo, useState } from 'react'
-import { chats, today, useDirectory } from '../../data/directory'
-import { useIpc } from '../../data/useIpc'
-import { PeopleCluster } from './PeopleCluster'
+import { useMemo } from 'react'
+import { chats, useDirectory } from '../../data/directory'
+import { setMorphOrigin } from '../../lib/flip'
+import { navigate } from '../../router/useHashRoute'
+import { Activity } from './Activity'
+import { Changes } from './Changes'
+import { ChatList } from './ChatList'
+import { EventList } from './EventList'
 import { FeaturedMemory } from './FeaturedMemory'
-import { RecentImport } from './RecentImport'
-import { PeoplePulse } from './PeoplePulse'
-import { PendingMerge } from './PendingMerge'
-import { SuggestedQuestions } from './SuggestedQuestions'
+import { HomeHero } from './HomeHero'
+import { HomeNotices } from './HomeNotices'
+import { HomeSection } from './HomeSection'
 import { InicioEmpty } from './InicioEmpty'
-import { capital, onThisDay } from './model'
+import { MemoryMessages } from './MemoryMessages'
+import { PeopleCluster } from './PeopleCluster'
+import { PeopleList } from './PeopleList'
+import { suggestQuestions } from './model'
+import { useHomeData } from './useHomeData'
 import './InicioScreen.css'
 
-const sixtyDaysAgo = () => {
-  const d = new Date(`${today}T12:00:00`)
-  d.setDate(d.getDate() - 60)
-  return d.toISOString().slice(0, 10)
-}
+/** how many rows each list shows before its "ver tudo" link takes over */
+const SHOWN = { upcoming: 3, past: 5, changes: 4, people: 5, asked: 3 }
 
-/** Route: #/inicio. Built only from what is stored: people, their counts, events, facts, imports, past questions. */
+/** Route: #/inicio. Built only from what is stored: people, their counts, events, facts, messages, imports, past questions. */
 export function InicioScreen() {
   useDirectory()
   if (!chats.length) return <InicioEmpty />
   return <InicioHome />
 }
 
+function openPerson(id: string, orb: Element | null) {
+  setMorphOrigin(id, orb)
+  navigate(`/pessoas/${id}`)
+}
+
 function InicioHome() {
-  const all = useIpc('people:list', [{}], ['data:changed'])
-  const lately = useIpc('people:list', [{ since: sixtyDaysAgo() }], ['data:changed'])
-  const timeline = useIpc('timeline:get', [], ['data:changed'])
-  const imports = useIpc('import:history', [], ['data:changed'])
-  const asked = useIpc('asked:list', [])
+  const home = useHomeData()
+  const { people, events, remembered, bare } = home
 
-  const others = useMemo(() => all.data?.people.filter((p) => !p.isSelf) ?? [], [all.data])
-  const remembered = useMemo(() => {
-    if (!timeline.data) return []
-    return onThisDay(timeline.data.events, new Map(timeline.data.messages.map((m) => [m.id, m])), today)
-  }, [timeline.data])
-  // the person of the day: someone in a moment from this week in an earlier year, else whoever you hear from most
-  const lead = others.find((p) => remembered.some((r) => r.event.personIds.includes(p.id)))
-  const cluster = useMemo(() => (lead ? [lead, ...others.filter((p) => p !== lead)] : others), [lead, others])
-  const [chosen, setChosen] = useState<string>()
-  const selected = cluster.find((p) => p.id === chosen) ?? cluster[0]
-  const detail = useIpc('people:get', [selected?.id ?? ''], ['data:changed'])
-
-  const suggestion = all.data?.suggestions[0]
-  const pair = suggestion && { a: others.find((p) => p.id === suggestion.keep), b: others.find((p) => p.id === suggestion.join) }
-  const day = capital(new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${today}T12:00:00`)))
-  const run = imports.data?.[0]
-  const questions = asked.data?.slice(0, 3).map((a) => a.question) ?? []
+  // the person of the day: someone in a moment from this week in an earlier year, else whoever writes most lately
+  const lead = people.find((p) => remembered.some((r) => r.event.personIds.includes(p.id))) ?? people[0]
+  const cluster = useMemo(() => (lead ? [lead, ...people.filter((p) => p !== lead)] : people), [lead, people])
+  const suggested = useMemo(
+    () =>
+      suggestQuestions({
+        people: people.map((p) => p.name),
+        upcoming: events.upcoming.map((e) => e.title),
+        past: events.past.map((e) => e.title),
+        groups: chats.filter((c) => c.kind === 'grupo').map((c) => c.name),
+      }),
+    [people, events],
+  )
+  const pending = home.suggestions[0]
+  const a = pending && home.everyone.find((p) => p.id === pending.keep)
+  const b = pending && home.everyone.find((p) => p.id === pending.join)
+  const notices = <HomeNotices jobs={home.jobs} engine={home.overview?.engine} bare={home.ready && bare} merge={a && b ? { a, b, more: home.suggestions.length - 1 } : undefined} />
 
   return (
     <div className="inicio">
       <div className="inicio__inner">
-        <section className="inicio__hero" aria-label="Lembranças">
-          {cluster.length > 0 && selected ? <PeopleCluster people={cluster} selectedId={selected.id} onSelect={setChosen} /> : <div />}
-          <div className="inicio__story">
-            <p className="t-label">{day}</p>
-            <h1 className="t-display">Lembranças</h1>
-            {selected && (
-              <FeaturedMemory
-                key={selected.id}
-                person={selected}
-                detail={detail.data ?? undefined}
-                remembered={remembered.find((r) => r.event.personIds.includes(selected.id))}
-              />
-            )}
-          </div>
+        <section className="inicio__hero" aria-label="Início">
+          <HomeHero peopleCount={people.length} suggested={suggested} asked={home.asked.slice(0, SHOWN.asked).map((q) => q.question)} />
+          {lead && <PeopleCluster people={cluster} selectedId={lead.id} onOpen={openPerson} />}
         </section>
 
-        <div className="inicio__band">
-          {run ? <RecentImport run={run} events={timeline.data?.events ?? []} /> : <div />}
-          <PeoplePulse lately={lately.data?.people.filter((p) => !p.isSelf) ?? []} all={others} />
-          <div className="inicio__side">
-            {pair?.a && pair.b && <PendingMerge a={pair.a} b={pair.b} more={(all.data?.suggestions.length ?? 1) - 1} />}
-            {questions.length > 0 && <SuggestedQuestions questions={questions} />}
+        <div className="inicio__columns">
+          <div className="inicio__col">
+            {bare && notices}
+            {remembered.length > 0 ? (
+              <FeaturedMemory remembered={remembered[0]} messages={home.eventMessages} also={remembered.slice(1, 4)} />
+            ) : (
+              home.onThisDay.length > 0 && <MemoryMessages messages={home.onThisDay} />
+            )}
+            {events.past.length > 0 && (
+              <HomeSection title="Aconteceu há pouco" link={{ href: '#/linha-do-tempo', label: 'Linha do tempo' }}>
+                <EventList events={events.past.slice(0, SHOWN.past)} tense="behind" />
+              </HomeSection>
+            )}
+            {home.changes.length > 0 && <Changes changes={home.changes.slice(0, SHOWN.changes)} />}
+          </div>
+
+          <div className="inicio__col">
+            {events.upcoming.length > 0 && (
+              <HomeSection title="Em breve" note={events.upcoming.length > SHOWN.upcoming ? `${SHOWN.upcoming} de ${events.upcoming.length}` : undefined}>
+                <EventList events={events.upcoming.slice(0, SHOWN.upcoming)} tense="ahead" />
+              </HomeSection>
+            )}
+            {people.length > 0 && <PeopleList people={people.slice(0, SHOWN.people)} total={people.length} about={home.about} />}
+            <Activity monthly={home.monthly} />
+            <ChatList lastImport={home.lastImport} />
+            {!bare && notices}
           </div>
         </div>
       </div>

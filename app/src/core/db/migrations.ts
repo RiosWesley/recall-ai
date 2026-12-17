@@ -215,4 +215,45 @@ export const migrations: string[] = [
     answer TEXT NOT NULL         -- JSON, the UiAnswer
   );
   `,
+  /* 6: facts carry a date, a category and may be about someone only mentioned; profiles and fact links */ `
+  ALTER TABLE facts ADD COLUMN at TEXT;              -- 'YYYY-MM-DD' of the earliest source message: when it was said
+  ALTER TABLE facts ADD COLUMN category TEXT;        -- trabalho, estudo, dinheiro, ... (enrichment.ts)
+  ALTER TABLE facts ADD COLUMN importance INTEGER;   -- 3 life-relevant, 2 useful, 1 minor
+  ALTER TABLE facts ADD COLUMN subject TEXT;         -- the name, when the fact is about someone who is not a participant
+  ALTER TABLE events ADD COLUMN importance INTEGER;
+  ALTER TABLE events ADD COLUMN people TEXT;         -- JSON array of names involved, as written in the chat
+
+  -- How a person's facts relate over time, rebuilt by the 'profile' job. Not user data.
+  -- kind 'replaced': other_id is the later fact that made this one no longer current.
+  -- kind 'repeat': other_id is the fact that already says the same; this one is hidden.
+  -- kind 'doubt': the fact clashes with everything else about the person (a joke read as fact); hidden, other_id is itself.
+  CREATE TABLE fact_links (
+    fact_id INTEGER PRIMARY KEY,
+    kind TEXT NOT NULL,
+    other_id INTEGER NOT NULL
+  );
+  -- One short text about who a person is, with the facts it rests on.
+  -- entity: a person key ('h3', 'p12') or 'n:<normalised name>' for someone only mentioned.
+  CREATE TABLE profiles (
+    entity TEXT PRIMARY KEY,
+    version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    input_sha1 TEXT NOT NULL,
+    text TEXT NOT NULL,
+    fact_ids TEXT NOT NULL
+  );
+  `,
+  /* 7: meaning vectors of facts and events, so a question finds what was noted, not only what was typed */ `
+  CREATE TABLE memory_vectors (
+    kind TEXT NOT NULL,          -- 'fact' or 'event'
+    item_id INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    dims INTEGER NOT NULL,
+    vector BLOB NOT NULL,
+    PRIMARY KEY (kind, item_id)
+  );
+  `,
+  /* 8: the name the facts give to a contact saved only as a number; a suggestion, never applied alone */ `
+  ALTER TABLE profiles ADD COLUMN name_hint TEXT;
+  `,
 ]

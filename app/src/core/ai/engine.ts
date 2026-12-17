@@ -4,15 +4,15 @@
 export type JsonSchema = Record<string, unknown>
 
 /** What a call is for, so spend can be shown per kind of work. */
-export type Purpose = 'indexacao' | 'busca' | 'resumo' | 'extracao' | 'resposta' | 'teste' | 'avaliacao'
+export type Purpose = 'indexacao' | 'busca' | 'resumo' | 'extracao' | 'perfil' | 'resposta' | 'teste' | 'avaliacao'
 
 export interface AiEngine {
   /** identifies the model behind each capability, stored next to everything it produces */
-  readonly models: { answer: string; enrich: string; embed: string; embedDims: number }
+  readonly models: { answer: string; extract: string; enrich: string; embed: string; embedDims: number }
   /** one vector per input; 'query' for search text, 'document' for stored chunks */
   embed(texts: string[], kind: 'query' | 'document', purpose: Purpose): Promise<Float32Array[]>
   /** JSON that the caller still validates; never trust its shape */
-  generateStructured(req: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' }): Promise<unknown>
+  generateStructured(req: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' | 'perfil' }): Promise<unknown>
   /** streams the answer text (purpose 'resposta') */
   answerStream(req: { system: string; prompt: string }): AsyncIterable<string>
 }

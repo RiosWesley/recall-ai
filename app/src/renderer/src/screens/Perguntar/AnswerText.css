@@ -7,6 +7,13 @@
   text-wrap: pretty;
 }
 
+.atext--long {
+  max-width: 64ch;
+  font-size: 19px;
+  line-height: 1.6;
+  letter-spacing: -0.006em;
+}
+
 .atext__seg {
   border-radius: 4px;
   -webkit-box-decoration-break: clone;

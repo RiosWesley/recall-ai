@@ -44,10 +44,39 @@ Sem chave, a busca por palavras funciona e as tarefas de IA ficam esperando.
 `RECALL_USER_DATA=<pasta>` troca a pasta de dados; `RECALL_SMOKE_DIR=<pasta com exports>` roda o smoke
 (importa, busca, percorre as telas e sai).
 
+## O que o app tira das conversas
+
+As mensagens importadas nunca mudam. Tudo o que vem delas é refeito por tarefas na fila, com versão (`src/core/indexing/versions.ts`):
+
+1. `index` e `embed`: busca por palavras e por significado nas mensagens.
+2. `extract`: a conversa é lida em janelas presas ao calendário (mês, senão dias, senão partes do dia; `windows.ts`), todas as mensagens passam por uma janela. De cada janela saem fatos (sobre quem, categoria, importância, quando foi dito) e acontecimentos (com o dia em que ocorreram, não o da mensagem), sempre com as mensagens de origem. Vale para quem está na conversa e para quem só é citado.
+3. `summarize`: um resumo por mês.
+4. `profile` (uma tarefa para todas as conversas): lê os fatos de cada pessoa em ordem de tempo e marca os que um fato mais novo substituiu e os que só repetem outro; escreve um texto curto sobre quem é a pessoa hoje; sugere o nome de um contato salvo só pelo número. Fatos nunca são apagados: os substituídos aparecem em "Antes".
+5. Perguntar usa as anotações (fatos e acontecimentos mais próximos da pergunta, com data) junto com trechos das mensagens, e só mostra frases que citam mensagens.
+
+Os textos são escritos para quem exportou as conversas ("você"). Prompts em `src/core/indexing/prompts.ts` e `src/core/people/profile.ts`. Mudou um prompt: suba a versão e meça.
+
+Modelos (`src/core/ai/models.ts`): extração e perfis no `gemini-3.8-flash`, resumos no `gemini-3.5-flash-lite`. Medido em 3 conversas reais (17,7 mil mensagens): a extração no flash-lite achava cerca de metade do que o 3.8-flash acha.
+
+### Medir a extração e as respostas em conversas reais
+
+```sh
+export GEMINI_API_KEY=...
+node eval/lab.ts build --data <pasta nova> --exports <pasta com .zip/.txt> --self "<seu nome no export>"
+node eval/lab.ts dump  --data <pasta> --out <pasta>          # mensagens e o que foi tirado delas, em texto, para conferir
+node eval/lab.ts ask   --data <pasta> --questions perguntas.json --out respostas.json
+node eval/score.ts --data <pasta> --golden <pasta com golden-*.json> --answers respostas.json [--only answers] [--verbose 1]
+npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas pessoas/p1   # fotos das telas
+```
+
+- O gabarito (`golden-*.json`: fatos, acontecimentos e perguntas com resposta, cada um com as mensagens que o provam) é escrito por quem leu a conversa. `score.ts` usa um modelo como juiz para dizer quanto do gabarito o app registrou, se uma amostra do que ele registrou se sustenta nas mensagens citadas, e se as respostas batem.
+- Conversas, gabarito e saídas são privados: ficam fora do repositório.
+- `build` gasta de verdade (cerca de US$ 1,30 para 17,7 mil mensagens) e imprime o gasto no fim.
+
 ## Onde está cada coisa
 
 - `src/core`: importação, banco e migrações, fila de tarefas, indexação, busca e perguntas (sem Electron)
 - `src/main`: processo principal, IPC, chave do motor
 - `src/shared`: contrato tipado do IPC
 - `src/renderer`: as telas (cópia de `v2/src`, ligada ao IPC)
-- `eval`: gerador de dados, perguntas e medição
+- `eval`: gerador de dados, perguntas e medição; `lab.ts`, `score.ts` e `shots.mjs` para conversas reais

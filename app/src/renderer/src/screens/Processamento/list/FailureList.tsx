@@ -29,7 +29,8 @@ export function FailureList({ failed }: { failed: UiJob[] }) {
             </span>
             <div className="prc-fail__text">
               <h3>
-                {kinds[j.kind].label} de {j.chatName}
+                {kinds[j.kind].label}
+                {j.chatName && ` de ${j.chatName}`}
                 {j.total > 0 && <span className="rk-num"> · {j.done} de {j.total} prontos</span>}
               </h3>
               <p>{j.error}</p>

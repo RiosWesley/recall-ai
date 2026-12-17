@@ -11,8 +11,15 @@ export const formatDate = (iso: string) => dateFmt.format(toDate(iso)).replace(/
 export const formatMonth = (iso: string) => monthFmt.format(toDate(iso)).replace(' de ', ' ')
 export const formatDateTime = (iso: string) => `${formatDate(iso)}, ${timeFmt.format(new Date(iso))}`
 
-export function formatRelative(iso: string): string {
-  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000)
+/** The local calendar day of a date or date-time, as a day count. A bare "YYYY-MM-DD" is that day here, not in UTC. */
+const dayNumber = (iso: string) => {
+  const d = iso.length === 10 ? new Date(`${iso}T12:00:00`) : new Date(iso)
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000)
+}
+
+/** Counts calendar days, not 24-hour spans: something from 23:00 yesterday is "ontem" at 08:00. */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const days = dayNumber(now.toISOString()) - dayNumber(iso)
   if (days <= 0) return 'hoje'
   if (days === 1) return 'ontem'
   if (days < 30) return `há ${days} dias`

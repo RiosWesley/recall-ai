@@ -1,0 +1,106 @@
+.hnotices ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hnotice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hnotice:hover {
+    background: var(--wash);
+  }
+}
+
+.hnotice:active {
+  transform: scale(0.99);
+}
+
+.hnotice:focus-visible {
+  border-radius: var(--r-md);
+}
+
+.hnotice__mark {
+  display: grid;
+  place-items: center;
+  min-width: 12px;
+}
+
+.hnotice__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--warn) 14%, transparent);
+}
+
+.hnotice__dot--busy {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-wash);
+  animation: hnotice-pulse 1.8s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes hnotice-pulse {
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.hnotice__pair {
+  display: flex;
+}
+
+.hnotice__pair .orb + .orb {
+  margin-left: -8px;
+}
+
+.hnotice__body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hnotice__title {
+  font-size: 14px;
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.hnotice__detail {
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.hnotice__detail strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.hnotice__action {
+  padding: 0 var(--sp-3);
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  white-space: nowrap;
+}

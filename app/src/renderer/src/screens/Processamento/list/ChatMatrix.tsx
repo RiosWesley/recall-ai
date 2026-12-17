@@ -1,9 +1,35 @@
+import { useState } from 'react'
 import type { UiJob } from '../../../../../shared/api.ts'
+import { recall } from '../../../data/bridge'
 import { chats } from '../../../data/directory'
 import { formatDate } from '../../../lib/format'
-import { KIND_ORDER, kinds, statusOf } from '../queue'
+import { CHAT_KINDS, kinds, statusOf } from '../queue'
 import { StateMark } from './StateMark'
 import './ChatMatrix.css'
+
+/**
+ * Reads the chat again from its messages. It spends on the AI engine, so the first click only asks.
+ */
+function Redo({ chatId }: { chatId: string }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking)
+    return (
+      <button type="button" className="prc-matrix__redo" onClick={() => setAsking(true)}>
+        Refazer análise
+      </button>
+    )
+  return (
+    <span className="prc-matrix__confirm">
+      Usa o motor de IA de novo.{' '}
+      <button type="button" className="prc-matrix__redo" onClick={() => (setAsking(false), void recall.invoke('chats:reprocess', chatId))}>
+        Refazer
+      </button>{' '}
+      <button type="button" className="prc-matrix__redo" onClick={() => setAsking(false)}>
+        Cancelar
+      </button>
+    </span>
+  )
+}
 
 const rank = (ws: UiJob[]) => (ws.some((w) => w.status === 'running' || w.status === 'queued') ? 0 : ws.some((w) => w.status !== 'done') ? 1 : 2)
 
@@ -28,11 +54,14 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
           <thead>
             <tr>
               <th scope="col">Conversa</th>
-              {KIND_ORDER.map((k) => (
+              {CHAT_KINDS.map((k) => (
                 <th key={k} scope="col">
                   {kinds[k].short}
                 </th>
               ))}
+              <th scope="col">
+                <span className="visually-hidden">Ações</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -42,7 +71,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
                   <span className="prc-matrix__chat">{chat.name}</span>
                   {chat.lastImport && <span className="prc-matrix__when rk-num">importada {formatDate(chat.lastImport.at)}</span>}
                 </th>
-                {KIND_ORDER.map((k) => {
+                {CHAT_KINDS.map((k) => {
                   const w = works.find((x) => x.kind === k)
                   if (!w) return <td key={k} />
                   const status = statusOf(w)
@@ -53,6 +82,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
                     </td>
                   )
                 })}
+                <td className="prc-matrix__act">{rank(works) === 2 && <Redo chatId={chat.id} />}</td>
               </tr>
             ))}
           </tbody>

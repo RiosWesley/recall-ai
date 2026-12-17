@@ -84,7 +84,9 @@
 
   /* Layout */
   --titlebar-h: 44px;
-  --dock-h: 56px;
+  --dock-h: 54px;
+  /* the dock floats over the screens: what scrolls ends this far above the bottom */
+  --dock-clear: 96px;
 }
 
 @media (prefers-reduced-motion: reduce) {

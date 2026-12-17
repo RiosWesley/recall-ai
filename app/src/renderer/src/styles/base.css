@@ -11,8 +11,13 @@ body,
   margin: 0;
 }
 
+/* the canvas is paper, not a flat fill: two faint washes of orb colour and a fine grain */
 body {
-  background: var(--canvas);
+  background:
+    radial-gradient(1100px 720px at 8% -12%, rgb(226 212 183 / 0.3), transparent 62%),
+    radial-gradient(1000px 760px at 104% 112%, rgb(163 190 208 / 0.24), transparent 60%),
+    radial-gradient(900px 600px at 78% 8%, rgb(200 188 214 / 0.12), transparent 65%),
+    var(--canvas);
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--fs-body);
@@ -20,6 +25,17 @@ body {
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.11;
+  mix-blend-mode: multiply;
 }
 
 button {

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { chatById, senderName, type Message } from '../../data/directory'
 import { PersonOrb } from '../PersonOrb/PersonOrb'
 import { formatDateTime } from '../../lib/format'
@@ -9,9 +10,16 @@ interface Props {
   showChat?: boolean
 }
 
+/** a pasted text or a long rant is folded: the evidence is usually in the first lines */
+const LONG = 520
+const FOLDED = 360
+
 /** The original message, flat and legible. Used as evidence everywhere. */
 export function MessageExcerpt({ message, showChat = true }: Props) {
   const chat = chatById.get(message.chatId)
+  const [open, setOpen] = useState(false)
+  const long = message.text.length > LONG
+  const text = long && !open ? `${message.text.slice(0, FOLDED).trimEnd()}…` : message.text
   return (
     <figure className="excerpt">
       <PersonOrb personId={message.senderId} size={28} />
@@ -21,7 +29,12 @@ export function MessageExcerpt({ message, showChat = true }: Props) {
           {showChat && chat && <span>em {chat.name}</span>}
           <time dateTime={message.at}>{formatDateTime(message.at)}</time>
         </figcaption>
-        <blockquote className="excerpt__text">{message.text}</blockquote>
+        <blockquote className="excerpt__text">{text}</blockquote>
+        {long && (
+          <button type="button" className="excerpt__fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? 'Mostrar menos' : 'Mostrar a mensagem inteira'}
+          </button>
+        )}
       </div>
     </figure>
   )

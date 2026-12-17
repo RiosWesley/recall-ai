@@ -16,6 +16,9 @@ interface Props {
   onCite: (n: number) => void
 }
 
+/** a story of several sentences reads better smaller than a one-line answer */
+const LONG = 320
+
 const describe = (id: string, n: number) => {
   const m = known.get(id)
   return m ? `Fonte ${n}: mensagem de ${senderName(m.senderId).replace('Você', 'você')}, ${formatDate(m.at)}` : `Fonte ${n}`
@@ -30,7 +33,7 @@ export function AnswerText({ segments, numberOf, progress, hot, cited, onHot, on
   const total = segments.reduce((n, s) => n + s.text.length, 0)
   let budget = Math.round(total * progress)
   return (
-    <p className="atext" onMouseLeave={() => onHot([])}>
+    <p className={`atext ${total > LONG ? 'atext--long' : ''}`} onMouseLeave={() => onHot([])}>
       {segments.map((s, i) => {
         const shown = Math.max(0, Math.min(s.text.length, budget))
         budget -= s.text.length

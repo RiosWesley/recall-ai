@@ -57,6 +57,12 @@
   color: var(--ink-3);
 }
 
+.shero__hint {
+  margin-top: 6px;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
 .shero__rename {
   color: inherit;
   text-decoration: underline;

@@ -4,3 +4,52 @@
   color: var(--ink);
   max-width: 46ch;
 }
+
+/* when it was said: a fact is a picture of that month, not a permanent truth */
+.fact__when {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.fgroup {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.fgroup + .fgroup {
+  margin-top: var(--sp-3);
+}
+
+.fgroup__title {
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--ink-3);
+}
+
+.fgroup__more {
+  justify-self: start;
+  padding: 2px 8px;
+  margin-left: -8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fgroup__more:hover {
+    background: var(--accent-wash);
+  }
+}
+
+.fgroup__more:active {
+  transform: scale(0.97);
+}
+
+.fgroup--past .fact__text {
+  color: var(--ink-2);
+}

@@ -83,7 +83,7 @@ export interface EngineStatus {
   source: 'ambiente' | 'ajustes' | null
   /** Electron safeStorage works on this machine */
   canStoreKey: boolean
-  models: { answer: string; enrich: string; embed: string; embedDims: number }
+  models: { answer: string; extract: string; enrich: string; embed: string; embedDims: number }
 }
 
 export interface Overview {
@@ -169,6 +169,8 @@ export interface Api {
   'ask:start'(question: string, filters: UiFilters): string
   'jobs:list'(): UiJob[]
   'jobs:act'(id: number | 'todos', action: JobAction): void
+  /** reads a chat again from its messages: summaries, facts, events and then the people texts (uses the AI engine) */
+  'chats:reprocess'(chatId: string): void
   'engine:status'(): EngineStatus
   'engine:setKey'(key: string): EngineStatus
   'engine:clearKey'(): EngineStatus
@@ -181,7 +183,7 @@ export interface Api {
   'evalCases:list'(): UiEvalCase[]
   'evalCases:delete'(id: number): void
   /** everyone grouped by person; `scoped` counts only inside the period or chat given */
-  'people:list'(scope: { since?: string; chatId?: string }): { people: UiPerson[]; suggestions: UiJoinSuggestion[] }
+  'people:list'(scope: { since?: string; chatId?: string }): { people: UiPerson[]; suggestions: UiJoinSuggestion[]; mentioned: UiMentioned[] }
   'people:get'(personId: string): UiPersonDetail | null
   /** joins `join` into `keep` after the user confirmed; returns the person id and how to undo it */
   'people:join'(keep: string, join: string): { personId: string; undo: UiJoinUndo }
@@ -197,6 +199,8 @@ export interface Api {
   'timeline:monthly'(personId: string): { month: string; count: number }[]
   /** questions asked in Perguntar, newest first, with their saved answers */
   'asked:list'(): UiAsked[]
+  /** what Início shows beyond people and the timeline; `today` is 'YYYY-MM-DD' */
+  'home:get'(today: string): UiHome
 }
 
 export interface UiPerson {
@@ -223,7 +227,7 @@ export interface UiJoinUndo {
   moved: { participantId: number; from: number | null }[]
 }
 
-/** A stored event; people are the senders of its source messages. */
+/** A stored event; people are the ones it names and the senders of its source messages. */
 export interface UiEvent {
   id: string
   chatId: string
@@ -232,14 +236,39 @@ export interface UiEvent {
   summary: string
   messageIds: string[]
   personIds: string[]
+  /** 3 life-relevant, 2 useful; minor ones are not sent */
+  importance: number
+}
+
+export interface UiFact {
+  id: string
+  chatId: string
+  text: string
+  messageIds: string[]
+  /** 'YYYY-MM-DD' it was said; '' when unknown */
+  at: string
+  category: string
+  /** id of the later fact that made this one no longer current */
+  replacedBy: string | null
+}
+
+/** Someone who never wrote in your chats but is talked about in them. */
+export interface UiMentioned {
+  id: string
+  name: string
+  facts: number
 }
 
 export interface UiPersonDetail {
   person: UiPerson
   /** one per chat: the name as exported there and how much was written */
   participants: { id: string; chatId: string; name: string; messages: number; lastAt: string | null }[]
-  /** only facts whose source messages exist */
-  facts: { id: string; chatId: string; text: string; messageIds: string[] }[]
+  /** true for someone only talked about: no messages, chats or joins of their own */
+  mentioned: boolean
+  /** who this person is, written from the facts; the messages are where it comes from */
+  about: { text: string; messageIds: string[]; /** the name the facts give to a contact saved only as a number */ nameHint: string | null } | null
+  /** only facts whose source messages exist, newest first */
+  facts: UiFact[]
   events: UiEvent[]
   /** the last messages they wrote, newest first */
   recent: UiMessage[]
@@ -253,6 +282,22 @@ export interface UiTimeline {
   monthly: { month: string; count: number }[]
   /** every message the events cite */
   messages: UiMessage[]
+}
+
+/** A fact a later one made no longer current, with the fact that took its place. */
+export interface UiChange {
+  personId: string
+  before: UiFact
+  after: UiFact
+}
+
+export interface UiHome {
+  /** the stored text about each person who has one */
+  about: { personId: string; text: string; nameHint: string | null }[]
+  /** newest change first */
+  changes: UiChange[]
+  /** a few messages written around this day of the year in earlier years, newest year first */
+  onThisDay: UiMessage[]
 }
 
 export interface UiAsked {

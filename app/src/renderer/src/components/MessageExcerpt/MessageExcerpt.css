@@ -33,3 +33,19 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+
+.excerpt__fold {
+  margin: 4px 0 0 -8px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .excerpt__fold:hover {
+    background: var(--accent-wash);
+  }
+}

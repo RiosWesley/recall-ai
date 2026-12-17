@@ -13,8 +13,10 @@ import './PeopleCluster.css'
 interface Props {
   /** most present first: the first takes the largest slot */
   people: UiPerson[]
+  /** the one that swells toward you: the person of the day */
   selectedId: string
-  onSelect: (id: string) => void
+  /** opens that person; the glass that was clicked is where the sheet's orb flies from */
+  onOpen: (id: string, orb: Element | null) => void
 }
 
 /** the settle-in plays on the first visit of the session only */
@@ -24,9 +26,9 @@ let entered = false
  * The opening moment: the people you hear from most as a dense body of glass,
  * sized by how much they wrote. Neighbours who share a chat are joined by a liquid
  * neck. Glass carries no text; the caption below names what the pointer or focus
- * is on, and choosing one shows their memory beside the cluster.
+ * is on, and choosing one opens that person.
  */
-export function PeopleCluster({ people, selectedId, onSelect }: Props) {
+export function PeopleCluster({ people, selectedId, onOpen }: Props) {
   const [settled] = useState(() => entered)
   useEffect(() => {
     entered = true
@@ -56,11 +58,10 @@ export function PeopleCluster({ people, selectedId, onSelect }: Props) {
             <button
               key={p.id}
               type="button"
-              aria-pressed={selected}
-              aria-label={p.name}
+              aria-label={`Abrir ${p.name}`}
               className={`cluster__orb rm-fade ${selected ? 'is-selected' : ''}`}
               style={style}
-              onClick={() => onSelect(p.id)}
+              onClick={(e) => onOpen(p.id, e.currentTarget.querySelector('.orb'))}
               onPointerEnter={() => setHovered(p.id)}
               onPointerLeave={() => setHovered(null)}
               onFocus={() => setHovered(p.id)}

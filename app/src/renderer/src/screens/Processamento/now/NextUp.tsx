@@ -14,7 +14,7 @@ export function NextUp({ items }: { items: UiJob[] }) {
         {items.slice(0, 8).map((j) => (
           <li key={j.id}>
             <span className="prc-next__what">
-              {kinds[j.kind].label} <span>em {j.chatName}</span>
+              {kinds[j.kind].label} {j.chatName && <span>em {j.chatName}</span>}
             </span>
           </li>
         ))}

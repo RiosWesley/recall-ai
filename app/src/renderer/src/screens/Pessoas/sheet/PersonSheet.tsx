@@ -8,6 +8,7 @@ import { SheetHero } from './SheetHero'
 import { PersonStats } from './PersonStats'
 import { DecisionNote, MergeCard } from './MergeCard'
 import { FactList } from './FactList'
+import { About } from './About'
 import { RecentMessages } from './RecentMessages'
 import { MemoryList } from './MemoryList'
 import { SharedChats } from './SharedChats'
@@ -86,7 +87,7 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
     )
   }
 
-  const { person, facts, events, recent, participants } = detail
+  const { person, facts, events, recent, participants, about, mentioned } = detail
   const family = familyOf(person.id)
   const lineColor = tone(family, 3)
   const factCount = facts.filter((f) => f.messageIds.some((id) => messages.has(id))).length
@@ -100,21 +101,21 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
 
   return (
     <aside className="psheet" ref={panel} aria-label={`Detalhes de ${person.name}`}>
-      <SheetHero person={person} onClose={close} onRename={(name) => actions.rename(person, name)} orbRef={hero} headingRef={heading} />
+      <SheetHero person={person} mentioned={mentioned} nameHint={about?.nameHint} onClose={close} onRename={(name) => actions.rename(person, name)} orbRef={hero} headingRef={heading} />
       <div className="psheet__body">
-        <PersonStats person={person} />
+        {!mentioned && <PersonStats person={person} />}
+        {about && <About text={about.text} messages={about.messageIds.flatMap((id) => messages.get(id) ?? [])} color={lineColor} />}
         {notes.map((d) => (
           <DecisionNote key={d.id} text={d.text} onUndo={() => actions.undo(d)} />
         ))}
         {pending.map(({ s, other }) => (
           <MergeCard key={`${s.keep}|${s.join}`} a={person} b={other} reason={s.reason} onJoin={() => actions.join(person, other)} onDismiss={() => actions.dismiss(person, other, s.pair)} />
         ))}
-        {factCount >= 2 && <FactList facts={facts} messages={messages} color={lineColor} />}
         {factCount < 2 && recent.length > 0 && <RecentMessages messages={recent} />}
-        {factCount === 1 && <FactList facts={facts} messages={messages} color={lineColor} />}
+        <FactList facts={facts} messages={messages} color={lineColor} />
         {events.length > 0 && <MemoryList events={events} family={family} />}
-        <SharedChats participants={participants} onSeparate={participants.length > 1 && !person.isSelf ? (id) => actions.separate(person, id) : undefined} />
-        {!person.isSelf && <JoinPicker person={person} people={[...people.values()]} onJoin={(other) => actions.join(person, other)} />}
+        {!mentioned && <SharedChats participants={participants} onSeparate={participants.length > 1 && !person.isSelf ? (id) => actions.separate(person, id) : undefined} />}
+        {!person.isSelf && !mentioned && <JoinPicker person={person} people={[...people.values()]} onJoin={(other) => actions.join(person, other)} />}
       </div>
     </aside>
   )

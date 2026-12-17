@@ -23,7 +23,7 @@ export function NowPanel({ job, next }: { job: UiJob; next: UiJob[] }) {
         <div className="prc-now__text">
           <p className="t-label">{paused ? `Pausado · ${info.label}` : info.label}</p>
           <h2 id="prc-now-title" className="prc-now__chat">
-            {job.chatName}
+            {job.chatName || 'Todas as conversas'}
           </h2>
           {job.total > 0 && (
             <p className="prc-now__count rk-num">

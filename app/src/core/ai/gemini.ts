@@ -2,7 +2,7 @@
 // Every Gemini call passes here, so this is where spend is recorded.
 import { GoogleGenAI } from '@google/genai'
 import { EngineError, type AiEngine, type JsonSchema, type Purpose } from './engine.ts'
-import { GEMINI } from './models.ts'
+import { ANSWER_THINKING, GEMINI as DEFAULTS } from './models.ts'
 import type { Recorder, UsageEntry } from './usage.ts'
 
 // gemini-embedding-2 takes the task as a text prefix instead of task_type
@@ -29,13 +29,30 @@ function interactionTokens(u: InteractionUsage | undefined) {
   return { input: u.total_input_tokens, output: holdsThought ? output : output + (u.total_thought_tokens ?? 0) }
 }
 
-export function createGemini(apiKey: string, record?: Recorder): AiEngine {
+export type Models = AiEngine['models']
+
+/** `models` swaps the defaults, for comparing models in eval/. */
+export function createGemini(apiKey: string, record?: Recorder, models: Models = DEFAULTS): AiEngine {
   if (!apiKey) throw new EngineError('Configure a chave do Gemini em Ajustes.', 'auth')
-  return geminiOver(new GoogleGenAI({ apiKey }), record)
+  return geminiOver(new GoogleGenAI({ apiKey }), record, models)
+}
+
+/** A busy or flaky moment is retried a few times before the job is told. */
+async function patiently<T>(call: () => Promise<T>, waits = [2000, 8000, 20000]): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await call()
+    } catch (err) {
+      const e = classify(err)
+      const transient = e.code === 'quota' || e.code === 'network' || /erro 5\d\d/.test(e.message)
+      if (!transient || attempt >= waits.length) throw e
+      await new Promise((ok) => setTimeout(ok, waits[attempt]))
+    }
+  }
 }
 
 /** The engine over a client; tests pass a stub client with the real response shapes. */
-export function geminiOver(ai: GoogleGenAI, record?: Recorder): AiEngine {
+export function geminiOver(ai: GoogleGenAI, record?: Recorder, GEMINI: Models = DEFAULTS): AiEngine {
   // a failed write must never fail (or be reported as) the call itself
   const note = (purpose: Purpose, model: string, tokens: UsageEntry['tokens']) => {
     try {
@@ -50,12 +67,12 @@ export function geminiOver(ai: GoogleGenAI, record?: Recorder): AiEngine {
 
     async embed(texts, kind, purpose) {
       try {
-        const res = await ai.models.embedContent({
+        const res = await patiently(() => ai.models.embedContent({
           model: GEMINI.embed,
           // one {parts} object per input yields one embedding each
           contents: texts.map((t) => ({ parts: [{ text: embedText(t, kind) }] })),
           config: { outputDimensionality: GEMINI.embedDims },
-        })
+        }))
         const u = res.usageMetadata
         note(purpose, GEMINI.embed, u?.promptTokenCount === undefined ? null : { input: u.promptTokenCount, output: 0 })
         const out = (res.embeddings ?? []).map((e) => Float32Array.from(e.values ?? []))
@@ -67,17 +84,18 @@ export function geminiOver(ai: GoogleGenAI, record?: Recorder): AiEngine {
       }
     },
 
-    async generateStructured({ system, prompt, schema, purpose }: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' }) {
+    async generateStructured({ system, prompt, schema, purpose }: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' | 'perfil' }) {
+      const model = purpose === 'resumo' ? GEMINI.enrich : GEMINI.extract
       try {
-        const interaction = await ai.interactions.create({
-          model: GEMINI.enrich,
+        const interaction = await patiently(() => ai.interactions.create({
+          model,
           system_instruction: system,
           input: prompt,
           response_format: { type: 'text', mime_type: 'application/json', schema },
           // private conversations: nothing kept server-side
           store: false,
-        })
-        note(purpose, GEMINI.enrich, interactionTokens(interaction.usage))
+        }))
+        note(purpose, model, interactionTokens(interaction.usage))
         const text = interaction.output_text
         if (!text) throw new EngineError('Gemini returned no text', 'bad-output')
         return JSON.parse(text)
@@ -98,6 +116,7 @@ export function geminiOver(ai: GoogleGenAI, record?: Recorder): AiEngine {
           input: prompt,
           stream: true,
           store: false,
+          generation_config: { thinking_level: ANSWER_THINKING },
         })
         started = true
         for await (const event of stream) {

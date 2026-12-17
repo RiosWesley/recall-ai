@@ -5,6 +5,7 @@ export const LABELS: Record<Purpose, string> = {
   busca: 'Busca',
   resumo: 'Resumos',
   extracao: 'Fatos e acontecimentos',
+  perfil: 'Perfis das pessoas',
   resposta: 'Respostas',
   teste: 'Teste de conexão',
   avaliacao: 'Avaliação da busca',

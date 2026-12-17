@@ -53,6 +53,17 @@
   color: var(--ink);
 }
 
+.pintro__mentioned {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pintro__merge[aria-current='true'] {
+  background: var(--wash);
+}
+
 .pintro__pair {
   display: flex;
   flex: none;

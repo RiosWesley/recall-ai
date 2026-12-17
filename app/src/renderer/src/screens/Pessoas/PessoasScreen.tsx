@@ -24,7 +24,7 @@ export function PessoasScreen() {
 
   const rawId = route.segments[1]
   // an id from before a join (a chat's participant) opens the person it is part of now
-  const selectedId = rawId && model ? (model.people.has(rawId) ? rawId : [...model.people.values()].find((p) => p.participantIds.includes(rawId))?.id) : rawId
+  const selectedId = rawId && model && !rawId.startsWith('n:') ? (model.people.has(rawId) ? rawId : [...model.people.values()].find((p) => p.participantIds.includes(rawId))?.id) : rawId
   const selected = selectedId ? model?.people.get(selectedId) : undefined
 
   const select = useCallback((id: string, orb: Element | null) => {
@@ -33,7 +33,7 @@ export function PessoasScreen() {
   }, [])
   const openPerson = useCallback((id: string) => {
     setMorphOrigin(id, document.querySelector(`[data-node="${id}"] .gnode__scale`))
-    navigate(`/pessoas/${id}`)
+    navigate(`/pessoas/${encodeURIComponent(id)}`)
   }, [])
   const closed = useCallback(() => {
     const id = window.location.hash.split('/')[2]
@@ -58,6 +58,8 @@ export function PessoasScreen() {
         total={model.total}
         suggestions={model.suggestions}
         people={model.people}
+        mentioned={model.mentioned}
+        selectedId={selectedId}
         onOpenPerson={openPerson}
         error={actionError}
       />

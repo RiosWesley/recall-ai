@@ -1,30 +1,85 @@
+import { useState } from 'react'
 import type { Message } from '../../../data/directory'
-import type { UiPersonDetail } from '../../../../../shared/api.ts'
+import type { UiFact } from '../../../../../shared/api.ts'
+import { formatMonth, plural } from '../../../lib/format'
 import { EvidenceToggle } from './EvidenceToggle'
 import { SheetSection } from './SheetSection'
+import { arrange, categoryLabel, withEvidence, type ShownFact } from './facts'
 import './FactList.css'
 
 interface Props {
-  facts: UiPersonDetail['facts']
+  facts: UiFact[]
   messages: Map<string, Message>
   color: string
 }
 
-/** Stored facts about a person, each opening onto the messages it came from. No evidence, no fact. */
-export function FactList({ facts, messages, color }: Props) {
-  const shown = facts.map((f) => ({ ...f, evidence: f.messageIds.flatMap((id) => messages.get(id) ?? []) })).filter((f) => f.evidence.length)
-  if (!shown.length) return null
+/** How many facts of one subject show before "mais". */
+const FOLD = 4
+
+function Fact({ fact, color }: { fact: ShownFact; color: string }) {
   return (
-    <SheetSection title="Fatos">
+    <li>
+      <EvidenceToggle messages={fact.evidence} color={color}>
+        <p className="fact__text">
+          {fact.text}
+          {fact.at && (
+            <time className="fact__when" dateTime={fact.at}>
+              {formatMonth(fact.at)}
+            </time>
+          )}
+        </p>
+      </EvidenceToggle>
+    </li>
+  )
+}
+
+function Group({ title, facts, color }: { title: string; facts: ShownFact[]; color: string }) {
+  const [all, setAll] = useState(false)
+  const shown = all ? facts : facts.slice(0, FOLD)
+  return (
+    <div className="fgroup">
+      <h4 className="fgroup__title">{title}</h4>
       <ul className="slist">
         {shown.map((f) => (
-          <li key={f.id}>
-            <EvidenceToggle messages={f.evidence} color={color}>
-              <p className="fact__text">{f.text}</p>
-            </EvidenceToggle>
-          </li>
+          <Fact key={f.id} fact={f} color={color} />
         ))}
       </ul>
+      {facts.length > FOLD && (
+        <button type="button" className="fgroup__more" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+          {all ? 'Menos' : `Mais ${facts.length - FOLD}`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Stored facts about a person, each with the month it was said and the messages it came from.
+ * What still holds is grouped by subject; what a later fact replaced waits under "Antes".
+ */
+export function FactList({ facts, messages, color }: Props) {
+  const [pastOpen, setPastOpen] = useState(false)
+  const { groups, past } = arrange(withEvidence(facts, messages))
+  if (!groups.length && !past.length) return null
+  return (
+    <SheetSection title="Fatos">
+      {groups.map(([category, list]) => (
+        <Group key={category} title={categoryLabel(category)} facts={list} color={color} />
+      ))}
+      {past.length > 0 && (
+        <div className="fgroup fgroup--past">
+          <button type="button" className="fgroup__more" aria-expanded={pastOpen} onClick={() => setPastOpen((o) => !o)}>
+            {pastOpen ? 'Ocultar o que mudou' : `Antes: ${plural(past.length, 'fato que mudou', 'fatos que mudaram')}`}
+          </button>
+          {pastOpen && (
+            <ul className="slist">
+              {past.map((f) => (
+                <Fact key={f.id} fact={f} color={color} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </SheetSection>
   )
 }

@@ -80,3 +80,25 @@
   font-size: var(--fs-label);
   color: var(--ink-3);
 }
+
+.prc-matrix__act {
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+
+.prc-matrix__redo {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prc-matrix__redo:hover {
+    background: var(--accent-wash);
+  }
+}

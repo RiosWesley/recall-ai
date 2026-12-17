@@ -18,7 +18,8 @@
 }
 
 .tl__overview {
-  padding: var(--sp-2) var(--sp-7) var(--sp-4);
+  /* the overview strip sits above the floating dock */
+  padding: var(--sp-2) var(--sp-7) calc(var(--dock-clear) - var(--sp-3));
 }
 
 @media (max-height: 760px) {

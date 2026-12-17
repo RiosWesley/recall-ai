@@ -47,7 +47,7 @@
 .graph__zoom {
   position: absolute;
   right: var(--sp-5);
-  bottom: var(--sp-5);
+  bottom: calc(var(--dock-clear) - var(--sp-3));
   display: grid;
   border-radius: var(--r-md);
   background: var(--paper);

@@ -3,7 +3,7 @@
 // or restart simply resumes where the last committed batch left off.
 import type { Db } from '../db/open.ts'
 
-export type JobKind = 'index' | 'embed' | 'summarize' | 'extract'
+export type JobKind = 'index' | 'embed' | 'summarize' | 'extract' | 'profile'
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'paused' | 'blocked'
 
 export interface Job {
@@ -21,22 +21,25 @@ export interface Job {
   updated_at: string
 }
 
-/** Run order: search first, then meaning, then enrichment. */
-export const KIND_ORDER: JobKind[] = ['index', 'embed', 'summarize', 'extract']
-export const NEEDS_ENGINE = new Set<JobKind>(['embed', 'summarize', 'extract'])
+/** Run order: search first, then meaning, then enrichment; profiles last, once every chat's facts are in. */
+export const KIND_ORDER: JobKind[] = ['index', 'embed', 'extract', 'summarize', 'profile']
+export const NEEDS_ENGINE = new Set<JobKind>(['embed', 'summarize', 'extract', 'profile'])
 
 const touch = "updated_at = strftime('%Y-%m-%dT%H:%M:%S', 'now')"
 
 /**
  * Adds the job, or sends a finished/failed one back to the queue (new messages may
- * have arrived). A job the user paused stays paused.
+ * have arrived). A job the user paused stays paused. `chatId` null is a job over every chat.
  */
-export function enqueue(db: Db, kind: JobKind, chatId: number, version: number) {
+/** One job per kind, chat and version: the key that makes queueing it twice a no-op. */
+export const jobKey = (kind: JobKind, chatId: number | null, version: number) => (chatId === null ? `${kind}:all:v${version}` : `${kind}:chat:${chatId}:v${version}`)
+
+export function enqueue(db: Db, kind: JobKind, chatId: number | null, version: number) {
   db.prepare(
     `INSERT INTO jobs (kind, dedupe_key, chat_id, status) VALUES (?, ?, ?, 'queued')
      ON CONFLICT (dedupe_key) DO UPDATE SET status = 'queued', error = NULL, ${touch}
      WHERE status IN ('done', 'failed', 'blocked')`,
-  ).run(kind, `${kind}:chat:${chatId}:v${version}`, chatId)
+  ).run(kind, jobKey(kind, chatId, version), chatId)
 }
 
 /** After a crash or restart, work that was running goes back to the queue. */

@@ -9,6 +9,10 @@ import './SheetHero.css'
 
 interface Props {
   person: UiPerson
+  /** someone only talked about: there is no contact to rename */
+  mentioned?: boolean
+  /** a name read in the conversations for a contact saved only as a number */
+  nameHint?: string | null
   onClose: () => void
   onRename: (name: string) => void
   orbRef: Ref<HTMLDivElement>
@@ -21,7 +25,7 @@ interface Props {
  * No text sits on it; the orb (morphed in from the graph) rests on its lower edge.
  * The name can be changed here: a contact saved only as a number gets its name this way.
  */
-export function SheetHero({ person, onClose, onRename, orbRef, headingRef }: Props) {
+export function SheetHero({ person, mentioned, nameHint, onClose, onRename, orbRef, headingRef }: Props) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(person.name)
   const f = familyOf(person.id)
@@ -62,8 +66,8 @@ export function SheetHero({ person, onClose, onRename, orbRef, headingRef }: Pro
           </h2>
         )}
         <p className="shero__rel">
-          {chatsOf(person)}
-          {!editing && !person.isSelf && (
+          {mentioned ? `Citada em ${chatsOf(person)}` : chatsOf(person)}
+          {!editing && !person.isSelf && !mentioned && (
             <>
               {' · '}
               <button type="button" className="shero__rename" onClick={() => (setName(person.name), setEditing(true))}>
@@ -72,6 +76,14 @@ export function SheetHero({ person, onClose, onRename, orbRef, headingRef }: Pro
             </>
           )}
         </p>
+        {nameHint && !editing && nameHint !== person.name && (
+          <p className="shero__hint">
+            Nas conversas, parece ser {nameHint}.{' '}
+            <button type="button" className="shero__rename" onClick={() => onRename(nameHint)}>
+              Usar este nome
+            </button>
+          </p>
+        )}
       </div>
     </header>
   )

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { openDb } from '../core/db/open.ts'
 import { recover, unblock } from '../core/jobs/queue.ts'
 import { JobRunner } from '../core/jobs/runner.ts'
-import { handlers } from '../core/indexing/handlers.ts'
+import { handlers, syncJobs } from '../core/indexing/handlers.ts'
 import { createService } from './service.ts'
 import { createEngineHolder } from './engineKey.ts'
 import { runSmoke } from './smoke.ts'
@@ -18,6 +18,7 @@ const send = <E extends keyof PushEvents>(event: E, payload: PushEvents[E]) => w
 app.whenReady().then(async () => {
   const db = openDb(join(app.getPath('userData'), 'recall.db'))
   recover(db)
+  syncJobs(db)
   const engine = createEngineHolder(db)
 
   // coalesce bursts of progress updates into one repaint signal

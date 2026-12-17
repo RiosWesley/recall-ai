@@ -1,24 +1,21 @@
 .featured {
   display: grid;
   gap: var(--sp-2);
-  max-width: 520px;
-  /* switching memory: the text settles, it never slides across */
-  animation: featured-in var(--dur-1) var(--ease-out);
-}
-
-@keyframes featured-in {
-  from {
-    opacity: 0.5;
-    transform: translateY(4px);
-  }
+  min-width: 0;
+  padding: var(--sp-6);
+  border-radius: var(--r-md);
+  /* the memory takes a breath of its person's colour, the way their sheet does */
+  background: linear-gradient(150deg, color-mix(in oklab, var(--tint) 85%, var(--paper)), var(--paper) 62%);
+  box-shadow: 0 0 0 1px var(--line), var(--sh-1);
 }
 
 .featured__when {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-2);
   font-size: var(--fs-small);
-  font-weight: var(--w-medium);
-  color: var(--ink-2);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -37,7 +34,7 @@
 
 .featured__summary {
   color: var(--ink-2);
-  max-width: 52ch;
+  max-width: 62ch;
   text-wrap: pretty;
 }
 
@@ -62,7 +59,8 @@
 }
 
 .featured__evidence .excerpt {
-  background: var(--paper);
+  background: color-mix(in oklab, var(--paper) 70%, transparent);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .featured__more {
@@ -77,7 +75,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  margin-top: var(--sp-2);
+  margin-top: var(--sp-3);
 }
 
 .featured__foot .btn {
@@ -104,6 +102,7 @@
   font-weight: var(--w-medium);
   color: var(--ink-2);
   text-decoration: none;
+  white-space: nowrap;
   transition:
     background var(--dur-hover) var(--ease-hover),
     color var(--dur-hover) var(--ease-hover),
@@ -111,7 +110,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .featured__person:hover {
+  .featured__person:hover,
+  .featured__also a:hover {
     background: var(--wash);
     color: var(--ink);
   }
@@ -130,4 +130,37 @@
   font-size: var(--fs-small);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
+}
+
+.featured__also {
+  display: grid;
+  margin: var(--sp-3) calc(var(--sp-2) * -1) calc(var(--sp-2) * -1);
+  padding: var(--sp-2) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.featured__also a {
+  display: flex;
+  gap: var(--sp-3);
+  padding: 6px var(--sp-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+.featured__also-year {
+  flex: none;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.featured__also-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--w-medium);
 }

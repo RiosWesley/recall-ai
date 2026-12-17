@@ -4,7 +4,7 @@ import type { Db } from '../core/db/open.ts'
 import type { AiEngine } from '../core/ai/engine.ts'
 import { commitImport, loadExport, previewImport, type ImportTarget } from '../core/import/importer.ts'
 import { enqueue, listJobs, pause, resume, retry } from '../core/jobs/queue.ts'
-import { jobsForChat } from '../core/indexing/handlers.ts'
+import { enqueueForChat, reprocess } from '../core/indexing/handlers.ts'
 import { INDEX_VERSION } from '../core/indexing/versions.ts'
 import { search } from '../core/search/search.ts'
 import { ask, type Answer } from '../core/search/ask.ts'
@@ -59,7 +59,13 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
   const answerIds = (a: UiAnswer) => (a.kind === 'resposta' ? a.segments.flatMap((s) => s.cites) : a.kind === 'nao-encontrei' ? [] : a.messageIds)
 
   return {
-    ...createPeopleService(db, () => d.changed('data')),
+    // who is who changed: the texts about people are redone for the ones it touched
+    ...createPeopleService(db, () => {
+      enqueue(db, 'profile', null, INDEX_VERSION.profile)
+      d.kickJobs()
+      d.changed('data')
+      d.changed('jobs')
+    }),
 
     'app:overview'(): Overview {
       const n = (sql: string) => db.prepare(sql).pluck().get() as number
@@ -77,7 +83,7 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
 
     'import:commit'(path: string, target: ImportTarget) {
       const r = commitImport(db, loadExport(path), target)
-      for (const [kind, v] of jobsForChat) enqueue(db, kind, r.chatId, v)
+      enqueueForChat(db, r.chatId)
       d.kickJobs()
       d.changed('data')
       d.changed('jobs')
@@ -129,18 +135,18 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
       const v = INDEX_VERSION
       type Row = Record<string, string | number | null>
       return {
-        summaries: (db.prepare('SELECT period, text, source_message_ids FROM summaries WHERE chat_id = ? AND version = ? ORDER BY period').all(id, v.summaries) as Row[]).map((r) => ({
+        summaries: (db.prepare('SELECT period, text, source_message_ids FROM summaries WHERE chat_id = ? AND version = ? AND length(period) = 7 ORDER BY period').all(id, v.summaries) as Row[]).map((r) => ({
           period: r.period as string,
           text: r.text as string,
           messageIds: ids(r.source_message_ids as string),
         })),
-        facts: (db.prepare('SELECT id, participant_id, text, source_message_ids FROM facts WHERE chat_id = ? AND version = ? ORDER BY id').all(id, v.extract) as Row[]).map((r) => ({
+        facts: (db.prepare("SELECT id, participant_id, text, source_message_ids FROM facts WHERE chat_id = ? AND version = ? AND id NOT IN (SELECT fact_id FROM fact_links WHERE kind IN ('repeat', 'doubt')) ORDER BY id").all(id, v.extract) as Row[]).map((r) => ({
           id: String(r.id),
           participantId: r.participant_id === null ? null : `p${r.participant_id}`,
           text: r.text as string,
           messageIds: ids(r.source_message_ids as string),
         })),
-        events: (db.prepare('SELECT id, date, title, summary, source_message_ids FROM events WHERE chat_id = ? AND version = ? ORDER BY date').all(id, v.extract) as Row[]).map((r) => ({
+        events: (db.prepare('SELECT id, date, title, summary, source_message_ids FROM events WHERE chat_id = ? AND version = ? AND coalesce(importance, 2) >= 2 ORDER BY date').all(id, v.extract) as Row[]).map((r) => ({
           id: String(r.id),
           date: r.date as string,
           title: r.title as string,
@@ -215,6 +221,12 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
       const fn = action === 'pausar' ? pause : action === 'retomar' ? resume : retry
       const ids = id === 'todos' ? listJobs(db).map((j) => j.id) : [id]
       for (const j of ids) fn(db, j)
+      d.kickJobs()
+      d.changed('jobs')
+    },
+
+    'chats:reprocess'(chatId) {
+      reprocess(db, Number(chatId))
       d.kickJobs()
       d.changed('jobs')
     },

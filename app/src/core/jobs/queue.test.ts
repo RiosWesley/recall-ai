@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { openDb, type Db } from '../db/open.ts'
 import { commitImport, fromSource } from '../import/importer.ts'
-import { handlers, jobsForChat } from '../indexing/handlers.ts'
+import { enqueueForChat, handlers, syncJobs } from '../indexing/handlers.ts'
 import { claimNext, enqueue, listJobs, pause, recover, retry, unblock } from './queue.ts'
 import { JobRunner } from './runner.ts'
 import { createFakeEngine } from '../../../eval/fakeEngine.ts'
@@ -14,7 +14,7 @@ function setup() {
     return `${day}/03/2024 ${String(8 + (i % 12)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')} - ${i % 2 ? 'Ana' : 'Bia'}: mensagem número ${i} sobre o assunto ${i % 7}`
   })
   const { chatId } = commitImport(db, fromSource({ fileName: 'x.txt', text: lines.join('\n'), chatName: 'Teste', mediaCount: 0 }), { selfName: 'Ana' })
-  for (const [kind, v] of jobsForChat) enqueue(db, kind, chatId, v)
+  enqueueForChat(db, chatId)
   return { db, chatId }
 }
 
@@ -24,7 +24,7 @@ const statuses = (db: Db) => Object.fromEntries(listJobs(db).map((j) => [j.kind,
 test('enqueue is idempotent; finished jobs requeue, paused ones stay paused', () => {
   const { db, chatId } = setup()
   enqueue(db, 'index', chatId, 1)
-  assert.equal(listJobs(db).length, 4)
+  assert.equal(listJobs(db).length, 5)
   const embedJob = listJobs(db).find((j) => j.kind === 'embed')!
   pause(db, embedJob.id)
   enqueue(db, 'embed', chatId, 1)
@@ -52,7 +52,7 @@ test('a job interrupted between batches resumes after restart without duplicatin
 test('engine jobs wait for a key, then run; a failure mid-way retries without redoing finished batches', async () => {
   const { db } = setup()
   await new JobRunner(db, handlers, () => null).drain()
-  assert.deepEqual(statuses(db), { index: 'done', embed: 'blocked', summarize: 'blocked', extract: 'blocked' })
+  assert.deepEqual(statuses(db), { index: 'done', embed: 'blocked', summarize: 'blocked', extract: 'blocked', profile: 'blocked' })
 
   const engine = createFakeEngine({ failEmbedOnCall: 2 })
   unblock(db)
@@ -71,7 +71,7 @@ test('engine jobs wait for a key, then run; a failure mid-way retries without re
   assert.equal(count(db, 'SELECT count(*) FROM embeddings'), chunks)
   // only the batches still missing were sent again
   assert.equal(engine.calls.embed - callsBefore, Math.ceil((chunks - firstBatch) / 32))
-  assert.deepEqual(statuses(db), { index: 'done', embed: 'done', summarize: 'done', extract: 'done' })
+  assert.deepEqual(statuses(db), { index: 'done', embed: 'done', summarize: 'done', extract: 'done', profile: 'done' })
   assert.ok(count(db, 'SELECT count(*) FROM summaries') > 0)
 
   // running everything again changes nothing and calls nothing
@@ -80,4 +80,17 @@ test('engine jobs wait for a key, then run; a failure mid-way retries without re
   db.prepare("UPDATE jobs SET status = 'queued'").run()
   await runner.drain()
   assert.deepEqual(engine.calls, before)
+})
+
+test('on start, jobs of old versions go and missing current ones are queued, without redoing finished work', () => {
+  const { db, chatId } = setup()
+  db.prepare("UPDATE jobs SET status = 'done'").run()
+  // what an older app left: an extract job of a version no longer built, and no profile job
+  db.prepare("UPDATE jobs SET dedupe_key = 'extract:chat:' || chat_id || ':v0' WHERE kind = 'extract'").run()
+  db.prepare("DELETE FROM jobs WHERE kind = 'profile'").run()
+  syncJobs(db)
+  assert.deepEqual(statuses(db), { index: 'done', embed: 'done', summarize: 'done', extract: 'queued', profile: 'queued' })
+  assert.equal(listJobs(db).length, 5)
+  syncJobs(db)
+  assert.equal(listJobs(db).filter((j) => j.chat_id === chatId).length, 4)
 })

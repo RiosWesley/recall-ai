@@ -28,3 +28,14 @@ export const shortDate = (at: string) => `${at.slice(8, 10)}/${at.slice(5, 7)}/$
 export const promptLine = (m: Pick<MessageRow, 'id' | 'at' | 'sender' | 'body'>) => `[m${m.id}] ${shortDate(m.at)} ${m.sender ?? 'sistema'}: ${m.body}`
 
 export const chatName = (db: Db, chatId: number) => db.prepare('SELECT name FROM chats WHERE id = ?').pluck().get(chatId) as string
+
+/** These messages in reading order (by chat, then time), with their chat's name. */
+export function chatMessagesByIds(db: Db, ids: number[]): (MessageRow & { chat: string })[] {
+  return db
+    .prepare(
+      `SELECT m.id, m.chat_id, m.at, m.kind, m.body, p.display_name AS sender, m.participant_id, c.name AS chat
+       FROM messages m JOIN chats c ON c.id = m.chat_id LEFT JOIN participants p ON p.id = m.participant_id
+       WHERE m.id IN (SELECT value FROM json_each(?)) ORDER BY m.chat_id, m.at, m.ord, m.id`,
+    )
+    .all(JSON.stringify(ids)) as (MessageRow & { chat: string })[]
+}

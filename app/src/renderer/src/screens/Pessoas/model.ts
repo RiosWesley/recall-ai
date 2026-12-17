@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { chats, today } from '../../data/directory'
 import { useIpc } from '../../data/useIpc'
-import type { UiJoinSuggestion, UiPerson } from '../../../../shared/api.ts'
+import type { UiJoinSuggestion, UiMentioned, UiPerson } from '../../../../shared/api.ts'
 import type { Bounds } from './graph/usePanZoom'
 import { computeLayout, graphBounds, orbBounds, radiusFor, USER_RADIUS, type LayoutPoint } from './graph/layout'
 
@@ -52,6 +52,8 @@ export interface PeopleModel {
   total: number
   suggestions: UiJoinSuggestion[]
   people: Map<string, UiPerson>
+  /** people only talked about: listed beside the map, never drawn on it */
+  mentioned: UiMentioned[]
 }
 
 /** People who share chats, by person id: a person joined across chats counts each chat once. */
@@ -117,6 +119,7 @@ export function usePeopleModel(filters: Filters): { model?: PeopleModel; error: 
       total: list.filter((p) => !p.isSelf).length,
       suggestions: data!.suggestions,
       people,
+      mentioned: data!.mentioned,
     }
   }, [list, placed, filters.period, filters.chatId, data])
 

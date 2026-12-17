@@ -65,7 +65,7 @@ export function IaSection() {
           </Row>
         )}
         {s && (
-          <Row label="Modelos" hint={`Respostas: ${s.models.answer} · resumos e fatos: ${s.models.enrich} · busca: ${s.models.embed}`} />
+          <Row label="Modelos" hint={`Respostas: ${s.models.answer} · fatos: ${s.models.extract} · resumos: ${s.models.enrich} · busca: ${s.models.embed}`} />
         )}
       </Group>
       {error && <p className="aj-cloud__error" role="alert">{error}</p>}

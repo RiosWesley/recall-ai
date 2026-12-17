@@ -1,0 +1,80 @@
+.evrow {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+
+.evrow__date {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.evrow.is-major .evrow__date {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.evrow__day {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.02em;
+}
+
+.evrow__month {
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  opacity: 0.72;
+}
+
+.evrow__body {
+  display: grid;
+  min-width: 0;
+}
+
+.evrow__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+
+.evrow__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.evrow__side {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+}
+
+.evrow__when {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.evrow__people {
+  display: flex;
+}
+
+.evrow__people .orb + .orb {
+  margin-left: -6px;
+}
+
+.evrow__people .orb__shadow {
+  display: none;
+}

@@ -52,10 +52,13 @@ export interface Ranked {
 /** pseudo-chunk for a message no window holds yet */
 const solo = (messageId: number) => -messageId
 
-/** The three rankings the eval compares, and what search builds passages from. */
-export async function rank(db: Db, engine: AiEngine | null, query: string, chosen: Filters, today: string): Promise<Ranked> {
+/**
+ * The three rankings the eval compares, and what search builds passages from.
+ * `textDates: false` keeps the dates written in the query out of the filter (the chosen ones still apply).
+ */
+export async function rank(db: Db, engine: AiEngine | null, query: string, chosen: Filters, today: string, textDates = true): Promise<Ranked> {
   const parsed = parseQuery(query, today)
-  const filters = mergeFilters(parsed.filters, chosen)
+  const filters = mergeFilters(textDates ? parsed.filters : { sender: parsed.filters.sender }, chosen)
   const ftsMessages = ftsSearch(db, parsed.terms, filters)
 
   let vectorChunks: number[] = []

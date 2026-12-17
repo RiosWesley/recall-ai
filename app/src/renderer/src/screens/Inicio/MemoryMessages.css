@@ -1,0 +1,62 @@
+.memmsg__year {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.memmsg__year + .memmsg__year {
+  margin-top: var(--sp-2);
+}
+
+.memmsg__label {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.memmsg__label span {
+  margin-left: var(--sp-1);
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.memmsg ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memmsg li {
+  position: relative;
+}
+
+.memmsg .excerpt {
+  padding-right: 132px;
+}
+
+.memmsg__open {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .memmsg__open:hover {
+    background: var(--accent-wash);
+  }
+}
+
+.memmsg__open:focus-visible {
+  border-radius: var(--r-pill);
+}

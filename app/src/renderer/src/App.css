@@ -1,6 +1,7 @@
 .app {
   display: grid;
-  grid-template-rows: var(--titlebar-h) 1fr var(--dock-h);
+  /* the dock floats over the last row instead of taking one */
+  grid-template-rows: var(--titlebar-h) 1fr;
   height: 100%;
   min-width: 1100px;
   min-height: 700px;
@@ -10,6 +11,15 @@
   position: relative;
   min-height: 0;
   overflow: hidden;
+}
+
+/* every scrolling area ends above the floating dock, so its last line can be read */
+.app__main :is(.rk-frame__aside, .rk-frame__stage, .buscar__main, .srail, .clist__main, .cempty, .lintro, .dpanel, .stream, .msheet, .arail, .perguntar__main, .pintro, .psheet)::after {
+  content: '';
+  display: block;
+  flex: none;
+  grid-column: 1 / -1;
+  height: var(--dock-clear);
 }
 
 .app__screen {

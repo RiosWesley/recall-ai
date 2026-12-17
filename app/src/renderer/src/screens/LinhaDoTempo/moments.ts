@@ -4,20 +4,19 @@ import { familyOf } from '../../components/PersonOrb/PersonOrb'
 import { USER_FAMILY, type Family } from '../../components/Orb/families'
 
 // Moments are the stored events as they are: title, summary and date from extraction,
-// people from who wrote the source messages. Nothing here is written by the app.
+// people from who it names and who wrote the source messages. Nothing here is written by the app.
 
 export interface Moment extends UiEvent {
-  /** 0..1, from evidence and people counts */
+  /** 0..1, from how much the event matters and how much evidence it has */
   weight: number
 }
 
 /** Events with existing evidence, oldest first, weighted for size on the axis. */
 export function toMoments(events: UiEvent[]): Moment[] {
-  // relative to this archive: the best-evidenced moments are largest, a flat archive stays small
-  const n = (e: UiEvent) => e.messageIds.length + e.personIds.length
-  const min = Math.min(...events.map(n))
-  const max = Math.max(...events.map(n))
-  return events.map((e) => ({ ...e, weight: max > min ? (n(e) - min) / (max - min) : 0.3 }))
+  // what matters in a life is large; among equals, the better evidenced one is a little larger
+  const base = (e: UiEvent) => (e.importance >= 3 ? 0.7 : 0.15)
+  const max = Math.max(1, ...events.map((e) => e.messageIds.length))
+  return events.map((e) => ({ ...e, weight: base(e) + 0.3 * (e.messageIds.length / max) }))
 }
 
 /** Relative time by calendar months: 30 mai. is "há 6 meses" on 16 dez.; under a month falls back to days. */

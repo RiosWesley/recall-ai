@@ -26,10 +26,11 @@ export interface FakeEngine extends AiEngine {
 
 export function createFakeEngine(opts: { failEmbedOnCall?: number } = {}): FakeEngine {
   const calls = { embed: 0, structured: 0, answer: 0 }
-  const idsIn = (s: string) => [...s.matchAll(/\[m(\d+)\]/g)].map((m) => +m[1])
+  // message ids as prompts carry them: "[m12]" lines, or "(ids [1,2])" when partial summaries are merged
+  const idsIn = (s: string) => [...s.matchAll(/\[m(\d+)\]/g), ...[...s.matchAll(/ids \[([\d,]*)\]/g)].flatMap((m) => [...m[1].matchAll(/(\d+)/g)])].map((m) => +m[1])
   return {
     calls,
-    models: { answer: 'fake-answer', enrich: 'fake-enrich', embed: 'fake-embed', embedDims: DIMS },
+    models: { answer: 'fake-answer', extract: 'fake-extract', enrich: 'fake-enrich', embed: 'fake-embed', embedDims: DIMS },
     async embed(texts) {
       calls.embed++
       if (calls.embed === opts.failEmbedOnCall) throw new Error('fake network failure')

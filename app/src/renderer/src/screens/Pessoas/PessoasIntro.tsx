@@ -1,4 +1,4 @@
-import type { UiJoinSuggestion, UiPerson } from '../../../../shared/api.ts'
+import type { UiJoinSuggestion, UiMentioned, UiPerson } from '../../../../shared/api.ts'
 import { chats } from '../../data/directory'
 import { PersonOrb } from '../../components/PersonOrb/PersonOrb'
 import { GraphFilters } from './GraphFilters'
@@ -16,12 +16,14 @@ interface Props {
   total: number
   suggestions: UiJoinSuggestion[]
   people: Map<string, UiPerson>
+  mentioned: UiMentioned[]
+  selectedId?: string
   onOpenPerson: (personId: string) => void
   error: string | null
 }
 
-/** Left column: title, filters and the joins waiting for the user's decision. */
-export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, total, suggestions, people, onOpenPerson, error }: Props) {
+/** Left column: title, filters, the joins waiting for the user's decision and the people only talked about. */
+export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, total, suggestions, people, mentioned, selectedId, onOpenPerson, error }: Props) {
   return (
     <aside className="pintro">
       <p className="t-label">
@@ -53,6 +55,25 @@ export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, tot
               </button>
             )
           })}
+        </section>
+      )}
+      {mentioned.length > 0 && (
+        <section className="pintro__review" aria-labelledby="pintro-mentioned">
+          <h2 id="pintro-mentioned" className="t-label">
+            Citadas nas conversas
+          </h2>
+          <ul className="pintro__mentioned">
+            {mentioned.map((m) => (
+              <li key={m.id}>
+                <button type="button" className="pintro__merge" aria-current={m.id === selectedId} onClick={() => onOpenPerson(m.id)}>
+                  <PersonOrb personId={m.id} size={24} />
+                  <span>
+                    <strong>{m.name}</strong> · {m.facts}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </aside>

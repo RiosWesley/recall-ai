@@ -23,7 +23,7 @@ function entries(db: Db, model: string, dims: number): Entry[] {
        WHERE e.model = ? AND e.dims = ? AND c.version = ? AND e.text_sha1 = c.text_sha1`,
     )
     .all(model, dims, INDEX_VERSION.chunks) as { chunk_id: number; vector: Buffer }[]
-  const list = rows.map((r) => ({ chunkId: r.chunk_id, vec: new Float32Array(r.vector.buffer.slice(r.vector.byteOffset, r.vector.byteOffset + r.vector.byteLength)) }))
+  const list = rows.map((r) => ({ chunkId: r.chunk_id, vec: toVector(r.vector) }))
   cache.set(db, { key, entries: list })
   return list
 }
@@ -42,11 +42,25 @@ function allowedChunks(db: Db, f: Filters): Set<number> | null {
   )
 }
 
+// one question is embedded once, however many indexes it is compared against
+let lastQuery: { engine: AiEngine; query: string; vector: Promise<Float32Array> } | null = null
+export function queryVector(engine: AiEngine, query: string): Promise<Float32Array> {
+  if (lastQuery?.engine !== engine || lastQuery.query !== query) {
+    const vector = engine.embed([query], 'query', 'busca').then(([v]) => v)
+    lastQuery = { engine, query, vector }
+    // a failed call must not be handed to the next asker
+    vector.catch(() => (lastQuery = null))
+  }
+  return lastQuery.vector
+}
+
+export const toVector = (b: Buffer) => new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
+
 /** Chunk ids ranked by similarity to the query. */
 export async function vectorSearch(db: Db, engine: AiEngine, query: string, f: Filters, limit = 50): Promise<number[]> {
   const list = entries(db, engine.models.embed, engine.models.embedDims)
   if (!list.length || !query.trim()) return []
-  const [q] = await engine.embed([query], 'query', 'busca')
+  const q = await queryVector(engine, query)
   const qn = Math.hypot(...q) || 1
   const allowed = allowedChunks(db, f)
   const scored: [number, number][] = []
