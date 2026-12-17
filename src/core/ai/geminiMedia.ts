@@ -5,10 +5,16 @@ import type { GoogleGenAI } from '@google/genai'
 import { EngineError, type MediaReading, type MediaRequest } from './engine.ts'
 import { classify, FLEX_TIMEOUT_MS, FLEX_WAITS, interactionTokens, patiently } from './gemini.ts'
 import { MEDIA_PROMPTS } from './mediaPrompts.ts'
+import { createByteGate } from './byteGate.ts'
 import type { UsageEntry } from './usage.ts'
 
 /** The request limit is 20 MB including base64 (4/3 of the bytes) and the prompt. */
 const INLINE_MAX = 14 * 1024 * 1024
+/**
+ * Bytes of inline files held at once across parallel calls (Flex keeps 24 in flight): each one is
+ * held as the file and as base64 until its answer comes, so 24 large files would take about 1 GB.
+ */
+const inlineBytes = createByteGate(48 * 1024 * 1024)
 const PROCESSING_POLL_MS = 2000
 const PROCESSING_MAX_MS = 5 * 60_000
 
@@ -33,8 +39,10 @@ async function uploaded(ai: GoogleGenAI, req: MediaRequest, sent: string[]) {
 }
 
 export async function readMediaWithGemini(ai: GoogleGenAI, model: string, req: MediaRequest, flex: boolean, note: Note): Promise<MediaReading> {
-  const inline = statSync(req.path).size <= INLINE_MAX
+  const size = statSync(req.path).size
+  const inline = size <= INLINE_MAX
   const sent: string[] = []
+  const release = inline ? await inlineBytes.acquire(size) : () => {}
   try {
     let part: { data: string } | { uri: string }
     if (inline) part = { data: readFileSync(req.path).toString('base64') }
@@ -64,6 +72,7 @@ export async function readMediaWithGemini(ai: GoogleGenAI, model: string, req: M
   } catch (err) {
     throw classify(err)
   } finally {
+    release()
     for (const name of sent) await ai.files.delete({ name }).catch(() => {})
   }
 }
