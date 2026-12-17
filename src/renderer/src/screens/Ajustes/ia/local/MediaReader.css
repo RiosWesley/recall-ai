@@ -1,0 +1,71 @@
+/* the media reader that is missing: a note with its one action; a card of its own unless it sits in one */
+.aj-media {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+.aj-media__icon {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  color: var(--warn);
+}
+
+.aj-media__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.aj-media__title {
+  font-weight: var(--w-medium);
+}
+
+.aj-media__body {
+  max-width: 60ch;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.aj-media .btn {
+  align-self: center;
+}
+
+.aj-media__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  align-self: center;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+/* a thin track; the level is a transform, never a width */
+.aj-media__bar {
+  position: relative;
+  width: 120px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--ctl-well-bg);
+  box-shadow: var(--ctl-well-edge);
+}
+
+.aj-media__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fam-fjord-3);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.aj-media__error {
+  font-size: var(--fs-small);
+  color: var(--warn);
+}

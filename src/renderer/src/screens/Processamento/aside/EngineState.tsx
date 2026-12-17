@@ -1,7 +1,8 @@
 import type { EngineStatus } from '../../../../../shared/api.ts'
 import { useIpc } from '../../../data/useIpc'
 import { navigate } from '../../../router/useHashRoute'
-import { known, usd } from '../../Ajustes/ia/usage/format'
+import { usd } from '../../../lib/format'
+import { known } from '../../Ajustes/ia/usage/format'
 import { WORK_LABEL, shortState, whereText } from '../../Ajustes/ia/engineText'
 import { SideBlock } from './SideBlock'
 

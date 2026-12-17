@@ -16,10 +16,7 @@ export const LABELS: Record<string, string> = {
 const intFmt = new Intl.NumberFormat('pt-BR')
 export const int = (n: number) => intFmt.format(n)
 
-// embeddings cost fractions of a cent: four places, so values line up
-const usdFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD', minimumFractionDigits: 4, maximumFractionDigits: 4 })
-// a few search embeddings round to zero; never show spend as nothing
-export const usd = (v: number) => (v > 0 && v < 0.00005 ? `< ${usdFmt.format(0.0001)}` : usdFmt.format(v))
+export { usd } from '../../../../lib/format'
 
 const axisFmt = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 2 })
 /** axis labels: dollars without the sign (the total above says US$), two significant digits */

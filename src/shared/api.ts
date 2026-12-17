@@ -146,6 +146,8 @@ export interface UiLocalPiece {
   role: string
   /** only for reading audio, photos and videos: text work runs without it */
   optional?: boolean
+  /** installed by someone else on this computer (an ffmpeg on PATH): it works, but the app does not manage it */
+  system?: boolean
 }
 
 export interface UiLocalStatus {

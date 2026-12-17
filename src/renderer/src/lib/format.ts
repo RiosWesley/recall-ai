@@ -33,3 +33,9 @@ export const firstName = (name: string) => name.split(' ')[0]
 /** first name, or the whole thing when the name is only a phone number */
 export const shortName = (name: string) => (/^[\d\s+()\-\u00a0\u200e\u200f\u202a-\u202e]+$/.test(name) ? name : firstName(name))
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+// Money is in US dollars (the engine's prices), written the Brazilian way: "US$ 0,0123".
+// Embeddings cost fractions of a cent, so four places, and values line up.
+const usdFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD', minimumFractionDigits: 4, maximumFractionDigits: 4 })
+/** The one formatter for spend; a few search embeddings round to zero, so spend never shows as nothing. */
+export const usd = (v: number) => (v > 0 && v < 0.00005 ? `< ${usdFmt.format(0.0001)}` : usdFmt.format(v))

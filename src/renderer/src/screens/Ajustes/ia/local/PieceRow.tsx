@@ -44,7 +44,7 @@ export function PieceRow({ piece, needed, task, busy, onInstall, onRemove, onCan
         <div className="aj-piece__side">
           <span className="aj-piece__state rk-num">
             {piece.installed && <Glyph name="check" size={14} />}
-            {piece.installed ? 'Instalado' : bytes(piece.size)}
+            {piece.system ? 'Já está no computador' : piece.installed ? 'Instalado' : bytes(piece.size)}
           </span>
           {piece.installed
             ? onRemove && (

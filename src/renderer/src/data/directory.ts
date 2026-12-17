@@ -57,6 +57,22 @@ export async function loadDirectory() {
 
 recall.on('data:changed', () => void loadDirectory())
 
+// Finished work changes what the chats hold (facts, summaries, moments) without an import, so the
+// counts reload when a job is done. Progress pushes come every 150ms; this looks at most once a second.
+let doneJobs = -1
+let checking: ReturnType<typeof setTimeout> | null = null
+recall.on('jobs:changed', () => {
+  checking ??= setTimeout(async () => {
+    try {
+      const done = (await recall.invoke('jobs:list')).filter((j) => j.status === 'done').length
+      if (done !== doneJobs) await loadDirectory()
+      doneJobs = done
+    } finally {
+      checking = null
+    }
+  }, 1000)
+})
+
 /** Re-renders the caller when chats or participants change. */
 export const useDirectory = () =>
   useSyncExternalStore(

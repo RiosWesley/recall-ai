@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { chats, today, useDirectory } from '../../../data/directory'
 import { useIpc } from '../../../data/useIpc'
 import { navigate } from '../../../router/useHashRoute'
@@ -14,8 +15,16 @@ interface Tile {
 
 /** What the work has stored so far, each count opening the screen where it lives. Hidden until something is. */
 export function YieldTiles() {
-  useDirectory()
-  const about = useIpc('home:get', [today], ['data:changed']).data?.about.length ?? 0
+  const version = useDirectory()
+  const home = useIpc('home:get', [today], ['data:changed'])
+  // the people texts come from finished work too: read again whenever the directory did
+  const { reload } = home
+  const seen = useRef(version)
+  useEffect(() => {
+    if (seen.current !== version) reload()
+    seen.current = version
+  }, [version, reload])
+  const about = home.data?.about.length ?? 0
   const sum = (k: 'events' | 'facts' | 'summaries') => chats.reduce((n, c) => n + c.derived[k], 0)
   const months = chats.reduce((n, c) => n + c.monthly.length, 0)
   const summaries = sum('summaries')

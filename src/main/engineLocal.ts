@@ -29,6 +29,20 @@ export function gpuName(): string | null {
   return gpu.name
 }
 
+let systemFfmpeg: boolean | null = null
+/** An ffmpeg on PATH, asked once; the local media reader uses it when the app has no copy of its own (ffmpeg.ts). */
+function ffmpegOnPath(): boolean {
+  if (systemFfmpeg === null) {
+    try {
+      execFileSync('ffmpeg', ['-version'], { stdio: 'ignore', timeout: 5000, windowsHide: true })
+      systemFfmpeg = true
+    } catch {
+      systemFfmpeg = false
+    }
+  }
+  return systemFfmpeg
+}
+
 // CUDA when an NVIDIA card answers (5x faster than Vulkan on the measured card), else Vulkan, which runs on most GPUs
 const suggested = (): Backend => (gpuName() ? 'cuda' : 'vulkan')
 const runtimeSize = (b: Backend) => RUNTIMES[b].files.reduce((n, f) => n + f.size, 0)
@@ -89,16 +103,21 @@ export function createLocalService(d: { holder: EngineHolder; progress(t: UiLoca
     ...(m.mmproj ? { optional: true } : {}),
   })
 
-  // audio and video go through ffmpeg on this computer; one on PATH also works, so only the app's own copy is offered
-  const ffmpegPiece = (): UiLocalPiece => ({
-    id: 'ffmpeg',
-    label: 'ffmpeg',
-    size: FFMPEG.size,
-    installed: !!installedFfmpeg(),
-    neededBy: ENGINE_MODES.filter((mode) => localMediaFor(mode)),
-    role: 'Prepara áudios e vídeos para o leitor local (opcional)',
-    optional: true,
-  })
+  // audio and video go through ffmpeg on this computer; one on PATH works as well, so it counts as there
+  const ffmpegPiece = (): UiLocalPiece => {
+    const own = !!installedFfmpeg()
+    const system = !own && ffmpegOnPath()
+    return {
+      id: 'ffmpeg',
+      label: 'ffmpeg',
+      size: FFMPEG.size,
+      installed: own || system,
+      ...(system ? { system: true } : {}),
+      neededBy: ENGINE_MODES.filter((mode) => localMediaFor(mode)),
+      role: 'Prepara áudios e vídeos para o leitor local (opcional)',
+      optional: true,
+    }
+  }
 
   const status = (): UiLocalStatus => ({
     runtime: runtimePiece(),
