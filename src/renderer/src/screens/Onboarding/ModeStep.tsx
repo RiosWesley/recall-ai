@@ -21,7 +21,7 @@ interface Props {
 
 function machineLine(m: UiMachine) {
   const card = m.gpu ? `${m.gpu.replace(/^NVIDIA (GeForce )?/, '')}${m.vramBytes ? ` com ${Math.round(m.vramBytes / 2 ** 30)} GB` : ''}` : 'sem placa NVIDIA'
-  return `Este computador: ${card}, ${bytes(m.freeBytes)} livres. Dá para trocar depois em Ajustes.`
+  return `Este computador: ${card}, ${bytes(m.freeBytes)} livres no disco.`
 }
 
 /** The modes, recommended first, as plain choices; continuing switches the engine to the one chosen. */
