@@ -39,18 +39,21 @@ npm run eval:real -- --data <pasta> --json                   # a mesma coisa em 
   chamadas houve e quanto custaram.
 - Datas na pergunta ("ano passado") são lidas a partir do dia em que o caso foi marcado; nenhum filtro é aplicado.
 
-Chave do Gemini: variável `GEMINI_API_KEY` ou Ajustes › Motor de IA (guardada com `safeStorage`).
+Chaves: Gemini (`GEMINI_API_KEY`) e OpenRouter (`OPENROUTER_API_KEY`), pela variável ou em Ajustes › Motor de IA (guardadas com `safeStorage`, nunca mandadas para a tela nem para o log).
 Sem chave, a busca por palavras funciona e as tarefas de IA ficam esperando; o modo local não precisa de chave.
 
-### Motor de IA: nuvem, misto ou local
+### Motor de IA: econômico, nuvem, misto ou local
 
 Ajustes › Motor de IA › "Onde o Recall trabalha" escolhe o modo (pede confirmação; vale na hora):
 
-- **Nuvem** (padrão): tudo no Gemini. Melhor qualidade e mais rápido; é o que custa.
+- **Econômico** (padrão para quem começa): fatos, resumos, perfis e respostas no DeepSeek V4.1 Flash pelo OpenRouter, só em provedores que não guardam os dados; busca por significado neste computador (EmbeddingGemma, como no misto); mídia lida aqui se o leitor de mídia estiver instalado, senão no Gemini Flex se houver chave do Gemini, senão espera. Precisa da chave do OpenRouter e do motor local (cerca de 1,1 GB). Cerca de 6 vezes mais barato que a nuvem: `docs/motor-openrouter.md`.
+- **Nuvem**: tudo no Gemini. Melhor qualidade e mais rápido; é o que custa. Pastas de dados de antes do modo econômico (com conversas ou chave do Gemini e sem modo salvo) ficam na nuvem.
 - **Misto**: fatos, resumos e perfis no Gemini Flex (metade do preço, mais lento), respostas no Gemini, busca por significado neste computador. Precisa da chave e do motor local (servidor e EmbeddingGemma, cerca de 1,1 GB de download).
 - **Local**: tudo neste computador, sem chave e sem custo; lê pior e acerta bem menos respostas (45% contra 85% nas medições).
 
 A mesma tela baixa o motor local e os modelos (com progresso, cancelar, espaço livre e a placa de vídeo encontrada), remove modelos e mostra qual modelo faz cada trabalho e onde. Trocar de modo refaz a busca por significado de todas as conversas com o modelo do novo modo; o que estava sendo processado volta para a fila e continua no motor novo. Processamento diz onde a tarefa em andamento roda. Medidas, escolhas e limites: `docs/motor-local.md`.
+
+**Estimativa de custo e tempo.** Importar (ao escolher os arquivos) e Processamento (por conversa com trabalho pendente e no total) mostram uma faixa de custo e de tempo para o modo em uso, com os outros modos a um clique. As taxas medidas e a fonte de cada uma ficam em `src/shared/estimate.ts`; com pelo menos 2.000 mensagens já processadas num modo, a conta passa a usar o custo e o tempo registrados neste computador. É estimativa: a tela diz isso, e as medidas vêm de uma rodada em 3 conversas reais.
 
 `RECALL_USER_DATA=<pasta>` troca a pasta de dados; `RECALL_SMOKE_DIR=<pasta com exports>` roda o smoke
 (importa, busca, percorre as telas e sai). `RECALL_SYNC_PREVIEW=<estado>` troca a conexão com o WhatsApp por uma falsa, só para fotografar as telas (`docs/sincronizacao.md`).

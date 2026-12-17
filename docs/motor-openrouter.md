@@ -1,6 +1,6 @@
 # Motor OpenRouter (DeepSeek V4.1 Flash) contra o Gemini
 
-O motor OpenRouter (`src/core/ai/openrouter/`) implementa o `AiEngine` sobre a API compatível com OpenAI do OpenRouter. Por padrão usa `deepseek/deepseek-v4.1-flash-1214` para fatos, acontecimentos, resumos, perfis e respostas. Os embeddings continuam no computador (EmbeddingGemma 300M, pelo motor local) e a leitura de mídia é a do motor que fornece os embeddings. Ainda não há modo em Ajustes: o motor é escolhido no banco de testes (`eval/lab.ts --engine openrouter`). Para virar um modo, basta montar `createOpenRouterEngine(chave, motorLocal, registro, opções)` em `src/core/ai/mode.ts`, como os outros.
+O motor OpenRouter (`src/core/ai/openrouter/`) implementa o `AiEngine` sobre a API compatível com OpenAI do OpenRouter. Por padrão usa `deepseek/deepseek-v4.1-flash-1214` para fatos, acontecimentos, resumos, perfis e respostas. Os embeddings continuam no computador (EmbeddingGemma 300M, pelo motor local) e a leitura de mídia é a do motor que fornece os embeddings. No app é o modo **Econômico** (`economico` em `src/core/ai/mode.ts`), o padrão para pastas de dados novas; no banco de testes, `eval/lab.ts --engine openrouter`.
 
 Tudo aqui foi medido em 17 de dezembro de 2026 com `eval/lab.ts` e `eval/score.ts`: 3 conversas reais (17.675 mensagens), o mesmo gabarito, as mesmas 72 perguntas, o mesmo código e os mesmos prompts nos dois lados. Os relatórios ficam em `eval/.data/real/scores/score-or-*.txt` (fora do git). Só números agregados.
 
@@ -12,6 +12,15 @@ Tudo aqui foi medido em 17 de dezembro de 2026 com `eval/lab.ts` e `eval/score.t
 - **Custo real:** o custo de cada chamada vem na resposta do OpenRouter (`usage.cost`) e é o que vai para a tabela de gastos (`UsageEntry.costUsd`). O preço de tabela em `prices.ts` é só reserva para uma resposta sem custo.
 - **Novas tentativas:** 429 e 5xx esperam e tentam de novo (2 s, 8 s, 20 s); 401/403 viram `auth`, 402 (sem crédito) e 429 viram `quota`. Uma resposta cortada ou que não é JSON é pedida de novo até 2 vezes. Uma resposta que estourou o limite pensando é pedida de novo **sem raciocínio** (medido: com raciocínio ligado, algumas chamadas de perfil pensavam 16 mil tokens e nunca respondiam). Uma resposta cujos `message_ids` não são as mensagens do trecho também é pedida de novo (veja "Provedores").
 - **Cabeçalhos:** só `X-Title: eval`, genérico. Nenhum `HTTP-Referer` e nada que identifique o dono.
+
+## No app
+
+- **Modo:** Ajustes › Motor de IA › "Onde o Recall trabalha" › Econômico. Texto (fatos, resumos, perfis, respostas) no OpenRouter com raciocínio `low`, a ordem de provedores padrão e as regras privadas acima; busca por significado com o EmbeddingGemma pelo motor local. Mídia: o leitor local quando instalado; senão o Gemini Flex, se houver chave do Gemini (só a mídia vai ao Google); senão a tarefa de mídia espera o leitor, como no modo local.
+- **Precisa de:** chave do OpenRouter e o motor local com o EmbeddingGemma (cerca de 1,1 GB). Sem a chave, as tarefas de IA esperam com "Esperando a chave do OpenRouter".
+- **Chave:** guardada como a do Gemini (`safeStorage` do Electron no banco, ou a variável `OPENROUTER_API_KEY`); nunca vai para a tela nem para o log. O IPC é por provedor (`engine:setKey(provedor, chave)`, `engine:clearKey`, `engine:test`). O teste de conexão usa `GET /api/v1/key`, que não gasta nada.
+- **Gastos:** cada chamada grava o custo que o OpenRouter informa; Ajustes mostra o total do OpenRouter (cobrado) separado do Gemini (estimado pelo preço de tabela).
+- **Verificado de ponta a ponta** no app empacotado (`out/`), numa pasta de dados nova com uma conversa inventada de 12 mensagens: extração, resumo, perfis e uma resposta no OpenRouter, busca no motor local; 11 chamadas, US$ 0,0017 no total.
+- **"Do not overthink":** toda chamada ao OpenRouter (estruturada e respostas) leva no fim do prompt de sistema "Do not overthink. Reason only as much as the task needs, then answer." (`DO_NOT_OVERTHINK`). **Não foi medido aqui**: veio de um teste de fora em que isso sozinho cortou os tokens de raciocínio para um terço com acerto quase igual. Os números deste documento são de antes dessa instrução. Os prompts do Gemini e do local não mudaram. Nenhuma versão de índice subiu: nenhum dado do app foi feito por este motor antes do modo existir, e subir a versão refaria a extração de todo mundo, inclusive de quem usa o Gemini.
 
 ## Configuração escolhida
 
@@ -130,7 +139,7 @@ Por que o DeepSeek 2 levou mais de uma hora: um provedor só (ModelRun), cada ex
 - As exportações não têm mídia: a leitura de áudio e foto não foi testada aqui.
 - O ModelRun em fp4 foi o provedor de uma rodada completa só; a confiabilidade dele com o tempo e em outros horários não foi medida. Os preços dos provedores mudam.
 - "Recusar quando a conversa não responde" é fraco nos dois motores (7 perguntas só).
-- O modo em Ajustes, a chave do OpenRouter no app e o controle de gastos na tela não existem ainda.
+- O efeito do "Do not overthink" no custo, no tempo e na qualidade não foi medido neste banco de testes.
 - O teste do Gemma 4 31B gratuito como plano gratuito foi adiado.
 
 ## Como repetir
