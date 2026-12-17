@@ -33,7 +33,7 @@ O WhatsApp não permite clientes não oficiais e pode restringir ou banir o núm
 ## Limites
 
 - Edições e reações não entram; a mensagem fica como chegou. Mensagens de sistema (entrou, saiu, mudou o nome) também não.
-- Mídia entra só como marcação, sem o arquivo, como no import. Importar depois um export com mídia pode repetir mensagens de mídia, porque o export descreve o arquivo de outro jeito.
+- Áudios, fotos e vídeos são baixados depois de cada passada, enquanto o WhatsApp ainda os serve; mídia antiga fica só como marcação. Importar depois um export com mídia não repete essas mensagens, só traz os arquivos que faltavam (`docs/midia.md`).
 - O horário vem do fuso deste computador; o export usa o do celular. Em fusos diferentes, a comparação com o importado falha e a mensagem pode aparecer duas vezes.
 - Conversa escolhida depois do pareamento recebe só o que ainda estiver na memória e o que chegar dali em diante. Para o histórico, importe o arquivo.
 - Se a conta conectada mudar de número, as escolhas e os contatos da conta anterior são esquecidos.

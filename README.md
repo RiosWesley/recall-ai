@@ -85,6 +85,10 @@ npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas
 
 A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, perguntar, pessoas, conversas, linha do tempo, processamento e ajustes funcionam e passaram pela revisão visual. O que não entrou está na lista abaixo.
 
+Já feito na v2:
+
+- **Indexar mídia.** Áudios são transcritos e fotos e vídeos descritos (com o texto que aparece), pelo Gemini nos modos nuvem e misto e pelo Gemma 4 E4B com projetor no local. Os arquivos vêm do export com mídia ou da sincronização, ficam na pasta de dados um por conteúdo, e o texto lido entra na busca, nos fatos, nos resumos e nas respostas, marcado como automático. A conversa mostra a foto, o player e a leitura. Como funciona, medidas e limites: `docs/midia.md`.
+
 ## Fica para a v2
 
 - **Confirmar quem é a pessoa citada.** Hoje uma pessoa citada numa conversa ("o Rafael", dito na conversa com outra pessoa) é ligada sozinha a alguém das suas conversas quando o nome é exatamente o de uma única pessoa (`src/core/people/mentions.ts`), sem perguntar. Se duas pessoas têm o mesmo nome, a citação fica solta em "Citadas nas conversas" e não há como dizer de quem ela é. Falta: perguntar na importação ou em Pessoas ("o Rafael citado aqui é o Rafael desta conversa?"), guardar a resposta, permitir desfazer, e deixar ligar à mão uma pessoa citada a uma pessoa das conversas.
@@ -95,6 +99,5 @@ A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, pergunt
 - **Busca do topo com digitação direta**, em vez de abrir a paleta.
 - **Sincronizar pelo WhatsApp.** Feito, falta parear uma conta de verdade. Ajustes › WhatsApp conecta a conta pela Baileys (não oficial), depois de um aviso de risco com aceite explícito; a pessoa escolhe quais conversas manter em dia, e elas se juntam às conversas importadas sem repetir mensagens. Sincroniza ao abrir e a cada 6 horas, só lendo. As fotos de perfil ficam salvas e chegam pelo IPC (campo `photo`); mostrá-las nos orbes é o item "Fotos nos orbes". Como funciona, o risco e os limites: `docs/sincronizacao.md`. Código em `src/core/sync`.
 - **Motor misto, local e nuvem.** Levar a parte da importação que mais gasta tokens (resumos, e a triagem ou o rascunho dos fatos) para um modelo local, em lotes e em segundo plano, deixando a API para o que pede mais qualidade. Objetivo: tornar viável importar um grupo de anos. Os modelos são escolhidos medindo com `eval/score.ts` contra a linha de base do Gemini.
-- **Indexar mídia.** Hoje só o texto é guardado. Falta ler áudios (transcrição), imagens e vídeos (descrição do que aparece e do que é dito), para que entrem na busca, nos fatos e nas respostas. Pede modelos que entendam áudio e imagem; vídeo pede um modelo omni. Depende do motor misto: é o tipo de trabalho pesado que precisa rodar local e em segundo plano.
 
 Ordem combinada: motor misto, sincronização pelo WhatsApp, mídia, pessoa citada, fatos e bios uniformes, instalador, e por fim o acabamento (Aparência, busca do topo).

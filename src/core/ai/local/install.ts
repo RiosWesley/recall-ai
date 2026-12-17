@@ -86,7 +86,7 @@ export function removeModel(id: string) {
 
 const ffmpegDir = () => join(localRoot(), 'tools', `ffmpeg-${FFMPEG.version}`)
 
-/** The ffmpeg the app installed, or null. The local media reader needs it (src/core/media/ffmpeg.ts). */
+/** The ffmpeg the app installed, or null. The local media reader needs it (./ffmpeg.ts). */
 export function installedFfmpeg(): string | null {
   const exe = join(ffmpegDir(), 'ffmpeg.exe')
   return existsSync(exe) ? exe : null
