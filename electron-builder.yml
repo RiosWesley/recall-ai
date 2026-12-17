@@ -1,0 +1,65 @@
+# Windows installer: npm run dist -> dist/Recall-Setup-<version>.exe and dist/win-unpacked (docs/instalador.md)
+appId: app.recall.desktop
+productName: Recall
+copyright: Copyright 2026 Recall
+directories:
+  output: dist
+  buildResources: build
+
+# the built app only: electron-vite's output plus the production dependencies electron-builder adds
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.{map,d.ts,d.cts,d.mts}'
+  # bundled into out/renderer by vite, or only needed to compile and type-check
+  - '!node_modules/{react,react-dom,scheduler,uqr,node-addon-api,undici-types}/**'
+  - '!node_modules/{@fontsource-variable,@types}/**'
+  # better-sqlite3 ships its C++ sources and prebuilt binaries for every platform; only the Windows x64 one runs here
+  - '!node_modules/better-sqlite3/{deps,src,build}/**'
+  - '!node_modules/better-sqlite3/binding.gyp'
+  - '!node_modules/better-sqlite3/prebuilds/{darwin,linux,linuxmusl}-*.node'
+  - '!node_modules/better-sqlite3/prebuilds/win32-arm64.node'
+asar: true
+# native code cannot load from inside app.asar
+asarUnpack:
+  - node_modules/better-sqlite3/prebuilds/*.node
+
+# better-sqlite3 loads a Node-API prebuild, the same file under Node (tests) and Electron, so nothing is
+# rebuilt and node_modules is never touched by packaging
+npmRebuild: false
+# package the Electron already installed instead of downloading it again
+electronDist: node_modules/electron/dist
+
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+
+# no update server: a new version is installed over the old one (docs/instalador.md)
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch: x64
+  icon: build/icon.ico
+  executableName: Recall
+
+nsis:
+  # per user, no administrator rights: %LOCALAPPDATA%\Programs\Recall
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Recall
+  uninstallDisplayName: Recall
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerLanguages: [pt_BR]
+  language: '1046'
+  runAfterFinish: true
+  # the uninstaller asks whether to keep the person's data (build/installer.nsh)
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+  artifactName: Recall-Setup-${version}.${ext}

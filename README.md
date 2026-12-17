@@ -8,6 +8,7 @@ App desktop (Electron) que transforma exports do WhatsApp numa memória local e 
 npm install
 npm run dev          # janela do app (renderer na porta 5174)
 npm run typecheck
+npm run dist         # instalador do Windows em dist/ (docs/instalador.md)
 npm test             # parser, merge, fila, fusão, filtros, custos
 npm run eval         # recall@k da busca sobre eval/data (motor falso sem chave)
 npm run eval:generate  # regenera eval/data a partir de eval/fixtures
@@ -89,11 +90,17 @@ npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas
 - `src/main`: processo principal, IPC, chave do motor
 - `src/shared`: contrato tipado do IPC
 - `src/renderer`: as telas, ligadas ao IPC
+- `electron-builder.yml`, `build` e `scripts/icon.ts`: o instalador e o ícone
 - `eval`: gerador de dados, perguntas e medição; `lab.ts`, `score.ts` e `shots.mjs` para conversas reais
 
 ## Estado
 
-A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, perguntar, pessoas, conversas, linha do tempo, processamento e ajustes funcionam e passaram pela revisão visual. O que não entrou está na lista abaixo.
+A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, perguntar, pessoas, conversas, linha do tempo, processamento e ajustes funcionam e passaram pela revisão visual.
+
+A v2 está completa, faltando conferir no mundo real o que não dá para testar aqui:
+
+- **Parear uma conta de verdade do WhatsApp.** A sincronização só foi vista com a conexão falsa (`RECALL_SYNC_PREVIEW`); falta parear, sincronizar e ver as fotos de perfil de uma conta real.
+- **Rodar o instalador.** O pacote foi conferido pelo `dist/win-unpacked` numa pasta de dados vazia; o instalador e o desinstalador em si (atalhos, a pergunta sobre os dados, instalar por cima) e o aviso do SmartScreen ainda não foram vistos numa máquina.
 
 Já feito na v2:
 
@@ -105,10 +112,7 @@ Já feito na v2:
 - **Juntar duas conversas à mão.** Quando a mesma conversa ficou em dois lugares, Conversas › conversa › "Juntar com outra conversa" (ou "Juntar à mão" em Ajustes › WhatsApp) mostra quantas mensagens entram e quantas já estavam lá, e só junta depois de confirmar; as repetidas ficam uma vez só e a conversa volta para a fila. Não dá para desfazer (`docs/sincronizacao.md`).
 - **Aparência em Ajustes.** Tema claro, escuro ou o do Windows (o escuro é feito nos tokens de cor, então vale em todas as telas), movimento reduzido numa chave só que vale para o CSS e para o código das animações, e fotos nos orbes, que só aparece quando alguma pessoa ou conversa tem foto. A escolha fica guardada no banco. Tamanho do texto e densidade não entraram: os tamanhos ainda estão escritos tela a tela, e uma opção que mudasse só parte do app seria pior que nenhuma.
 - **Busca do topo com digitação direta.** O campo fica na barra do título; começar a digitar em qualquer tela (fora de um campo) ou Ctrl K leva para ele. Os resultados por palavras aparecem na hora e os pelo sentido logo depois; setas escolhem, Enter abre o escolhido ou tudo em Buscar, Ctrl Enter manda o texto para Perguntar e Esc fecha. Substitui a paleta.
+- **Instalador.** `npm run dist` gera `dist/Recall-Setup-<versão>.exe` (electron-builder, NSIS): instala por usuário sem pedir administrador, com atalhos no menu Iniciar e na área de trabalho, e o desinstalador pergunta se apaga os dados (o padrão é manter). Os dados continuam em `%APPDATA%\recall`, a mesma pasta do desenvolvimento; uma instância por pasta de dados; a janela volta do tamanho e no lugar em que foi fechada. Sem assinatura digital (o SmartScreen avisa) e sem atualização automática. Como gerar, o que vai dentro e como lançar: `docs/instalador.md`.
+- **Sincronizar pelo WhatsApp.** Falta parear uma conta de verdade. Ajustes › WhatsApp conecta a conta pela Baileys (não oficial), depois de um aviso de risco com aceite explícito; a pessoa escolhe quais conversas manter em dia, e elas se juntam às conversas importadas sem repetir mensagens. Sincroniza ao abrir e a cada 6 horas, só lendo. As fotos de perfil ficam salvas e aparecem nos orbes. Como funciona, o risco e os limites: `docs/sincronizacao.md`. Código em `src/core/sync`.
 
-## Fica para a v2
-
-- **Instalador.** Hoje o app só roda por `npm run dev` ou `npm start`; não há empacotamento para outra pessoa instalar.
-- **Sincronizar pelo WhatsApp.** Feito, falta parear uma conta de verdade. Ajustes › WhatsApp conecta a conta pela Baileys (não oficial), depois de um aviso de risco com aceite explícito; a pessoa escolhe quais conversas manter em dia, e elas se juntam às conversas importadas sem repetir mensagens. Sincroniza ao abrir e a cada 6 horas, só lendo. As fotos de perfil ficam salvas e aparecem nos orbes. Como funciona, o risco e os limites: `docs/sincronizacao.md`. Código em `src/core/sync`.
-
-Ordem combinada: motor misto, sincronização pelo WhatsApp, mídia, pessoa citada, fatos e bios uniformes, acabamento (Aparência, busca do topo) e por fim o instalador.
+Ordem em que a v2 foi feita: motor misto, sincronização pelo WhatsApp, mídia, pessoa citada, fatos e bios uniformes, acabamento (Aparência, busca do topo) e por fim o instalador.

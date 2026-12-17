@@ -2,6 +2,8 @@
   "name": "recall",
   "private": true,
   "version": "0.1.0",
+  "description": "Memória privada e pesquisável das suas conversas do WhatsApp",
+  "author": "Recall",
   "type": "module",
   "main": "out/main/index.js",
   "devDependencies": {
@@ -11,6 +13,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
@@ -28,6 +31,8 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --win --publish never",
+    "icon": "node scripts/icon.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"src/**/*.test.ts\"",
     "eval": "node eval/run.ts",

@@ -21,15 +21,30 @@ import { seedPreviewPhotos } from './sync/previewPhotos.ts'
 import { serveMedia } from './media/mediaScheme.ts'
 import { createAppearance } from './appearance.ts'
 import { setMediaRoot } from '../core/media/store.ts'
+import { windowState } from './windowState.ts'
 
-// an isolated data folder for smoke runs and experiments
-if (process.env.RECALL_USER_DATA) app.setPath('userData', process.env.RECALL_USER_DATA)
+// The data folder is %APPDATA%\recall in development and installed alike (docs/instalador.md): pinned
+// here so a product name in the installer can never move it. RECALL_USER_DATA picks an isolated
+// folder for smoke runs and experiments.
+app.setPath('userData', process.env.RECALL_USER_DATA || join(app.getPath('appData'), 'recall'))
+// the same id as the installer's shortcuts (electron-builder.yml), so the taskbar groups them
+if (app.isPackaged) app.setAppUserModelId('app.recall.desktop')
+// one Recall per data folder: a second launch brings the open window forward instead
+const primary = app.requestSingleInstanceLock()
+if (!primary) app.quit()
 registerPhotoScheme()
 
 let win: BrowserWindow | null = null
+app.on('second-instance', () => {
+  if (!win) return
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+})
 const send = <E extends keyof PushEvents>(event: E, payload: PushEvents[E]) => win?.webContents.send(event, payload)
 
 app.whenReady().then(async () => {
+  if (!primary) return
   const db = openDb(join(app.getPath('userData'), 'recall.db'))
   // audio, photos and videos of the chats, stored once by content (docs/midia.md)
   setMediaRoot(join(app.getPath('userData'), 'midia'))
@@ -75,12 +90,12 @@ app.whenReady().then(async () => {
     emitAsk: (askId, event) => send('ask:event', { askId, event }),
   })
 
-  // the WhatsApp connection; RECALL_SYNC_PREVIEW swaps in a fake one for screenshots (preview.ts)
+  // the WhatsApp connection; RECALL_SYNC_PREVIEW swaps in a fake one for screenshots (preview.ts), never when installed
   let syncChanged: NodeJS.Timeout | null = null
   const sendSyncChanged = () => (syncChanged ??= setTimeout(() => ((syncChanged = null), send('sync:changed', null)), 200))
   let sync: ReturnType<typeof createSyncController> | null = null
   let syncHandlers: SyncHandlers
-  if (process.env.RECALL_SYNC_PREVIEW) {
+  if (process.env.RECALL_SYNC_PREVIEW && !app.isPackaged) {
     ensureSyncSchema(db)
     syncHandlers = previewSync(db, process.env.RECALL_SYNC_PREVIEW, sendSyncChanged)
   } else {
@@ -128,12 +143,13 @@ app.whenReady().then(async () => {
     ipcMain.handle(channel, (_e, ...args: unknown[]) => (fn as (...a: unknown[]) => unknown)(...args))
   }
 
+  // the same minimum as the screens' CSS (.app in App.css), so the window never cuts them
+  const minimum = { width: 1100, height: 700 }
+  const place = windowState(join(app.getPath('userData'), 'janela.json'), minimum)
   win = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    // the same minimum as the screens' CSS (.app in App.css), so the window never cuts them
-    minWidth: 1100,
-    minHeight: 700,
+    ...place.bounds,
+    minWidth: minimum.width,
+    minHeight: minimum.height,
     backgroundColor: appearance.background(),
     title: 'Recall',
     // the title bar is drawn by the app (drag region and window controls)
@@ -145,6 +161,8 @@ app.whenReady().then(async () => {
       sandbox: true,
     },
   })
+  if (place.maximized) win.maximize()
+  place.track(win)
   // links in messages open in the browser, never inside the app
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) void shell.openExternal(url)
