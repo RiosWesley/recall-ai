@@ -221,7 +221,11 @@ app.whenReady().then(async () => {
 
   // vectors missing for the current embedding model (a mode changed while the app was closed)
   const ready = engine.get()
-  if (ready) ensureEmbeddings(db, ready)
+  if (ready) {
+    // work that waited for a key in the last session runs now if the key came another way (an environment variable)
+    unblock(db)
+    ensureEmbeddings(db, ready)
+  }
   runner.start()
   sync?.start()
   app.on('before-quit', () => {
