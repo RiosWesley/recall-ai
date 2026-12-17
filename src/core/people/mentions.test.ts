@@ -6,6 +6,7 @@ import { INDEX_VERSION } from '../indexing/versions.ts'
 import { listEvents, listMentioned, personFacts } from './derived.ts'
 import { decideMentions, mentionLinksOf, mentionQuestions, undoMentions } from './mentions.ts'
 import { joinPeople, suggestJoins } from './joins.ts'
+import { mergeChats } from '../chats/merge.ts'
 
 const src = (chatName: string, text: string) => fromSource({ fileName: `${chatName}.txt`, chatName, text, mediaCount: 0 })
 
@@ -76,4 +77,22 @@ test('a first name mentioned elsewhere is asked about; the answer moves facts an
   assert.deepEqual(mentionQuestions(db), [])
   assert.deepEqual(listMentioned(db).map((m) => m.name), ['Caio'])
   assert.equal(eventHas(), false)
+})
+
+test('undoing an answer whose chat a merge took away is refused with a message, and the answer stays on the chat that remained', () => {
+  const db = openDb(':memory:')
+  commitImport(db, src('Caio', '02/03/2024 09:00 - Marina: oi\n02/03/2024 09:01 - Caio Prates: oi!'), { selfName: 'Marina' })
+  const kept = commitImport(db, src('Rui', '03/03/2024 06:00 - Marina: bom dia\n03/03/2024 06:01 - Rui: bom dia'), { selfName: 'Marina' })
+  const gone = commitImport(db, src('Rui (2)', '03/03/2024 07:00 - Marina: e o Caio?\n03/03/2024 07:01 - Rui: o Caio mudou pra Recife'), { selfName: 'Marina' })
+  const said = db.prepare('SELECT max(id) FROM messages WHERE chat_id = ?').pluck().get(gone.chatId) as number
+  const fact = db.prepare("INSERT INTO facts (chat_id, participant_id, subject, period, version, model, text, category, importance, at, source_message_ids) VALUES (?, NULL, 'Caio', '2024-03', ?, 'm', ?, 'moradia', 3, '2024-03-03', ?)")
+  for (const text of ['Caio mudou para Recife.', 'Caio mora em Recife.']) fact.run(gone.chatId, INDEX_VERSION.extract, text, JSON.stringify([said]))
+  const caio = db.prepare("SELECT person_key FROM participant_person WHERE name = 'Caio Prates'").pluck().get() as string
+  const at = [{ chatId: gone.chatId, nameKey: mentionQuestions(db).find((q) => q.chatId === gone.chatId)!.nameKey }]
+  decideMentions(db, at, { kind: 'nao-sei' })
+  const undo = decideMentions(db, at, { kind: 'mesma', personKey: caio })
+
+  mergeChats(db, gone.chatId, kept.chatId)
+  assert.throws(() => undoMentions(db, undo), /não pode mais ser desfeita/)
+  assert.deepEqual(db.prepare('SELECT chat_id, answer FROM mention_links').all(), [{ chat_id: kept.chatId, answer: 'mesma' }])
 })

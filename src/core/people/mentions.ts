@@ -287,7 +287,15 @@ export function decideMentions(db: Db, refs: MentionRef[], choice: MentionChoice
   })()
 }
 
+/**
+ * Puts back the answers `undo` replaced. After a merge took away the chat or the person of an answer
+ * (the answers moved to the chat that stayed), the undo no longer fits and is refused with a message.
+ */
 export function undoMentions(db: Db, undo: MentionUndo) {
+  const chatExists = db.prepare('SELECT 1 FROM chats WHERE id = ?').pluck()
+  const participantExists = db.prepare('SELECT 1 FROM participants WHERE id = ?').pluck()
+  const fits = undo.rows.every((r) => chatExists.get(r.chatId) && (r.before?.participantId == null || participantExists.get(r.before.participantId)))
+  if (!fits) throw new Error('Essa resposta não pode mais ser desfeita porque a conversa foi juntada com outra. Responda de novo na ficha da pessoa.')
   const drop = db.prepare('DELETE FROM mention_links WHERE chat_id = ? AND name_key = ?')
   const put = db.prepare('INSERT INTO mention_links (chat_id, name_key, answer, participant_id, rejected) VALUES (?, ?, ?, ?, ?)')
   db.transaction(() => {
