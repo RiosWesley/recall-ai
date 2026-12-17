@@ -27,7 +27,7 @@ interface Props {
 /**
  * One person: glass orb + flat label below. The orb renders at its full-data
  * size and scales (transform only) when filters change its weight. When the
- * person is open, the orb has flowed into the sheet and a socket stays here.
+ * person is open the orb stays in place, held in a ring: the sheet's orb is its twin, not its absence.
  */
 export const GraphNode = memo(function GraphNode({ node, isUser, selected, hovered, yieldX, yieldY, onSelect, onHover, dragging, drag }: Props) {
   const { person, x, y, r, baseR, muted } = node
@@ -63,11 +63,7 @@ export const GraphNode = memo(function GraphNode({ node, isUser, selected, hover
       onPointerCancel={drag?.onPointerCancel}
     >
       <span className="gnode__scale">
-        {selected ? (
-          <span className="gnode__socket" />
-        ) : (
-          <PersonOrb personId={person.id} size={Math.round(baseR * 2)} interactive={!isUser} lens={isUser} tracking={isUser} />
-        )}
+        <PersonOrb personId={person.id} size={Math.round(baseR * 2)} interactive={!isUser} lens={isUser} tracking={isUser} />
       </span>
       <span className="gnode__label">
         <span className="gnode__name">{label}</span>

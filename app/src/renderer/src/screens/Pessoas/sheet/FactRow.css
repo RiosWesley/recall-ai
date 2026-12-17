@@ -1,0 +1,102 @@
+/* facts hang on one thread in the person's colour, so a subject reads as a story in time and not as loose paragraphs */
+.frow {
+  --thread-x: 17px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.frow::before {
+  content: '';
+  position: absolute;
+  left: var(--thread-x);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: color-mix(in oklab, var(--line-color) 38%, transparent);
+}
+
+/* the thread starts at the first point and ends at the last */
+.facts__rows > .frow:first-child::before {
+  top: 18px;
+}
+
+.facts__rows > .frow:last-child:not(.is-open)::before {
+  bottom: calc(100% - 18px);
+}
+
+/* the whole fact is the control: when it was said, then what */
+.frow__head {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px var(--sp-3) 10px 36px;
+  text-align: left;
+}
+
+/* its point on the thread */
+.frow__head::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--thread-x) - 4px);
+  top: 13px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-color);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.6),
+    0 0 0 3px rgb(255 255 255 / 0.9);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.frow.is-open .frow__head::before {
+  transform: scale(1.3);
+}
+
+.frow__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.frow__meta time {
+  font-weight: var(--w-semibold);
+  color: var(--ink-2);
+}
+
+.frow__meta time::after {
+  content: '·';
+  margin-left: 6px;
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}
+
+.frow__meta svg {
+  margin-left: auto;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.frow.is-open .frow__meta svg {
+  transform: rotate(180deg);
+}
+
+.frow__text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* the messages continue on the same thread: no second line of their own */
+.frow.is-open .evidence__inner {
+  padding: 0 var(--sp-3) var(--sp-3) 36px;
+}
+
+.frow.is-open .evidence__inner::before {
+  content: none;
+}

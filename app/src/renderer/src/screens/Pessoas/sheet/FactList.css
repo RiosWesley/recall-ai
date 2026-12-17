@@ -4,67 +4,52 @@
   gap: var(--sp-3);
 }
 
-/* one subject, one card */
-.fgroup {
+/* the subjects: one shows at a time */
+.facts__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.facts__tabs .chip {
+  height: 30px;
+}
+
+.facts__note {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+/* one card for the chosen subject; its rows light up, nothing inside is boxed */
+.facts__card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  padding: var(--sp-1);
 }
 
-.fgroup__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding-bottom: var(--sp-1);
+.facts__year + .facts__year {
+  margin-top: var(--sp-1);
+  border-top: 1px solid var(--line);
 }
 
-.fgroup__title {
+/* a fact is a picture of when it was said: the year leads its facts */
+.facts__year-label {
   margin: 0;
-  font-size: var(--fs-small);
+  padding: var(--sp-3) var(--sp-3) 2px 36px;
+  font-size: var(--fs-label);
   font-weight: var(--w-semibold);
-  color: var(--ink);
-}
-
-.fgroup__count {
-  font-size: var(--fs-label);
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
-.fgroup .slist > li:last-child {
-  padding-bottom: 0;
-}
-
-.fgroup__more {
-  justify-self: start;
-  margin-top: var(--sp-3);
-}
-
-.fact__text {
-  font-size: var(--fs-body);
-  line-height: 1.45;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-
-/* when it was said: a fact is a picture of that month, not a permanent truth */
-.fact__when {
-  font-size: var(--fs-label);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-
-/* what a later fact replaced: the same card, stepped back */
-.fgroup--past {
-  padding-top: var(--sp-1);
-}
-
-.fgroup--past .fact__text {
   color: var(--ink-2);
 }
 
-.facts__past {
+.facts__rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts__more {
   justify-self: start;
+  margin: var(--sp-2) var(--sp-3) var(--sp-3);
 }

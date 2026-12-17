@@ -35,3 +35,15 @@ export function arrange(facts: ShownFact[]) {
   const groups = [...Map.groupBy(current, (f) => (ORDER.includes(f.category) ? f.category : 'outro'))].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]))
   return { groups, past: facts.filter((f) => f.replacedBy) }
 }
+
+/** Facts in the order given, cut into runs of the same year ('' when a fact has no date). */
+export function byYear<F extends Pick<UiFact, 'at'>>(facts: F[]): [string, F[]][] {
+  const runs: [string, F[]][] = []
+  for (const f of facts) {
+    const year = f.at?.slice(0, 4) ?? ''
+    const last = runs.at(-1)
+    if (last && last[0] === year) last[1].push(f)
+    else runs.push([year, [f]])
+  }
+  return runs
+}

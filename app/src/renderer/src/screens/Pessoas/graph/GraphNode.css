@@ -70,15 +70,26 @@
   opacity: 0;
 }
 
-.gnode__socket {
-  width: 100%;
-  height: 100%;
+/* open in the sheet: the orb stays, held in a ring a little off its edge */
+.gnode__scale::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, var(--paper), var(--fam-noir-1) 70%);
   box-shadow:
-    inset 0 3px 10px rgb(19 20 22 / 0.14),
-    inset 0 -2px 4px rgb(255 255 255 / 0.9),
-    0 0 0 2px var(--accent);
+    0 0 0 2px var(--accent),
+    0 0 0 7px var(--accent-wash);
+  opacity: 0;
+  scale: 0.94;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    scale var(--dur-2) var(--ease-out);
+}
+
+.gnode.is-selected .gnode__scale::after {
+  opacity: 1;
+  scale: 1;
 }
 
 .gnode__label {

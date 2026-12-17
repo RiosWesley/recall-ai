@@ -22,6 +22,7 @@
 .tlfilters__select svg {
   position: absolute;
   right: var(--sp-3);
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -42,11 +43,18 @@
     transform var(--dur-press) var(--ease-out);
 }
 
-/* keep the 40px hit area around the 32px select */
+/* the select itself is taller than it looks (40px hit area). It must be the element under the pointer:
+   a click that lands on the label only focuses a select, it does not open its list. */
+.tlfilters__select select {
+  position: relative;
+  background-clip: padding-box;
+}
+
 .tlfilters__select::before {
   content: '';
   position: absolute;
   inset: -4px 0;
+  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
