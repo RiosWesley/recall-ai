@@ -1,5 +1,6 @@
 import { SectionHero } from '../parts/SettingsGroup'
 import { LocalData } from './LocalData'
+import { ReopenOnboarding } from './ReopenOnboarding'
 import './SobreSection.css'
 
 const licences = [
@@ -19,6 +20,7 @@ export function SobreSection() {
     <>
       <SectionHero id="sobre" title="Recall 0.1.0">
         <p className="aj-hero__body">Versão de desenvolvimento. Suas conversas do WhatsApp viram uma memória que dá para buscar, e ficam neste computador.</p>
+        <ReopenOnboarding />
       </SectionHero>
       <div className="aj-cards aj-about">
         <LocalData />
