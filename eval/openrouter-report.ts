@@ -30,6 +30,7 @@ function calls(dir: string) {
         purpose,
         calls: list.length,
         schemaFailures: list.filter((r) => r.failed === 'schema').length,
+        ungrounded: list.filter((r) => r.failed === 'ungrounded').length,
         errors: list.filter((r) => r.failed === 'error').length,
         input: sum((r) => r.usage!.input),
         output: sum((r) => r.usage!.output),
