@@ -3,6 +3,7 @@
 import { EngineError, type AiEngine, type Purpose } from '../engine.ts'
 import type { Recorder } from '../usage.ts'
 import { chat, chatStream, type CallUsage, type ChatRequest, type Reasoning } from './client.ts'
+import { grounded, promptIds } from './grounding.ts'
 
 export const OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash-1214'
 
@@ -15,9 +16,11 @@ export interface OpenRouterOptions {
   reasoning?: Reasoning
   answerReasoning?: Reasoning
   /**
-   * Provider routing. The default keeps prompts away from providers that retain or train on them
-   * and from providers that would ignore the JSON schema.
+   * Providers to try first, in order (OpenRouter slugs such as "modelrun/fp4"); any other provider
+   * that meets the routing rules serves when these are down. Empty: OpenRouter picks by price.
    */
+  order?: string[]
+  /** routing preferences merged over the private defaults (a bench may pin one provider here) */
   provider?: Record<string, unknown>
   /** background calls in flight at once */
   parallel?: number
@@ -31,17 +34,34 @@ export interface CallInfo {
   ms: number
   /** milliseconds to the first answer token (answers only) */
   firstTokenMs?: number
-  /** 'schema' when the text was not JSON or was cut, 'error' when the call failed */
-  failed?: 'schema' | 'error'
+  /** 'schema': not JSON or cut; 'ungrounded': cited messages the prompt does not show; 'error': the call failed */
+  failed?: 'schema' | 'ungrounded' | 'error'
   error?: string
 }
 
+/** Only providers that neither retain nor train on prompts, and that honour the JSON schema. */
 export const PRIVATE_ROUTING = { data_collection: 'deny', require_parameters: true } as const
+
+/**
+ * Cheapest first for our mix (output is most of the bill once the model thinks), measured on the
+ * smallest benchmark chat with the same quality (docs/motor-openrouter.md). Prices per 1M in/out.
+ */
+export const DEFAULT_ORDER = [
+  'modelrun/fp4', // 0.035 / 0.22
+  'together/spot', // 0.06 / 0.24, spare capacity: may be preempted, then the next one serves
+  'deepinfra/fp8', // 0.098 / 0.294
+]
+
+export const routing = (order: string[], extra: Record<string, unknown> = {}) => ({
+  ...PRIVATE_ROUTING,
+  ...(order.length ? { order, allow_fallbacks: true } : {}),
+  ...extra,
+})
 
 /** Room for one structured output (an extraction of a busy window lists many facts) plus thinking. */
 const MAX_TOKENS = 16_000
 const WAITS = [2000, 8000, 20000]
-/** a reply that is not JSON is asked again this many times */
+/** a reply that is not JSON, or not grounded, is asked again this many times */
 const SCHEMA_RETRIES = 2
 
 async function patiently<T>(call: () => Promise<T>): Promise<T> {
@@ -60,7 +80,7 @@ export function createOpenRouterEngine(apiKey: string, embedder: AiEngine, recor
   if (!apiKey) throw new EngineError('Configure a chave do OpenRouter.', 'auth')
   const model = opts.model ?? OPENROUTER_MODEL
   const stored = storedOpenRouterId(model)
-  const provider = opts.provider ?? PRIVATE_ROUTING
+  const provider = routing(opts.order ?? DEFAULT_ORDER, opts.provider)
   const note = (purpose: Purpose, u: CallUsage | null) => {
     try {
       record?.({ purpose, model: stored, tokens: u && { input: u.input, output: u.output }, ...(u?.costUsd != null ? { costUsd: u.costUsd } : {}) })
@@ -84,25 +104,36 @@ export function createOpenRouterEngine(apiKey: string, embedder: AiEngine, recor
     ...(embedder.readMedia ? { readMedia: embedder.readMedia.bind(embedder) } : {}),
 
     async generateStructured({ system, prompt, schema, purpose }) {
+      let reasoning = opts.reasoning ?? 'off'
+      const shown = promptIds(prompt)
       for (let attempt = 0; ; attempt++) {
         const t0 = Date.now()
         let r: Awaited<ReturnType<typeof chat>>
         try {
-          r = await patiently(() => chat(apiKey, { ...request(system, prompt, opts.reasoning ?? 'off'), schema }))
+          r = await patiently(() => chat(apiKey, { ...request(system, prompt, reasoning), schema }))
         } catch (err) {
           observe({ purpose, usage: null, ms: Date.now() - t0, failed: 'error', error: err instanceof Error ? err.message.slice(0, 120) : String(err) })
           throw err
         }
         note(purpose, r.usage)
+        let out: unknown
         try {
           if (r.finish === 'length') throw new SyntaxError('cut')
-          const out = JSON.parse(r.text)
-          observe({ purpose, usage: r.usage, ms: Date.now() - t0 })
-          return out
+          out = JSON.parse(r.text)
         } catch {
-          observe({ purpose, usage: r.usage, ms: Date.now() - t0, failed: 'schema' })
+          observe({ purpose, usage: r.usage, ms: Date.now() - t0, failed: 'schema', error: r.finish === 'length' ? `cut (${reasoning})` : 'not json' })
+          // measured: with thinking on, some calls think until the room runs out and never answer; asked again without it, they do
+          if (r.finish === 'length') reasoning = 'off'
           if (attempt >= SCHEMA_RETRIES) throw new EngineError('O OpenRouter não devolveu um JSON válido.', 'bad-output')
+          continue
         }
+        // the last try is returned as it is: the indexing then drops what it cannot ground
+        if (!grounded(out, shown) && attempt < SCHEMA_RETRIES) {
+          observe({ purpose, usage: r.usage, ms: Date.now() - t0, failed: 'ungrounded' })
+          continue
+        }
+        observe({ purpose, usage: r.usage, ms: Date.now() - t0 })
+        return out
       }
     },
 
