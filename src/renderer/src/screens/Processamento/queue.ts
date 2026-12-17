@@ -4,13 +4,14 @@ import type { JobKind, UiJob } from '../../../../shared/api.ts'
 export type Kind = JobKind
 export type Status = 'pronto' | 'rodando' | 'pausado' | 'fila' | 'falhou' | 'esperando'
 
-export const KIND_ORDER: Kind[] = ['index', 'embed', 'extract', 'summarize', 'profile']
+export const KIND_ORDER: Kind[] = ['index', 'media', 'embed', 'extract', 'summarize', 'profile']
 
 /** the kinds each chat has; profiles run once over all of them */
 export const CHAT_KINDS = KIND_ORDER.filter((k) => k !== 'profile')
 
 export const kinds: Record<Kind, { label: string; short: string; needsKey: boolean }> = {
   index: { label: 'Busca por palavras', short: 'Palavras', needsKey: false },
+  media: { label: 'Áudios, fotos e vídeos', short: 'Mídia', needsKey: true },
   embed: { label: 'Busca por significado', short: 'Significado', needsKey: true },
   summarize: { label: 'Resumos', short: 'Resumos', needsKey: true },
   extract: { label: 'Fatos e acontecimentos', short: 'Fatos', needsKey: true },

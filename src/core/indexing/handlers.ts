@@ -8,7 +8,12 @@ import { EngineError, type AiEngine } from '../ai/engine.ts'
 import { isLocalModel } from '../ai/local/catalog.ts'
 import { sha1 } from '../import/identity.ts'
 import { INDEX_VERSION } from './versions.ts'
-import { chatMessages, chatName, type MessageRow } from './messages.ts'
+import { chatMessages, chatName, READABLE, type MessageRow } from './messages.ts'
+import { DERIVED_COLUMNS, JOIN_DERIVED, readableBody } from '../media/content.ts'
+import { readMedia } from '../media/understand.ts'
+import { pool } from './pool.ts'
+
+export { pool }
 import { windows, windowText } from './windows.ts'
 import { extractPrompt, extractSystem, mergeSummarySystem, summarySystem } from './prompts.ts'
 import { chunkMessages } from './chunks.ts'
@@ -19,16 +24,16 @@ const EMBED_BATCH = 32
 
 /** Full-text index and chunking: no engine needed, so search works right after import. */
 async function index(chatId: number, { db, progress, shouldStop }: JobContext) {
-  const total = db.prepare("SELECT count(*) FROM messages WHERE chat_id = ? AND kind = 'text'").pluck().get(chatId) as number
-  const pending = "FROM messages m WHERE chat_id = ? AND kind = 'text' AND NOT EXISTS (SELECT 1 FROM messages_fts f WHERE f.rowid = m.id)"
-  const missing = db.prepare(`SELECT id, body ${pending} LIMIT ?`)
+  const total = db.prepare(`SELECT count(*) FROM messages m ${JOIN_DERIVED} WHERE m.chat_id = ? AND ${READABLE}`).pluck().get(chatId) as number
+  const pending = `FROM messages m ${JOIN_DERIVED} WHERE m.chat_id = ? AND ${READABLE} AND NOT EXISTS (SELECT 1 FROM messages_fts f WHERE f.rowid = m.id)`
+  const missing = db.prepare(`SELECT m.id, m.kind, m.body, ${DERIVED_COLUMNS} ${pending} LIMIT ?`)
   const left = db.prepare(`SELECT count(*) ${pending}`).pluck()
   const insert = db.prepare('INSERT INTO messages_fts (rowid, body) VALUES (?, ?)')
   for (;;) {
     if (shouldStop()) return
-    const rows = missing.all(chatId, BATCH) as { id: number; body: string }[]
+    const rows = missing.all(chatId, BATCH) as { id: number; kind: string; body: string; derived_text: string | null; derived_ext: string | null }[]
     if (!rows.length) break
-    db.transaction(() => rows.forEach((r) => insert.run(r.id, r.body)))()
+    db.transaction(() => rows.forEach((r) => insert.run(r.id, readableBody(r))))()
     progress(total - (left.get(chatId) as number), total)
   }
   writeChunks(db, chatId)
@@ -107,31 +112,12 @@ const need = (engine: AiEngine | null) => {
   return engine
 }
 
-/**
- * Runs `fn` over the items a few at a time; stops taking new ones when the job is paused or one
- * item failed, and waits for the ones in flight before reporting the first failure (so nothing
- * keeps calling the engine for a job that already failed).
- */
-export async function pool<T>(items: T[], size: number, shouldStop: () => boolean, fn: (item: T) => Promise<void>) {
-  let next = 0
-  let failure = null as { err: unknown } | null
-  const worker = async () => {
-    while (next < items.length && !shouldStop() && !failure) {
-      try {
-        await fn(items[next++])
-      } catch (err) {
-        failure ??= { err }
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker))
-  if (failure) throw failure.err
-}
 const PARALLEL = 4
 
-const textRows = (db: Db, chatId: number) => chatMessages(db, chatId, "AND m.kind = 'text'")
+const textRows = (db: Db, chatId: number) => chatMessages(db, chatId, `AND ${READABLE}`)
 /** What a stored result was made from: the messages and who the text is written to. A change in either redoes it. */
-const inputOf = (rows: MessageRow[], reader: string | null) => sha1(`${reader ?? ''}|${rows.map((r) => r.id).join(',')}`)
+// a media message counts with its reading, so reading it again differently redoes the piece; typed text never changes
+const inputOf = (rows: MessageRow[], reader: string | null) => sha1(`${reader ?? ''}|${rows.map((r) => (r.derived ? `${r.id}:${sha1(r.body).slice(0, 8)}` : r.id)).join(',')}`)
 
 /** Drops what an older version or a since-changed split of the chat left behind. */
 function prune(db: Db, table: 'summaries' | 'facts' | 'events' | 'extraction_runs', chatId: number, version: number, keep: string[]) {
@@ -282,11 +268,17 @@ const byChat =
   (job, ctx) =>
     fn(job.chat_id!, ctx)
 
-export const handlers: Record<JobKind, Handler> = { index: byChat(index), embed: byChat(embed), summarize: byChat(summarize), extract: byChat(extract), profile: (_job, ctx) => profile(ctx) }
+/** Reads the chat's media; new text goes through every index after it (word index, chunks, enrichment). */
+async function media(chatId: number, ctx: JobContext) {
+  if (await readMedia(chatId, ctx)) enqueueForChat(ctx.db, chatId)
+}
+
+export const handlers: Record<JobKind, Handler> = { index: byChat(index), media: byChat(media), embed: byChat(embed), summarize: byChat(summarize), extract: byChat(extract), profile: (_job, ctx) => profile(ctx) }
 
 /** What an import queues, with the version each job builds. */
 export const jobsForChat = [
   ['index', INDEX_VERSION.fts],
+  ['media', INDEX_VERSION.media],
   ['embed', INDEX_VERSION.chunks],
   ['summarize', INDEX_VERSION.summaries],
   ['extract', INDEX_VERSION.extract],

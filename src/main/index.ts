@@ -17,6 +17,8 @@ import { ensureSyncSchema } from '../core/sync/schema.ts'
 import { createSyncHandlers, type SyncHandlers } from './sync/syncService.ts'
 import { previewSync } from './sync/preview.ts'
 import { registerPhotoScheme, servePhotos } from './sync/photoScheme.ts'
+import { serveMedia } from './media/mediaScheme.ts'
+import { setMediaRoot } from '../core/media/store.ts'
 
 // an isolated data folder for smoke runs and experiments
 if (process.env.RECALL_USER_DATA) app.setPath('userData', process.env.RECALL_USER_DATA)
@@ -27,6 +29,8 @@ const send = <E extends keyof PushEvents>(event: E, payload: PushEvents[E]) => w
 
 app.whenReady().then(async () => {
   const db = openDb(join(app.getPath('userData'), 'recall.db'))
+  // audio, photos and videos of the chats, stored once by content (docs/midia.md)
+  setMediaRoot(join(app.getPath('userData'), 'midia'))
   recover(db)
   syncJobs(db)
   // coalesce bursts of progress updates into one repaint signal
@@ -92,6 +96,7 @@ app.whenReady().then(async () => {
     syncHandlers = createSyncHandlers(sync)
   }
   servePhotos(join(app.getPath('userData'), 'whatsapp', 'fotos'))
+  serveMedia()
 
   const all = {
     ...service,

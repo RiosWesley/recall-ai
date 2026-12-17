@@ -3,7 +3,7 @@
 // or restart simply resumes where the last committed batch left off.
 import type { Db } from '../db/open.ts'
 
-export type JobKind = 'index' | 'embed' | 'summarize' | 'extract' | 'profile'
+export type JobKind = 'index' | 'media' | 'embed' | 'summarize' | 'extract' | 'profile'
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'paused' | 'blocked'
 
 export interface Job {
@@ -21,9 +21,12 @@ export interface Job {
   updated_at: string
 }
 
-/** Run order: search first, then meaning, then enrichment; profiles last, once every chat's facts are in. */
-export const KIND_ORDER: JobKind[] = ['index', 'embed', 'extract', 'summarize', 'profile']
-export const NEEDS_ENGINE = new Set<JobKind>(['embed', 'summarize', 'extract', 'profile'])
+/**
+ * Run order: search first, then reading the media (its text joins everything after), then meaning,
+ * then enrichment; profiles last, once every chat's facts are in.
+ */
+export const KIND_ORDER: JobKind[] = ['index', 'media', 'embed', 'extract', 'summarize', 'profile']
+export const NEEDS_ENGINE = new Set<JobKind>(['media', 'embed', 'summarize', 'extract', 'profile'])
 
 const touch = "updated_at = strftime('%Y-%m-%dT%H:%M:%S', 'now')"
 

@@ -1,4 +1,4 @@
-// Token-bounded windows of consecutive text messages, the unit embeddings are made of.
+// Token-bounded windows of consecutive readable messages, the unit embeddings are made of.
 import type { MessageRow } from './messages.ts'
 import { shortDate } from './messages.ts'
 
@@ -23,7 +23,8 @@ export function chunkMessages(chatName: string, rows: MessageRow[]): ChunkDraft[
     cur = null
   }
   for (const m of rows) {
-    if (m.kind !== 'text') continue
+    // media enters as its labelled transcription or description, once a model read it
+    if (m.kind !== 'text' && !m.derived) continue
     const line = `${shortDate(m.at)} ${m.sender ?? ''}: ${m.body}`
     const t = estimateTokens(line)
     const at = minuteMs(m.at)

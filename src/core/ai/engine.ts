@@ -4,7 +4,21 @@
 export type JsonSchema = Record<string, unknown>
 
 /** What a call is for, so spend can be shown per kind of work. */
-export type Purpose = 'indexacao' | 'busca' | 'resumo' | 'extracao' | 'perfil' | 'resposta' | 'teste' | 'avaliacao'
+export type Purpose = 'indexacao' | 'busca' | 'resumo' | 'extracao' | 'perfil' | 'resposta' | 'teste' | 'avaliacao' | 'midia'
+
+/** A media file to read: audio is transcribed, an image or a video is described. */
+export interface MediaRequest {
+  kind: 'audio' | 'image' | 'video'
+  /** the stored file */
+  path: string
+  mime: string
+}
+
+/** What a model read from a media file, and which model read it (stored next to the text). */
+export interface MediaReading {
+  text: string
+  model: string
+}
 
 export interface AiEngine {
   /** identifies the model behind each capability, stored next to everything it produces */
@@ -17,6 +31,8 @@ export interface AiEngine {
   parallel?(purpose: 'resumo' | 'extracao' | 'perfil'): number
   /** streams the answer text (purpose 'resposta') */
   answerStream(req: { system: string; prompt: string }): AsyncIterable<string>
+  /** transcribes or describes a media file (purpose 'midia'); absent when the engine cannot read media */
+  readMedia?(req: MediaRequest): Promise<MediaReading>
 }
 
 export class EngineError extends Error {

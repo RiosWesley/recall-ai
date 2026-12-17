@@ -66,6 +66,8 @@ export interface LocalModel extends RemoteFile {
   templateKwargs?: Record<string, unknown>
   /** reasons before answering: needs room for the thinking on top of the answer */
   thinking?: boolean
+  /** the projector that lets the model see images and hear audio (llama.cpp --mmproj), downloaded with it */
+  mmproj?: RemoteFile & { file: string }
 }
 
 const hf = (repo: string, file: string, size: number, sha256: string): RemoteFile & { file: string } => ({
@@ -100,6 +102,18 @@ export const MODELS: LocalModel[] = [
     ...hf('unsloth/gemma-4-E4B-it-GGUF', 'gemma-4-E4B-it-Q4_K_M.gguf', 4977171584, '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87'),
   },
   {
+    // the same Gemma file with its audio and vision projector (docs/midia.md): reads voice notes, photos
+    // and video frames. A server of its own, with fewer and shorter slots: one media file per request.
+    id: 'gemma-4-e4b-media',
+    label: 'Gemma 4 E4B (áudio e imagem)',
+    role: 'chat',
+    ctxPerSlot: 16384,
+    parallel: 2,
+    templateKwargs: { enable_thinking: false },
+    ...hf('unsloth/gemma-4-E4B-it-GGUF', 'gemma-4-E4B-it-Q4_K_M.gguf', 4977171584, '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87'),
+    mmproj: hf('ggml-org/gemma-4-E4B-it-GGUF', 'mmproj-gemma-4-E4B-it-Q8_0.gguf', 559874848, '9257f21a0f5358204b4a612cff83fad2e56412f4f607f0049331ce60c0cf9d34'),
+  },
+  {
     id: 'embeddinggemma-300m',
     label: 'EmbeddingGemma 300M',
     role: 'embed',
@@ -111,6 +125,21 @@ export const MODELS: LocalModel[] = [
     ...hf('ggml-org/embeddinggemma-300M-GGUF', 'embeddinggemma-300M-Q8_0.gguf', 333590944, 'b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63'),
   },
 ]
+
+/**
+ * ffmpeg turns voice notes into the 16 kHz WAV the local model hears and takes frames out of videos.
+ * The essentials build of gyan.dev (GPL), pinned to a release; only bin/ is kept. Not needed in the cloud.
+ */
+export const FFMPEG = {
+  version: '9.1',
+  name: 'ffmpeg-9.1-essentials_build.zip',
+  url: 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip',
+  size: 119467219,
+  sha256: 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd',
+}
+
+/** Two catalog entries load the same server when they share the file and the projector. */
+export const serverKey = (m: LocalModel) => `${m.file}|${m.mmproj?.file ?? ''}`
 
 export const modelById = (id: string) => MODELS.find((m) => m.id === id)
 /** The id stored in the database next to what the model made; never collides with a cloud model's. */

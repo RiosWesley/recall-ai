@@ -4,6 +4,7 @@ import type { Db } from '../db/open.ts'
 import { parseExport, type ParseResult, type UnparsedLine } from './parse.ts'
 import { readExport, type ExportSource } from './source.ts'
 import { identities, placeInMinute, sha1 } from './identity.ts'
+import { pairMedia } from '../media/dedupe.ts'
 
 export interface ParsedExport {
   source: ExportSource
@@ -57,6 +58,8 @@ export interface ImportReport {
   mediaFiles: number
   unparsed: UnparsedLine[]
   participants: { name: string; added: number }[]
+  /** the stored message of each parsed message, by index (added or found already there) */
+  messageIds: number[]
 }
 
 export const loadExport = (path: string) => fromSource(readExport(path))
@@ -152,11 +155,24 @@ export function commitImport(db: Db, ex: ParsedExport, target: ImportTarget): Im
         .run(chatId, source.fileName, ex.fileSha1, formatLabel(parsed), msgs.length, source.mediaCount, JSON.stringify(parsed.unparsed)).lastInsertRowid,
     )
 
-    const stored = new Map(
-      (db.prepare('SELECT identity, ord FROM messages WHERE chat_id = ?').all(chatId) as { identity: string; ord: number }[]).map((r) => [r.identity, r.ord]),
-    )
+    type Stored = { id: number; identity: string; ord: number; at: string; participant_id: number | null; kind: string; media_type: string | null }
+    const storedRows = db.prepare('SELECT id, identity, ord, at, participant_id, kind, media_type FROM messages WHERE chat_id = ?').all(chatId) as Stored[]
+    const stored = new Map(storedRows.map((r) => [r.identity, r]))
     const known = new Map<number, number>()
-    ids.forEach((id, i) => stored.has(id) && known.set(i, stored.get(id)!))
+    const messageIds: number[] = new Array(msgs.length)
+    ids.forEach((id, i) => {
+      const s = stored.get(id)
+      if (s) (known.set(i, s.ord), (messageIds[i] = s.id))
+    })
+    // media messages are described differently by each export and by the connection: pair by minute and sender
+    const slot = (at: string, participant: number | null | undefined) => `${at}\u0000${participant ?? ''}`
+    const taken = new Set(messageIds)
+    const byId = new Map(storedRows.map((r) => [r.id, r]))
+    const paired = pairMedia(
+      msgs.flatMap((m, i) => (m.kind === 'media' && !known.has(i) ? [{ index: i, key: slot(m.at, m.sender ? participantId.get(m.sender) : null), type: m.mediaType }] : [])),
+      storedRows.filter((r) => r.kind === 'media' && !taken.has(r.id)).map((r) => ({ id: r.id, key: slot(r.at, r.participant_id), type: r.media_type })),
+    )
+    for (const [i, id] of paired) (known.set(i, byId.get(id)!.ord), (messageIds[i] = id))
     const ord = placeInMinute((i) => msgs[i].at, msgs.length, known)
 
     const insert = db.prepare(
@@ -166,7 +182,7 @@ export function commitImport(db: Db, ex: ParsedExport, target: ImportTarget): Im
     let added = 0
     msgs.forEach((m, i) => {
       if (known.has(i)) return
-      insert.run(chatId, ids[i], m.at, m.sec, ord[i], m.sender ? participantId.get(m.sender)! : null, m.kind, m.mediaType, m.body, runId)
+      messageIds[i] = Number(insert.run(chatId, ids[i], m.at, m.sec, ord[i], m.sender ? participantId.get(m.sender)! : null, m.kind, m.mediaType, m.body, runId).lastInsertRowid)
       added++
       if (m.sender) addedBy.set(m.sender, (addedBy.get(m.sender) ?? 0) + 1)
     })
@@ -182,6 +198,7 @@ export function commitImport(db: Db, ex: ParsedExport, target: ImportTarget): Im
       mediaFiles: source.mediaCount,
       unparsed: parsed.unparsed,
       participants: senders.map((name) => ({ name, added: addedBy.get(name) ?? 0 })),
+      messageIds,
     }
   })()
 }

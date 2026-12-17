@@ -2,14 +2,15 @@
 // Every Gemini call passes here, so this is where spend is recorded.
 import { GoogleGenAI } from '@google/genai'
 import { EngineError, type AiEngine, type JsonSchema, type Purpose } from './engine.ts'
-import { ANSWER_THINKING, GEMINI as DEFAULTS } from './models.ts'
+import { ANSWER_THINKING, GEMINI as DEFAULTS, GEMINI_MEDIA } from './models.ts'
 import type { Recorder, UsageEntry } from './usage.ts'
+import { readMediaWithGemini } from './geminiMedia.ts'
 
 // gemini-embedding-2 takes the task as a text prefix instead of task_type
 const embedText = (text: string, kind: 'query' | 'document') =>
   kind === 'query' ? `task: search result | query: ${text}` : `title: none | text: ${text}`
 
-function classify(err: unknown): EngineError {
+export function classify(err: unknown): EngineError {
   if (err instanceof EngineError) return err
   const status = (err as { status?: number }).status
   const message = err instanceof Error ? err.message : String(err)
@@ -20,8 +21,8 @@ function classify(err: unknown): EngineError {
 }
 
 /** Interactions API usage. No input count means no measurement; missing output or thought counts are 0. */
-type InteractionUsage = { total_input_tokens?: number; total_output_tokens?: number; total_thought_tokens?: number; total_tokens?: number }
-function interactionTokens(u: InteractionUsage | undefined) {
+export type InteractionUsage = { total_input_tokens?: number; total_output_tokens?: number; total_thought_tokens?: number; total_tokens?: number }
+export function interactionTokens(u: InteractionUsage | undefined) {
   if (u?.total_input_tokens === undefined) return null
   const output = u.total_output_tokens ?? 0
   // thinking is billed as output: add it, unless total_tokens shows output already holds it
@@ -47,8 +48,8 @@ export function createGemini(apiKey: string, record?: Recorder, models: Models =
 }
 
 /** Flex is best effort: a busy moment is waited out for longer before the job is told. */
-const FLEX_WAITS = [15_000, 60_000, 180_000, 300_000]
-const FLEX_TIMEOUT_MS = 15 * 60_000
+export const FLEX_WAITS = [15_000, 60_000, 180_000, 300_000]
+export const FLEX_TIMEOUT_MS = 15 * 60_000
 /**
  * A Flex call waits minutes in Google's queue (measured: about 5 min each), so throughput comes from
  * keeping many in flight; they count against the ordinary rate limit only.
@@ -56,7 +57,7 @@ const FLEX_TIMEOUT_MS = 15 * 60_000
 const FLEX_PARALLEL = 24
 
 /** A busy or flaky moment is retried a few times before the job is told. */
-async function patiently<T>(call: () => Promise<T>, waits = [2000, 8000, 20000]): Promise<T> {
+export async function patiently<T>(call: () => Promise<T>, waits = [2000, 8000, 20000]): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await call()
@@ -133,6 +134,9 @@ export function geminiOver(ai: GoogleGenAI, record?: Recorder, GEMINI: Models = 
         throw classify(err)
       }
     },
+
+    // Flex too for media: reading a voice note is background work like the extraction
+    readMedia: (req) => readMediaWithGemini(ai, GEMINI_MEDIA, req, tier === 'flex', (tokens) => note('midia', GEMINI_MEDIA, tokens, tier === 'flex')),
 
     async *answerStream({ system, prompt }) {
       let started = false

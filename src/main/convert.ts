@@ -3,8 +3,9 @@ import type { Db } from '../core/db/open.ts'
 import type { Filters } from '../core/search/query.ts'
 import { personFilter } from '../core/people/identity.ts'
 import type { UiFilters, UiMessage } from '../shared/api.ts'
+import { mediaOf, MEDIA_COLUMNS, type MediaColumns } from './media/uiMedia.ts'
 
-export interface MessageRow {
+export interface MessageRow extends MediaColumns {
   id: number
   chat_id: number
   participant_id: number | null
@@ -15,17 +16,22 @@ export interface MessageRow {
   media_type: string | null
 }
 
-export const MESSAGE_COLUMNS = 'id, chat_id, participant_id, at, sec, body, kind, media_type'
+/** Columns of `FROM messages` (no alias) that toUiMessage reads, media included. */
+export const MESSAGE_COLUMNS = `id, chat_id, participant_id, at, sec, body, kind, media_type, ${MEDIA_COLUMNS}`
 
-export const toUiMessage = (m: MessageRow): UiMessage => ({
-  id: String(m.id),
-  chatId: String(m.chat_id),
-  senderId: m.participant_id === null ? 'sistema' : `p${m.participant_id}`,
-  at: `${m.at}:${String(m.sec ?? 0).padStart(2, '0')}`,
-  text: m.body,
-  kind: m.kind,
-  mediaType: m.media_type,
-})
+export const toUiMessage = (m: MessageRow): UiMessage => {
+  const media = mediaOf(m)
+  return {
+    id: String(m.id),
+    chatId: String(m.chat_id),
+    senderId: m.participant_id === null ? 'sistema' : `p${m.participant_id}`,
+    at: `${m.at}:${String(m.sec ?? 0).padStart(2, '0')}`,
+    text: m.body,
+    kind: m.kind,
+    mediaType: m.media_type,
+    ...(media ? { media } : {}),
+  }
+}
 
 export function messagesByIds(db: Db, ids: (number | string)[]): UiMessage[] {
   if (!ids.length) return []

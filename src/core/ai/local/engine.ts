@@ -1,16 +1,19 @@
 // The AiEngine over llama-server. Structured output is constrained by the schema while decoding,
 // so the JSON always parses unless the model ran out of room.
-import { EngineError, type AiEngine, type JsonSchema, type Purpose } from '../engine.ts'
+import { EngineError, type AiEngine, type JsonSchema, type MediaRequest, type Purpose } from '../engine.ts'
 import type { Recorder } from '../usage.ts'
 import { modelById, storedModelId, type LocalModel } from './catalog.ts'
 import { chat, chatStream, embeddings, type Tokens } from './client.ts'
 import type { LocalHost } from './host.ts'
+import { readMediaLocally } from './media.ts'
 
 export interface LocalChoice {
   answer: string
   extract: string
   enrich: string
   embed: string
+  /** reads audio, images and videos; without it the engine reads no media */
+  media?: string
 }
 
 /** Output room per kind of call: an extraction of a busy window can list many facts. */
@@ -68,6 +71,7 @@ const pick = (id: string): LocalModel => {
 
 export function createLocalEngine(host: LocalHost, choice: LocalChoice, record?: Recorder): AiEngine {
   const m = { answer: pick(choice.answer), extract: pick(choice.extract), enrich: pick(choice.enrich), embed: pick(choice.embed) }
+  const media = choice.media ? pick(choice.media) : null
   if (m.embed.role !== 'embed' || !m.embed.dims) throw new EngineError(`${m.embed.label} não é um modelo de embeddings.`, 'other')
   const note = (purpose: Purpose, model: LocalModel, tokens: Tokens | null) => {
     try {
@@ -116,6 +120,8 @@ export function createLocalEngine(host: LocalHost, choice: LocalChoice, record?:
       }
       throw new EngineError('O modelo local não conseguiu terminar a resposta.', 'bad-output')
     },
+
+    ...(media ? { readMedia: (req: MediaRequest) => readMediaLocally(host, media, req, (t) => note('midia', media, t)) } : {}),
 
     async *answerStream({ system, prompt }) {
       const lease = await patiently(() => host.lease(m.answer))

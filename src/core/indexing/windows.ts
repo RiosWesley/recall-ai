@@ -2,6 +2,7 @@
 // month by runs of days; a busy day by parts), so importing newer messages changes only the
 // pieces of the months it touches and every message is read exactly once.
 import type { MessageRow } from './messages.ts'
+import { MEDIA_NOTE } from '../media/content.ts'
 
 export interface Window {
   /** stable name of the piece: '2026-05', '2026-05-12' (from that day on) or '2026-05-12#2' */
@@ -11,9 +12,12 @@ export interface Window {
 
 /** A pasted file or log is cut to this many characters when shown to the model. */
 export const BODY_CAP = 600
+/** A voice note is speech, not a pasted log: its transcription keeps much more (about 3 minutes of talk). */
+export const MEDIA_CAP = 3000
 const WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado']
 
-const cost = (m: MessageRow) => Math.min(m.body.length, BODY_CAP) + 20
+const capOf = (m: MessageRow) => (m.derived ? MEDIA_CAP : BODY_CAP)
+const cost = (m: MessageRow) => Math.min(m.body.length, capOf(m)) + 20
 const total = (rows: MessageRow[]) => rows.reduce((n, m) => n + cost(m), 0)
 
 /** `budget` is in characters of prompt text (about 4 per token). */
@@ -58,7 +62,8 @@ export function windows(rows: MessageRow[], budget = 12_000, minMonth = 3): Wind
  * can be turned into dates), then `[m12] 14:03 nome: texto`.
  */
 export function windowText(rows: MessageRow[]): string {
-  const lines: string[] = []
+  // only pieces with media carry the note, so the prompts of every other piece stay exactly as measured
+  const lines: string[] = rows.some((m) => m.derived) ? [`(${MEDIA_NOTE})`] : []
   let day = ''
   for (const m of rows) {
     const d = m.at.slice(0, 10)
@@ -67,7 +72,7 @@ export function windowText(rows: MessageRow[]): string {
       const weekday = WEEKDAYS[new Date(`${d}T12:00:00Z`).getUTCDay()]
       lines.push(`=== ${weekday}, ${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ===`)
     }
-    const body = m.body.length > BODY_CAP ? `${m.body.slice(0, BODY_CAP)} […]` : m.body
+    const body = m.body.length > capOf(m) ? `${m.body.slice(0, capOf(m))} […]` : m.body
     lines.push(`[m${m.id}] ${m.at.slice(11, 16)} ${m.sender ?? 'sistema'}: ${body}`)
   }
   return lines.join('\n')

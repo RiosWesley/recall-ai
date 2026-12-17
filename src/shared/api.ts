@@ -20,6 +20,19 @@ export interface UiMessage {
   text: string
   kind: 'text' | 'media' | 'system' | 'deleted'
   mediaType: string | null
+  /** a media message whose file Recall has (or chose not to keep) */
+  media?: UiMedia
+}
+
+export interface UiMedia {
+  type: 'audio' | 'image' | 'video'
+  /** recall-media:// address of the stored file; null when it was not kept */
+  url: string | null
+  size: number
+  /** lido: transcribed or described; pendente: waiting for the media job; falhou: could not be read; grande: over the size limit, not kept */
+  status: 'lido' | 'pendente' | 'falhou' | 'grande'
+  /** what a model read from it, with the model that did */
+  reading: { kind: 'transcricao' | 'descricao'; text: string; model: string } | null
 }
 
 export interface UiParticipant {

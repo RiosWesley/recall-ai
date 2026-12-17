@@ -4,7 +4,7 @@
 // facts, events) are rebuildable from messages and carry a version column.
 
 // engine_usage is spend history and eval_cases are answers the user marked: neither can be rebuilt
-export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets', 'person_dismissed', 'asked']
+export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets', 'person_dismissed', 'asked', 'media_files']
 
 export const migrations: string[] = [
   /* 1: source of truth */ `
@@ -255,5 +255,33 @@ export const migrations: string[] = [
   `,
   /* 8: the name the facts give to a contact saved only as a number; a suggestion, never applied alone */ `
   ALTER TABLE profiles ADD COLUMN name_hint TEXT;
+  `,
+  /* 9: media files kept with their message, and the text read from them (src/core/media) */ `
+  -- The file a media message carried, stored once per content under <user data>/midia (store.ts).
+  -- sha256 is null when the file was not kept (skipped says why: too large, unreadable).
+  CREATE TABLE media_files (
+    message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+    sha256 TEXT,
+    ext TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    source TEXT NOT NULL,        -- 'export' or 'whatsapp'
+    skipped TEXT,                -- 'grande', 'erro'
+    added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now'))
+  );
+  CREATE INDEX media_files_sha ON media_files(sha256);
+
+  -- What a model read from a media file: a transcription or a description. Rebuildable (costs calls).
+  -- text is null while the reading failed; attempts counts the failures.
+  CREATE TABLE media_texts (
+    message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+    sha256 TEXT NOT NULL,        -- the file it was read from
+    kind TEXT NOT NULL,          -- 'transcricao' (audio) or 'descricao' (image, video)
+    version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    text TEXT,
+    error TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now'))
+  );
   `,
 ]

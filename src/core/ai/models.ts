@@ -13,6 +13,12 @@ export const GEMINI = {
 } as const
 
 /**
+ * Audio, images and videos (eval/media.ts). Flash-Lite charges audio and video at the text price,
+ * less than half of what Flash costs per minute of voice notes.
+ */
+export const GEMINI_MEDIA = 'gemini-3.5-flash-lite'
+
+/**
  * How long the answer model thinks before writing. Measured on real chats: the default waits about
  * 14 s before the first word of a long answer, "low" about 1.5 s.
  */

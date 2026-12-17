@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { EngineError } from '../engine.ts'
 import type { LocalModel } from './catalog.ts'
 import type { InstalledRuntime } from './install.ts'
-import { modelPath } from './install.ts'
+import { modelPath, projectorPath } from './install.ts'
 import { engineDir } from './paths.ts'
 
 export interface ServerOptions {
@@ -31,13 +31,14 @@ export function freePort(): Promise<number> {
 }
 
 /** The command line for a model: context per slot times slots, every layer on the GPU that fits. */
-export function serverArgs(model: LocalModel, file: string, port: number): string[] {
+export function serverArgs(model: LocalModel, file: string, port: number, mmproj?: string): string[] {
   const common = ['--model', file, '--host', '127.0.0.1', '--port', String(port), '--parallel', String(model.parallel), '--no-webui']
   if (model.role === 'embed')
     // an embedding input is processed in one physical batch, so the batch must hold the longest input
     return [...common, '--embeddings', '--ctx-size', String(model.ctxPerSlot * model.parallel), '--batch-size', String(model.ctxPerSlot), '--ubatch-size', String(model.ctxPerSlot)]
   // thinking is turned on or off per request (templateKwargs), so both variants of a model share one server
-  return [...common, '--ctx-size', String(model.ctxPerSlot * model.parallel), '--jinja', '--flash-attn', 'on']
+  const projector = mmproj ? ['--mmproj', mmproj] : []
+  return [...common, ...projector, '--ctx-size', String(model.ctxPerSlot * model.parallel), '--jinja', '--flash-attn', 'on']
 }
 
 // ---- processes left behind by an app that was killed: found by pid file, stopped on the next start
@@ -103,10 +104,12 @@ export class LlamaServer {
       throw new EngineError(`O motor local parou ${recent.length} vezes em pouco tempo. ${this.lastError()}`, 'other')
     const file = modelPath(this.model)
     if (!existsSync(file)) throw new EngineError(`O modelo ${this.model.label} não está instalado (Ajustes > Motor de IA).`, 'auth')
+    const projector = this.model.mmproj ? projectorPath(this.model) : undefined
+    if (projector && !existsSync(projector)) throw new EngineError(`O leitor de áudio e imagem de ${this.model.label} não está instalado (Ajustes > Motor de IA).`, 'auth')
     const port = await freePort()
     this.stopping = false
     this.tail = []
-    const child = spawn(this.runtime.server, serverArgs(this.model, file, port), { cwd: dirname(this.runtime.server), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(this.runtime.server, serverArgs(this.model, file, port, projector), { cwd: dirname(this.runtime.server), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
     this.child = child
     live.add(child)
     writePids([...readPids(), child.pid!].filter(Boolean))

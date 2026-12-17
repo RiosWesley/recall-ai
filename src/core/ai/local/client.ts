@@ -7,9 +7,16 @@ export interface Tokens {
   output: number
 }
 
+/** A piece of a user message: text, an image (data URL) or a WAV clip (base64). */
+export type ContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } }
+  | { type: 'input_audio'; input_audio: { data: string; format: 'wav' } }
+
 interface ChatRequest {
+  /** empty: no system message */
   system: string
-  prompt: string
+  prompt: string | ContentPart[]
   /** constrains decoding: the server turns the schema into a grammar */
   schema?: JsonSchema
   templateKwargs?: Record<string, unknown>
@@ -19,10 +26,7 @@ interface ChatRequest {
 
 const body = (r: ChatRequest, stream: boolean) =>
   JSON.stringify({
-    messages: [
-      { role: 'system', content: r.system },
-      { role: 'user', content: r.prompt },
-    ],
+    messages: [...(r.system ? [{ role: 'system', content: r.system }] : []), { role: 'user', content: r.prompt }],
     stream,
     ...(stream ? { stream_options: { include_usage: true } } : {}),
     temperature: r.temperature ?? 0.2,

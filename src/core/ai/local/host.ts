@@ -2,7 +2,7 @@
 // the small embedding model beside it. A different chat model waits for the requests in flight,
 // then replaces the loaded one.
 import { EngineError } from '../engine.ts'
-import type { LocalModel } from './catalog.ts'
+import { serverKey, type LocalModel } from './catalog.ts'
 import { installedRuntime, type InstalledRuntime } from './install.ts'
 import { killOrphans, LlamaServer, type ServerOptions } from './server.ts'
 
@@ -49,8 +49,8 @@ export class LocalHost {
     }
     for (;;) {
       if (this.swap) await this.swap
-      // variants of one model (thinking or not) are the same file and the same server
-      else if (this.chatServer?.model.file === model.file) break
+      // variants of one model (thinking or not) are the same file and the same server; the media variant adds a projector
+      else if (this.chatServer && serverKey(this.chatServer.model) === serverKey(model)) break
       else if (this.inFlight > 0) await new Promise<void>((ok) => this.drained.push(ok))
       else this.swap = this.replace(model).finally(() => (this.swap = null))
     }

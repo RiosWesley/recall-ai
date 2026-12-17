@@ -4,10 +4,11 @@ import { net, protocol } from 'electron'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PHOTO_SCHEME } from './photoLinks.ts'
+import { mediaSchemePrivileges } from '../media/mediaScheme.ts'
 
-/** Must run before the app is ready. */
+/** Must run before the app is ready. Electron takes one call for every privileged scheme, so the media one goes here too. */
 export function registerPhotoScheme() {
-  protocol.registerSchemesAsPrivileged([{ scheme: PHOTO_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+  protocol.registerSchemesAsPrivileged([{ scheme: PHOTO_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }, mediaSchemePrivileges])
 }
 
 export function servePhotos(dir: string) {

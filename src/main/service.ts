@@ -13,6 +13,7 @@ import { addCase, deleteCase, listCases, resolveTargets } from '../core/eval/cas
 import type { Api, JobAction, UiAnswer, UiAskEvent, UiChat, UiImportRun, UiJob, UiMessage, Overview, EngineStatus } from '../shared/api.ts'
 import { MESSAGE_COLUMNS, messagesByIds, toCoreFilters, toUiFilters, toUiMessage, type MessageRow } from './convert.ts'
 import { createPeopleService } from './peopleService.ts'
+import { storeExportMedia } from '../core/media/fromExport.ts'
 import { saveAsked } from '../core/search/history.ts'
 import { SYNC_FORMAT } from '../core/sync/ingest.ts'
 import { photoLinks } from './sync/photoLinks.ts'
@@ -86,7 +87,10 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'w
     'import:preview': (path) => previewImport(db, loadExport(path)),
 
     'import:commit'(path: string, target: ImportTarget) {
-      const r = commitImport(db, loadExport(path), target)
+      const ex = loadExport(path)
+      const r = commitImport(db, ex, target)
+      // the files of an export "com mídia"; read by the media job queued below
+      storeExportMedia(db, path, ex.parsed.messages, r.messageIds)
       enqueueForChat(db, r.chatId)
       d.kickJobs()
       d.changed('data')
