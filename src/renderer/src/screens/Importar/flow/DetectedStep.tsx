@@ -1,5 +1,6 @@
 import { plural } from '../../../lib/format'
 import { FileCard } from './FileCard'
+import { ImportEstimate } from './ImportEstimate'
 import { StepActions, StepHead } from './StepHead'
 import { readable, type Item } from './model'
 import './DetectedStep.css'
@@ -15,6 +16,7 @@ export function DetectedStep({ items, onTarget, onNext, onBack }: { items: Item[
         {items.map((f) => (
           <FileCard key={f.path} item={f} onTarget={(t) => onTarget(f.path, t)} />
         ))}
+        {!loading && <ImportEstimate items={items} />}
       </div>
       <StepActions>
         <button type="button" className="btn btn--primary" disabled={loading || !ok.length} onClick={onNext}>

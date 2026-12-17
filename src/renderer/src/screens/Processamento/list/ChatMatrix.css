@@ -102,3 +102,29 @@
     background: var(--accent-wash);
   }
 }
+
+.prc-matrix__left {
+  white-space: nowrap;
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+}
+
+.prc-matrix__est {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.prc-matrix__est-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+}
+
+.prc-matrix__est-row strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}

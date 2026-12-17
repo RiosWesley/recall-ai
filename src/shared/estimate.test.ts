@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MEASURED, activeMinutes, correctedRates, estimate, type Range } from './estimate.ts'
+import { MEASURED, activeMinutes, correctedRates, estimate, workLeftOf, type Range } from './estimate.ts'
 import { minutesRange, usdRange } from '../renderer/src/lib/estimateText.ts'
 
 const near = (a: Range, b: Range) => assert.ok(Math.abs(a.lo - b.lo) < 1e-9 && Math.abs(a.hi - b.hi) < 1e-9, `${JSON.stringify(a)} != ${JSON.stringify(b)}`)
@@ -71,4 +71,18 @@ test('ranges are written without false precision', () => {
   assert.equal(minutesRange({ lo: 29.6, hi: 60.2 }), 'uns 30 a 60 min')
   assert.equal(minutesRange({ lo: 0.1, hi: 0.6 }), 'menos de 1 min')
   assert.equal(minutesRange({ lo: 100, hi: 215 }), 'umas 1,5 a 3,5 h')
+})
+
+test('what a chat has left comes from its jobs: the furthest-behind reading, the vectors and the media files', () => {
+  const job = (kind: string, status: string, done = 0, total = 0) => ({ kind, status, done, total })
+  assert.deepEqual(
+    workLeftOf([job('extract', 'running', 3, 4), job('summarize', 'queued'), job('embed', 'done', 5, 5), job('media', 'queued')], 2000, 12),
+    { messages: 2000, embedMessages: 0, mediaFiles: 12 },
+  )
+  assert.deepEqual(workLeftOf([job('extract', 'running', 3, 4), job('summarize', 'done', 2, 2), job('embed', 'queued')], 2000, 0), {
+    messages: 500,
+    embedMessages: 2000,
+    mediaFiles: 0,
+  })
+  assert.equal(workLeftOf([job('extract', 'done', 4, 4), job('index', 'queued'), job('media', 'done')], 2000, 7), null)
 })

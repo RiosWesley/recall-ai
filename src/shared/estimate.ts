@@ -173,3 +173,29 @@ export function correctedRates(observations: Observation[], current: EngineMode)
   }
   return out
 }
+
+/** A chat's job as far as the estimate cares. */
+export interface JobProgress {
+  kind: string
+  status: string
+  done: number
+  total: number
+}
+
+/** The share of a job still to do: all of it until it has counted its units. */
+const left = (j: JobProgress | undefined) => (!j || j.status === 'done' ? 0 : j.total > 0 ? Math.max(0, 1 - j.done / j.total) : 1)
+
+/**
+ * What a chat still has to do, from its jobs: reading follows the furthest-behind of facts and
+ * summaries; vectors follow their own job; media counts its files. Null when nothing is left.
+ */
+export function workLeftOf(jobs: JobProgress[], messages: number, mediaFiles: number): WorkLeft | null {
+  const of = (kind: string) => jobs.find((j) => j.kind === kind)
+  const read = Math.max(left(of('extract')), left(of('summarize')))
+  const work = {
+    messages: Math.round(messages * read),
+    embedMessages: Math.round(messages * left(of('embed'))),
+    mediaFiles: left(of('media')) > 0 ? mediaFiles : 0,
+  }
+  return work.messages || work.embedMessages || work.mediaFiles ? work : null
+}

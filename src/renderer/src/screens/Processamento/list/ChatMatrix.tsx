@@ -5,6 +5,9 @@ import { chats, type Chat } from '../../../data/directory'
 import { formatDate } from '../../../lib/format'
 import { CHAT_KINDS, kinds, statusOf } from '../queue'
 import { StateMark } from './StateMark'
+import { MatrixEstimate } from './MatrixEstimate'
+import { useMatrixEstimates } from './useMatrixEstimates'
+import { estimateCell } from '../../../lib/estimateText'
 import './ChatMatrix.css'
 
 /**
@@ -49,6 +52,7 @@ const rank = (ws: UiJob[]) => (ws.some((w) => w.status === 'running' || w.status
  */
 export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
   const rows = chats.map((c) => ({ chat: c, works: jobs.filter((j) => j.chatId === c.id) })).sort((a, b) => rank(a.works) - rank(b.works))
+  const est = useMatrixEstimates(rows)
   if (!rows.length) return null
   const ready = rows.filter((c) => rank(c.works) === 2).length
   return (
@@ -59,6 +63,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
           {ready} de {rows.length} conversas prontas
         </span>
       </div>
+      {est.total && est.mode && <MatrixEstimate total={est.total} mode={est.mode} current={est.current} onPick={est.pick} />}
       <div className="prc-matrix__card">
         <table>
           <thead>
@@ -69,6 +74,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
                   {kinds[k].short}
                 </th>
               ))}
+              {est.total && <th scope="col">Para terminar</th>}
               <th scope="col">
                 <span className="visually-hidden">Ações</span>
               </th>
@@ -92,6 +98,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
                     </td>
                   )
                 })}
+                {est.total && <td className="prc-matrix__left rk-num">{est.byChat.has(chat.id) ? estimateCell(est.byChat.get(chat.id)!) : ''}</td>}
                 <td className="prc-matrix__act">{rank(works) === 2 && <Redo chatId={chat.id} />}</td>
               </tr>
             ))}
