@@ -4,13 +4,15 @@ import { CATEGORIES } from '../enrichment.ts'
 import { planCategory } from './facts.ts'
 import { splitSentences, words } from './text.ts'
 
-export type FactRule = 'forma' | 'pessoa' | 'nome' | 'tamanho' | 'frase' | 'data' | 'categoria'
-export type BioRule = 'forma' | 'pessoa' | 'nome' | 'tamanho'
+export type FactRule = 'forma' | 'pessoa' | 'nome' | 'tamanho' | 'frase' | 'data' | 'categoria' | 'sobra'
+export type BioRule = 'forma' | 'pessoa' | 'nome' | 'tamanho' | 'sobra'
 
 /** First and second person: the standard writes everyone in the third. */
 const PERSONAL = new Set(['voce', 'voces', 'vc', 'eu', 'meu', 'minha', 'meus', 'minhas', 'comigo', 'contigo', 'teu', 'tua'])
 /** Days told relative to when the message was sent, meaningless months later. */
 const RELATIVE = /\b(?:ontem|anteontem|amanha|hoje|semana que vem|mes que vem|ano que vem|proxim[ao] (?:semana|mes|ano)|semana passada|mes passado)\b/
+/** Leftovers of the model's answer in the text: cited ids ("(189)") or a copied field ("(importância 1)"). */
+const LEFTOVER = /\(\d+(?:\s*[,;]\s*\d+)*\)|\(\s*import[aâ]ncia/i
 const RAW_DATE = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2}\b(?!\d)/
 
 const formOk = (text: string) => /^["“(]?[\p{Lu}\p{N}]/u.test(text) && /[.?]["”)]?$/.test(text) && text === text.trim()
@@ -35,6 +37,7 @@ export function factBreaks(fact: { text: string; category: string }, subject: st
   if (n < 4 || n > 30 || text.length > 200) out.push('tamanho')
   if (splitSentences(text).length > 1) out.push('frase')
   if (RELATIVE.test(flat) || RAW_DATE.test(text)) out.push('data')
+  if (LEFTOVER.test(text)) out.push('sobra')
   if (!(CATEGORIES as readonly string[]).includes(category) || planCategory(text, category, subject) !== category) out.push('categoria')
   return out
 }
@@ -46,6 +49,7 @@ export function bioBreaks(text: string, name: string | null): BioRule[] {
   if (personal(text)) out.push('pessoa')
   if (!named(sentences[0] ?? '', name)) out.push('nome')
   if (sentences.length < 1 || sentences.length > 4 || words(text).length > 70) out.push('tamanho')
+  if (LEFTOVER.test(text)) out.push('sobra')
   return out
 }
 
