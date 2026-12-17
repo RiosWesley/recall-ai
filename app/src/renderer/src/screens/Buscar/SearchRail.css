@@ -55,7 +55,7 @@
 }
 
 .srail__select select {
-  appearance: none;
+  appearance: base-select;
   width: 100%;
   height: 40px;
   padding: 0 var(--sp-7) 0 var(--sp-3);

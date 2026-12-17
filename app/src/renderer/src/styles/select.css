@@ -1,0 +1,106 @@
+/* Every select in the app opens a list drawn by us. `base-select` keeps the native element (keyboard,
+   type-ahead, form value, accessibility) and hands its list over to CSS, so there is no component to
+   maintain: each screen styles the closed control, this file styles the open list for all of them. */
+select,
+::picker(select) {
+  appearance: base-select;
+}
+
+/* as a base-select the closed control is a flex box: keep its value on the middle line */
+select {
+  align-items: center;
+}
+
+/* each screen draws its own chevron */
+select::picker-icon {
+  display: none;
+}
+
+select > button,
+select selectedcontent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+::picker(select) {
+  box-sizing: border-box;
+  min-width: anchor-size(width);
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: min(340px, calc(100vh - 48px));
+  margin: 6px 0;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--glass-thick-bg);
+  backdrop-filter: var(--glass-thick-filter);
+  box-shadow: var(--glass-edge), var(--sh-3);
+  color: var(--ink);
+  scrollbar-width: thin;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top center;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
+    overlay var(--dur-1) allow-discrete,
+    display var(--dur-1) allow-discrete;
+}
+
+::picker(select):popover-open {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  ::picker(select):popover-open {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+select option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  outline: 0;
+  transition: background var(--dur-hover) var(--ease-hover);
+}
+
+select option:hover,
+select option:focus-visible {
+  background: rgb(19 20 22 / 0.06);
+  color: var(--ink);
+}
+
+select option:checked {
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+}
+
+select option:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* the mark goes to the right, where the chevron of the closed control sits */
+select option::checkmark {
+  order: 1;
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}

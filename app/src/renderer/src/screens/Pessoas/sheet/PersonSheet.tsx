@@ -3,7 +3,8 @@ import type { UiJoinSuggestion, UiPerson } from '../../../../../shared/api.ts'
 import { useIpc } from '../../../data/useIpc'
 import { familyOf } from '../../../components/PersonOrb/PersonOrb'
 import { tone } from '../../../components/Orb/families'
-import { flight, panelIn, panelOut, takeMorphOrigin } from '../../../lib/flip'
+import { panelIn, panelOut, takeMorphOrigin } from '../../../lib/flip'
+import { siphon, tint } from '../../../lib/siphon'
 import { useSidePanel } from '../../../lib/sidePanel'
 import { SheetHero } from './SheetHero'
 import { PersonStats } from './PersonStats'
@@ -27,6 +28,14 @@ interface Props {
   onClosed: () => void
 }
 
+/** the strand going back is quicker than the one coming in: exits never linger */
+const CLOSE_MS = 560
+/** the three tones of a person's liquid: light, body, deep */
+const liquid = (personId: string): [string, string, string] => {
+  const family = familyOf(personId)
+  return [tone(family, 1), tone(family, 2), tone(family, 3)]
+}
+
 /**
  * Person detail. Composes itself from what is stored for this person: a pending
  * join leads, many facts get the stage, few facts let their latest words speak,
@@ -44,13 +53,16 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
   const closing = useRef(false)
   const ready = Boolean(detail)
 
-  // enter: panel slides in once; the orb flows in from wherever it was clicked
+  // enter: panel slides in once; the colour of the orb that was clicked pours into the sheet's orb
   useLayoutEffect(() => {
     if (!ready) return
     closing.current = false
     const list: Animation[] = []
     const origin = takeMorphOrigin(personId)
-    if (origin && hero.current) list.push(flight(hero.current, origin, hero.current.getBoundingClientRect()))
+    if (origin && hero.current) {
+      list.push(siphon(origin, hero.current.getBoundingClientRect(), liquid(personId)))
+      tint(hero.current, 'fill')
+    }
     if (!wasOpen.current && panel.current) list.push(panelIn(panel.current))
     heading.current?.focus({ preventScroll: true })
     anims.current = list
@@ -70,7 +82,18 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
     const socket = document.querySelector(`[data-node="${personId}"] .gnode__scale`)
     const out: Animation[] = []
     if (panel.current) out.push(panelOut(panel.current))
-    if (socket && hero.current) out.push(flight(hero.current, hero.current.getBoundingClientRect(), socket.getBoundingClientRect(), 250))
+    // the colour goes back where it came from, and the graph orb takes it up again once the sheet is gone
+    if (socket && hero.current) {
+      out.push(siphon(hero.current.getBoundingClientRect(), socket.getBoundingClientRect(), liquid(personId), CLOSE_MS))
+      tint(hero.current, 'drain', CLOSE_MS)
+      // the graph orb takes its colour back as the strand lands; the hold bridges the moment before the
+      // graph drops its "open" state, and is let go once the orb's own style is the coloured one again
+      const orb = socket.querySelector('.orb')
+      if (orb) {
+        const back = tint(orb, 'fill', CLOSE_MS, true)
+        setTimeout(() => back.cancel(), CLOSE_MS + 600)
+      }
+    }
     anims.current = out
     Promise.all(out.map((a) => a.finished)).then(onClosed, onClosed)
   }, [personId, onClosed])

@@ -27,7 +27,7 @@
 }
 
 .tlfilters__select select {
-  appearance: none;
+  appearance: base-select;
   height: 32px;
   padding: 0 36px 0 var(--sp-3);
   border: 0;

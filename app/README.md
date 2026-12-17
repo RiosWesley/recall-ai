@@ -80,3 +80,7 @@ npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas
 - `src/shared`: contrato tipado do IPC
 - `src/renderer`: as telas (cópia de `v2/src`, ligada ao IPC)
 - `eval`: gerador de dados, perguntas e medição; `lab.ts`, `score.ts` e `shots.mjs` para conversas reais
+
+## Fica para a v2
+
+- **Confirmar quem é a pessoa citada.** Hoje uma pessoa citada numa conversa ("o Rafael", dito na conversa com outra pessoa) é ligada sozinha a alguém das suas conversas quando o nome é exatamente o de uma única pessoa (`src/core/people/mentions.ts`), sem perguntar. Se duas pessoas têm o mesmo nome, a citação fica solta em "Citadas nas conversas" e não há como dizer de quem ela é. Falta: perguntar na importação ou em Pessoas ("o Rafael citado aqui é o Rafael desta conversa?"), guardar a resposta, permitir desfazer, e deixar ligar à mão uma pessoa citada a uma pessoa das conversas.

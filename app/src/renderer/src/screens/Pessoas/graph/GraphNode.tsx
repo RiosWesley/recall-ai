@@ -27,7 +27,7 @@ interface Props {
 /**
  * One person: glass orb + flat label below. The orb renders at its full-data
  * size and scales (transform only) when filters change its weight. When the
- * person is open the orb stays in place, held in a ring: the sheet's orb is its twin, not its absence.
+ * person is open the orb stays in place, drained of colour: the colour is in the sheet's orb.
  */
 export const GraphNode = memo(function GraphNode({ node, isUser, selected, hovered, yieldX, yieldY, onSelect, onHover, dragging, drag }: Props) {
   const { person, x, y, r, baseR, muted } = node

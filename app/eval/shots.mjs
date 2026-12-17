@@ -53,7 +53,7 @@ try {
       waiting.set(id, r)
       ws.send(JSON.stringify({ id, method, params }))
     })
-  const js = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }))?.result?.value
+  const js = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }))?.result?.value
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   await sleep(1500)
   const errors = []
