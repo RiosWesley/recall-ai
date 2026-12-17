@@ -1,0 +1,13 @@
+.mdialog__plan {
+  color: var(--ink);
+}
+
+.mdialog__error {
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+
+.mdialog__note {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}

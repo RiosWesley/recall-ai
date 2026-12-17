@@ -13,6 +13,7 @@ import { addCase, deleteCase, listCases, resolveTargets } from '../core/eval/cas
 import type { Api, JobAction, UiAnswer, UiAskEvent, UiChat, UiImportRun, UiJob, UiMessage, Overview, EngineStatus } from '../shared/api.ts'
 import { MESSAGE_COLUMNS, messagesByIds, toCoreFilters, toUiFilters, toUiMessage, type MessageRow } from './convert.ts'
 import { createPeopleService } from './peopleService.ts'
+import { createMentionService } from './mentionService.ts'
 import { storeExportMedia } from '../core/media/fromExport.ts'
 import { saveAsked } from '../core/search/history.ts'
 import { SYNC_FORMAT } from '../core/sync/ingest.ts'
@@ -63,14 +64,18 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'w
   }
   const answerIds = (a: UiAnswer) => (a.kind === 'resposta' ? a.segments.flatMap((s) => s.cites) : a.kind === 'nao-encontrei' ? [] : a.messageIds)
 
+  // who is who changed: the texts about people are redone for the ones it touched
+  const peopleChanged = () => {
+    enqueue(db, 'profile', null, INDEX_VERSION.profile)
+    d.kickJobs()
+    d.changed('data')
+    d.changed('jobs')
+  }
+
   return {
-    // who is who changed: the texts about people are redone for the ones it touched
-    ...createPeopleService(db, () => {
-      enqueue(db, 'profile', null, INDEX_VERSION.profile)
-      d.kickJobs()
-      d.changed('data')
-      d.changed('jobs')
-    }),
+    ...createPeopleService(db, peopleChanged),
+    // mentioned names and merged chats move facts between people the same way
+    ...createMentionService(db, peopleChanged),
 
     'app:overview'(): Overview {
       const n = (sql: string) => db.prepare(sql).pluck().get() as number

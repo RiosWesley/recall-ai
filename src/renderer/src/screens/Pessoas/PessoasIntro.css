@@ -72,3 +72,20 @@
 .pintro__pair > .orb + .orb {
   margin-left: -9px;
 }
+
+/* how many mentions wait for an answer: a quiet count, not a badge that nags */
+.pintro__tally {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}

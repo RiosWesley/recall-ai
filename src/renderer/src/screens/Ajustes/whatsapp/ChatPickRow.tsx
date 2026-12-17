@@ -1,6 +1,7 @@
 import type { UiSyncChat } from '../../../../../shared/api.ts'
 import { formatRelative, plural } from '../../../lib/format'
 import { Switch } from '../kit/Switch'
+import { navigate } from '../../../router/useHashRoute'
 
 /** Where a chosen conversation lands, said plainly. */
 function mergeText(c: UiSyncChat): string | null {
@@ -15,7 +16,9 @@ function mergeText(c: UiSyncChat): string | null {
     case 'nome':
       return `Junta com ${target}, pelo nome`
     case 'ambigua':
-      return m.chatId ? `Junta com ${target}` : 'Fica como conversa nova: mais de uma conversa importada tem este nome'
+      return m.chatId ? 'Ficou como conversa nova: mais de uma conversa importada tem este nome' : 'Fica como conversa nova: mais de uma conversa importada tem este nome'
+    case 'manual':
+      return `Junta com ${target}, como você escolheu`
     default:
       return m.chatId ? `Guardada em ${target}` : 'Fica como conversa nova'
   }
@@ -34,6 +37,11 @@ export function ChatPickRow({ chat: c, disabled, onToggle }: { chat: UiSyncChat;
           {merge && <span className="wa-row__merge"> · {merge}</span>}
         </span>
       </div>
+      {c.selected && c.merge?.reason === 'ambigua' && c.merge.chatId && (
+        <button type="button" className="btn wa-row__merge-btn" onClick={() => navigate(`/conversas/${c.merge!.chatId}?juntar`)}>
+          Juntar à mão
+        </button>
+      )}
       <Switch checked={c.selected} onChange={onToggle} label={`Manter “${c.name}” em dia`} hideText disabled={disabled} />
     </li>
   )

@@ -238,6 +238,12 @@
   color: var(--ink-2);
 }
 
+/* a chat that could not tell where it belonged: joined by hand from the reader (?juntar) */
+.wa-row__merge-btn {
+  flex: none;
+  margin-left: auto;
+}
+
 .wa-empty {
   max-width: 760px;
   font-size: var(--fs-small);

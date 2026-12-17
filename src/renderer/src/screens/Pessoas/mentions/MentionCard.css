@@ -1,0 +1,91 @@
+/* A question about a mentioned name: soft paper on the sheet, messages lying flat inside it. */
+.mcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+
+.mcard__head {
+  display: grid;
+  gap: 2px;
+}
+
+.mcard__title {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.mcard__why {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.mcard__evidence {
+  display: grid;
+  gap: var(--sp-1);
+  padding-block: var(--sp-1);
+  border-block: 1px solid var(--line);
+}
+
+.mcard__ask {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+
+.mcard__ask strong,
+.mcard__choice strong {
+  font-weight: var(--w-semibold);
+}
+
+.mcard__from {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+
+.mcard__choices {
+  display: grid;
+  gap: 2px;
+  margin: 0 calc(var(--sp-2) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.mcard__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 6px var(--sp-2);
+  text-align: left;
+}
+
+.mcard__choice > span {
+  display: grid;
+}
+
+.mcard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* "Não sei" is a way out, not a decision: no pill until hovered */
+.mcard .btn--quiet {
+  background: none;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mcard .btn--quiet:hover {
+    background: var(--ctl-bg);
+    color: var(--ink);
+  }
+}

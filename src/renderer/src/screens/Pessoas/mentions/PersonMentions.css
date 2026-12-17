@@ -1,0 +1,28 @@
+.pmention {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px var(--sp-2) 10px var(--sp-3);
+}
+
+.pmention__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.pmention__text strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.pmention__meta {
+  color: var(--ink-3);
+}
+
+.mowner__lede {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}

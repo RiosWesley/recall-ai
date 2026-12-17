@@ -1,0 +1,64 @@
+.mreview__head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-6) var(--sp-5);
+}
+
+.mreview__title {
+  font-size: 30px;
+  font-weight: var(--w-medium);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+
+.mreview__title:focus-visible {
+  outline: none;
+}
+
+.mreview__lede {
+  margin-top: var(--sp-2);
+  max-width: 44ch;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.mreview__close {
+  position: static;
+  flex: none;
+}
+
+.mreview__empty {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.mreview__rest {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.mreview__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 10px var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.mreview__item strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.mreview__stake {
+  flex: none;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

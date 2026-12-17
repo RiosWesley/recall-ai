@@ -1,8 +1,6 @@
 import type { UiImportRun } from '../../../../shared/api.ts'
 import { chats, today } from '../../data/directory'
-import { Orb } from '../../components/Orb/Orb'
-import { SignatureFill } from '../../components/Orb/SignatureFill'
-import { tone } from '../../components/Orb/families'
+import { ChatOrb } from '../../components/ChatOrb/ChatOrb'
 import { HomeSection } from './HomeSection'
 import { countOf } from './format'
 import { since } from './model'
@@ -26,9 +24,7 @@ export function ChatList({ lastImport }: { lastImport?: UiImportRun }) {
           return (
             <li key={c.id}>
               <a className="hrow chatrow" href={`#/conversas/${c.id}`}>
-                <Orb size={32} glow={tone(c.family, 2)}>
-                  <SignatureFill seed={`c${c.id}`} family={c.family} />
-                </Orb>
+                <ChatOrb chat={c} size={32} />
                 <span className="chatrow__body">
                   <span className="chatrow__name">{c.name}</span>
                   <span className="chatrow__meta">

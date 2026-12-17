@@ -1,0 +1,45 @@
+/*
+ * A photo inside an orb (PhotoFill). The silk beside it is pre-refracted and keeps the content box at
+ * the orb's size, so the photo carries its own lens: a box 124% of the orb (as LensFilter expects),
+ * magnified 1.12x by default, or bent by the shared #orb-lens on hero orbs. The family stays on the
+ * rim as a tint: the glass reads as the same person with or without a face.
+ */
+.orb__content > .orb__photo {
+  position: absolute;
+  inset: -12%;
+  width: auto;
+  height: auto;
+  transform: scale(1.12);
+}
+
+.orb__photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the family's colour gathered toward the rim, never over the face */
+.orb__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* closest-side: 72% is the orb's rim once the box is magnified */
+  background: radial-gradient(circle closest-side, transparent 46%, color-mix(in oklab, var(--glow) 26%, transparent) 60%, color-mix(in oklab, var(--glow) 55%, transparent) 72%);
+  pointer-events: none;
+}
+
+.orb__content--lens > .orb__photo {
+  transform: none;
+  filter: url(#orb-lens);
+}
+
+/* hero orbs: the face shifts a little against the moving reflections, as the silk-less content does */
+.orb--tracking .orb__content > .orb__photo {
+  transform: translate(calc(var(--mx, 0) * -5%), calc(var(--my, 0) * -5%)) scale(1.12);
+}
+
+.orb--tracking .orb__content--lens > .orb__photo {
+  transform: translate(calc(var(--mx, 0) * -5%), calc(var(--my, 0) * -5%));
+}

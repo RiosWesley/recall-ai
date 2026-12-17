@@ -4,11 +4,12 @@
 //   2. phone: a direct chat whose contact was exported as a bare number, equal to this one;
 //   3. name: the chat (or its one other participant) has the contact's saved name, or the group's subject.
 // Two candidates with the same evidence is not a guess: the conversation becomes a new chat, since a
-// wrong merge mixes two people's messages and a separate chat only costs a duplicate.
+// wrong merge mixes two people's messages and a separate chat only costs a duplicate. The person can
+// then join it by hand (src/core/chats/merge.ts), which records the reason 'manual'.
 import type { Db } from '../db/open.ts'
 import { looksLikePhone, normName, samePhone } from './names.ts'
 
-export type MatchReason = 'mensagens' | 'telefone' | 'nome' | 'nova' | 'ambigua'
+export type MatchReason = 'mensagens' | 'telefone' | 'nome' | 'nova' | 'ambigua' | 'manual'
 
 export interface MatchTarget {
   jid: string

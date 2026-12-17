@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import type { UiJoinSuggestion, UiPerson } from '../../../../../shared/api.ts'
+import type { UiJoinSuggestion, UiMentioned, UiPerson } from '../../../../../shared/api.ts'
 import { useIpc } from '../../../data/useIpc'
 import { familyOf } from '../../../components/PersonOrb/PersonOrb'
 import { tone } from '../../../components/Orb/families'
@@ -15,6 +15,8 @@ import { RecentMessages } from './RecentMessages'
 import { MemoryList } from './MemoryList'
 import { SharedChats } from './SharedChats'
 import { JoinPicker } from './JoinPicker'
+import { MentionLinks, MentionQuestions, usePersonMentions } from '../mentions/PersonMentions'
+import { MentionedOwner } from '../mentions/MentionedOwner'
 import type { Actions, Decision } from '../actions'
 import './SheetKit.css'
 import './PersonSheet.css'
@@ -23,6 +25,8 @@ interface Props {
   personId: string
   people: Map<string, UiPerson>
   suggestions: UiJoinSuggestion[]
+  /** names only talked about, for linking one to this person by hand */
+  mentioned: UiMentioned[]
   decisions: Decision[]
   actions: Actions
   onClosed: () => void
@@ -41,9 +45,10 @@ const liquid = (personId: string): [string, string, string] => {
  * join leads, many facts get the stage, few facts let their latest words speak,
  * empty sections are never rendered.
  */
-export function PersonSheet({ personId, people, suggestions, decisions, actions, onClosed }: Props) {
+export function PersonSheet({ personId, people, suggestions, mentioned: names, decisions, actions, onClosed }: Props) {
   useSidePanel()
   const q = useIpc('people:get', [personId], ['data:changed'])
+  const mentions = usePersonMentions(personId)
   const detail = q.data
   const panel = useRef<HTMLElement>(null)
   const hero = useRef<HTMLDivElement>(null)
@@ -137,10 +142,13 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
         {pending.map(({ s, other }) => (
           <MergeCard key={`${s.keep}|${s.join}`} a={person} b={other} reason={s.reason} onJoin={() => actions.join(person, other)} onDismiss={() => actions.dismiss(person, other, s.pair)} />
         ))}
+        {!mentioned && <MentionQuestions person={person} data={mentions} people={people} actions={actions} />}
         {factCount < 2 && recent.length > 0 && <RecentMessages messages={recent} />}
         <FactList facts={facts} messages={messages} color={lineColor} person={person.name} />
         {events.length > 0 && <MemoryList events={events} family={family} />}
         {!mentioned && <SharedChats participants={participants} onSeparate={participants.length > 1 && !person.isSelf ? (id) => actions.separate(person, id) : undefined} />}
+        {mentioned && <MentionedOwner mentioned={person} people={people} actions={actions} />}
+        {!person.isSelf && !mentioned && <MentionLinks person={person} data={mentions} mentioned={names} actions={actions} />}
         {!person.isSelf && !mentioned && <JoinPicker person={person} people={[...people.values()]} onJoin={(other) => actions.join(person, other)} />}
       </div>
     </aside>

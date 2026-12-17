@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { LiquidOrb } from '../../../components/Orb/LiquidOrb'
-import { familyOf } from '../../../components/PersonOrb/PersonOrb'
+import { familyOf, photoOf } from '../../../components/PersonOrb/PersonOrb'
 import type { ChatInfo } from '../model/chats'
 import { useArriveAtCentre } from './opening'
 import './ReaderOpening.css'
@@ -13,7 +13,7 @@ export function ReaderOpening({ info }: { info: ChatInfo }) {
   return (
     <div className="ropening" role="status">
       <span className="ropening__orb" ref={orb}>
-        <LiquidOrb size={176} level={0.9} family={lead ? familyOf(lead) : 'noir'} running pour />
+        <LiquidOrb size={176} level={0.9} family={lead ? familyOf(lead) : 'noir'} photo={lead ? photoOf(lead) : null} running pour />
       </span>
       <p className="ropening__label">Abrindo {info.chat.name}</p>
     </div>

@@ -17,13 +17,17 @@ interface Props {
   suggestions: UiJoinSuggestion[]
   people: Map<string, UiPerson>
   mentioned: UiMentioned[]
+  /** mentioned names worth a question (Quem é quem) */
+  questions: number
+  reviewing: boolean
+  onReview: () => void
   selectedId?: string
   onOpenPerson: (personId: string) => void
   error: string | null
 }
 
 /** Left column: title, filters, the joins waiting for the user's decision and the people only talked about. */
-export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, total, suggestions, people, mentioned, selectedId, onOpenPerson, error }: Props) {
+export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, total, suggestions, people, mentioned, questions, reviewing, onReview, selectedId, onOpenPerson, error }: Props) {
   return (
     <aside className="pintro">
       <p className="t-label">
@@ -58,6 +62,17 @@ export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, tot
               </button>
             )
           })}
+        </section>
+      )}
+      {questions > 0 && (
+        <section className="pintro__review" aria-labelledby="pintro-who">
+          <h2 id="pintro-who" className="t-label">
+            Quem é quem
+          </h2>
+          <button type="button" className="pintro__merge" aria-current={reviewing} onClick={onReview}>
+            <span className="pintro__tally">{questions}</span>
+            <span>{questions === 1 ? 'Um nome citado pode ser alguém das suas conversas' : `${questions} nomes citados podem ser alguém das suas conversas`}</span>
+          </button>
         </section>
       )}
       {mentioned.length > 0 && (

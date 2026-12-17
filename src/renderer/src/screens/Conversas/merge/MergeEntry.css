@@ -1,0 +1,8 @@
+.mentry__text {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.mentry__open {
+  justify-self: start;
+}

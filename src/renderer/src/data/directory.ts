@@ -43,7 +43,8 @@ export async function loadDirectory() {
       const person = { ...p, isUser: p.isSelf, family: familyFor(p.personId) }
       personById.set(p.id, person)
       const whole = byPerson.get(p.personId)
-      byPerson.set(p.personId, whole ? { ...whole, messages: whole.messages + p.messages } : { ...person, id: p.personId })
+      // a person joined across chats shows the first photo any of their chats has
+      byPerson.set(p.personId, whole ? { ...whole, messages: whole.messages + p.messages, photo: whole.photo ?? p.photo } : { ...person, id: p.personId })
     }
   }
   people = [...byPerson.values()].sort((a, b) => b.messages - a.messages)

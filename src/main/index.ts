@@ -17,6 +17,7 @@ import { ensureSyncSchema } from '../core/sync/schema.ts'
 import { createSyncHandlers, type SyncHandlers } from './sync/syncService.ts'
 import { previewSync } from './sync/preview.ts'
 import { registerPhotoScheme, servePhotos } from './sync/photoScheme.ts'
+import { seedPreviewPhotos } from './sync/previewPhotos.ts'
 import { serveMedia } from './media/mediaScheme.ts'
 import { setMediaRoot } from '../core/media/store.ts'
 
@@ -95,6 +96,8 @@ app.whenReady().then(async () => {
     })
     syncHandlers = createSyncHandlers(sync)
   }
+  // development only: drawn profile pictures for a synthetic data folder (previewPhotos.ts)
+  if (process.env.RECALL_PREVIEW_PHOTOS && !app.isPackaged) seedPreviewPhotos(db, join(app.getPath('userData'), 'whatsapp', 'fotos'))
   servePhotos(join(app.getPath('userData'), 'whatsapp', 'fotos'))
   serveMedia()
 

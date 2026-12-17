@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import type { UiPerson } from '../../../../shared/api.ts'
+import type { UiMentionChoice, UiMentionLink, UiMentionQuestion, UiMentioned, UiPerson } from '../../../../shared/api.ts'
+import { mentionPlace } from './mentions/text'
 import { recall } from '../../data/bridge'
 import { chatName, personById } from '../../data/directory'
 import { errorText } from '../../data/useIpc'
@@ -20,6 +21,12 @@ export interface Actions {
   separate(person: UiPerson, participantId: string): void
   rename(person: UiPerson, name: string): void
   undo(d: Decision): void
+  /** answers who a mentioned name is; the note shows where `noteOn` says (a person id, or 'citacoes') */
+  answer(q: UiMentionQuestion, choice: UiMentionChoice, noteOn: string): void
+  /** a name only talked about is this person, in every chat where it is nobody known yet */
+  linkName(m: Pick<UiMentioned, 'id' | 'name'>, person: UiPerson): void
+  /** a mention that counted as this person does not any more */
+  unlink(link: UiMentionLink, person: UiPerson): void
 }
 
 let seq = 0
@@ -66,6 +73,27 @@ export function usePeopleActions() {
       },
       rename(person, name) {
         run(recall.invoke('people:name', person.id, name).then((id) => id !== person.id && navigate(`/pessoas/${id}`)))
+      },
+      answer(q, choice, noteOn) {
+        const where = `${q.name}, ${mentionPlace(q.chatId)},`
+        const who = choice.kind === 'mesma' ? q.candidates.find((c) => c.personId === choice.personId)?.name : null
+        const text = who ? `${where} agora conta como ${who}` : choice.kind === 'outra' ? `${where} fica como outra pessoa` : `${where} fica para depois`
+        run(recall.invoke('mentions:decide', [{ chatId: q.chatId, nameKey: q.nameKey }], choice).then((undo) => note({ personId: noteOn, text, revert: () => recall.invoke('mentions:undo', undo) })))
+      },
+      linkName(m, person) {
+        run(
+          recall.invoke('mentions:decide', [{ nameKey: m.id }], { kind: 'mesma', personId: person.id }).then((undo) => {
+            navigate(`/pessoas/${person.id}`)
+            note({ personId: person.id, text: `${m.name}, de quem as conversas falam, agora conta como ${person.name}`, revert: () => recall.invoke('mentions:undo', undo) })
+          }),
+        )
+      },
+      unlink(link, person) {
+        run(
+          recall.invoke('mentions:decide', [{ chatId: link.chatId, nameKey: link.nameKey }], { kind: 'outra', notPersonIds: [person.id] }).then((undo) =>
+            note({ personId: person.id, text: `${link.name}, ${mentionPlace(link.chatId)}, não conta mais como ${person.name}`, revert: () => recall.invoke('mentions:undo', undo) }),
+          ),
+        )
       },
       undo(d) {
         run(d.revert().then(() => setDecisions((all) => all.filter((x) => x.id !== d.id))))

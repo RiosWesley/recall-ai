@@ -9,6 +9,8 @@ import { PeopleHighlights } from './PeopleHighlights'
 import { PersonSheet } from './sheet/PersonSheet'
 import { usePeopleModel, periodLabels, type Filters } from './model'
 import { usePeopleActions } from './actions'
+import { MentionReview, REVIEW_ID } from './mentions/MentionReview'
+import { useIpc } from '../../data/useIpc'
 import './PessoasScreen.css'
 
 const ALL: Filters = { period: 'tudo', chatId: 'todas' }
@@ -26,8 +28,10 @@ export function PessoasScreen() {
   const [filters, setFilters] = useState<Filters>(ALL)
   const { model, error } = usePeopleModel(filters)
   const { decisions, actions, error: actionError } = usePeopleActions()
+  const review = useIpc('mentions:list', [], ['data:changed'])
 
-  const rawId = route.segments[1]
+  const reviewing = route.segments[1] === REVIEW_ID
+  const rawId = reviewing ? undefined : route.segments[1]
   // an id from before a join (a chat's participant) opens the person it is part of now
   const selectedId = rawId && model && !rawId.startsWith('n:') ? (model.people.has(rawId) ? rawId : [...model.people.values()].find((p) => p.participantIds.includes(rawId))?.id) : rawId
   const selected = selectedId ? model?.people.get(selectedId) : undefined
@@ -64,12 +68,15 @@ export function PessoasScreen() {
         suggestions={model.suggestions}
         people={model.people}
         mentioned={model.mentioned}
+        questions={review.data?.questions.length ?? 0}
+        reviewing={reviewing}
+        onReview={() => navigate(`/pessoas/${REVIEW_ID}`)}
         selectedId={selectedId}
         onOpenPerson={openPerson}
         error={actionError}
       />
       <div className="pessoas__stage">
-        <PeopleGraph model={model} selectedId={selected?.id} mergePairs={mergePairs} onSelect={select} rightInset={selected ? sheetInset() : 0} topInset={HIGHLIGHTS_INSET} bottomInset={DOCK_INSET} />
+        <PeopleGraph model={model} selectedId={selected?.id} mergePairs={mergePairs} onSelect={select} rightInset={selected || reviewing ? sheetInset() : 0} topInset={HIGHLIGHTS_INSET} bottomInset={DOCK_INSET} />
         <PeopleHighlights />
         {visible === 0 && model.total > 0 && (
           <div className="pessoas__empty" role="status">
@@ -81,8 +88,9 @@ export function PessoasScreen() {
         )}
       </div>
       {selectedId && (
-        <PersonSheet personId={selectedId} people={model.people} suggestions={model.suggestions} decisions={decisions} actions={actions} onClosed={closed} />
+        <PersonSheet personId={selectedId} people={model.people} suggestions={model.suggestions} mentioned={model.mentioned} decisions={decisions} actions={actions} onClosed={closed} />
       )}
+      {reviewing && <MentionReview people={model.people} decisions={decisions} actions={actions} onClosed={() => navigate('/pessoas')} />}
     </div>
   )
 }

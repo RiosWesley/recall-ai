@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { UiPerson } from '../../../../shared/api.ts'
 import { Orb } from '../../components/Orb/Orb'
-import { SignatureFill } from '../../components/Orb/SignatureFill'
+import { PhotoFill } from '../../components/Orb/PhotoFill'
 import { tone } from '../../components/Orb/families'
-import { familyOf } from '../../components/PersonOrb/PersonOrb'
+import { familyOf, photoOf } from '../../components/PersonOrb/PersonOrb'
 import { plural } from '../../lib/format'
 import { BOX, joins, slots } from './clusterLayout'
 import { ClusterFloor } from './ClusterFloor'
@@ -68,7 +68,7 @@ export function PeopleCluster({ people, selectedId, onSelect }: Props) {
             >
               <span className="cluster__drift" data-drift>
                 <Orb size={s.d} glow={tone(family, 2)} interactive style={{ '--s': 'var(--d)' } as CSSProperties}>
-                  <SignatureFill seed={p.id} family={family} />
+                  <PhotoFill src={p.photo ?? photoOf(p.id)} seed={p.id} family={family} />
                 </Orb>
               </span>
             </button>

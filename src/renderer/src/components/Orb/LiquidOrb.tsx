@@ -16,6 +16,8 @@ interface Props {
   pour?: boolean
   /** e.g. a fluid `--s`; `size` still picks the image resolution */
   style?: CSSProperties
+  /** a person's photo seen through the liquid (recall-photo://); a missing or broken one leaves the plain glass */
+  photo?: string | null
 }
 
 // four periods across 400 units, so sliding the layer by half its width loops seamlessly
@@ -36,7 +38,9 @@ const poured = new Set<string>()
  * it sloshes the surface on an underdamped spring. Plain content (no lens
  * filter), so the moving liquid never re-runs a displacement every frame.
  */
-export function LiquidOrb({ size, level, family, running = false, tracking = false, pour = false, style }: Props) {
+export function LiquidOrb({ size, level, family, running = false, tracking = false, pour = false, style, photo }: Props) {
+  const [failed, setFailed] = useState<string | null>(null)
+  const face = photo && photo !== failed ? photo : null
   const tilt = useRef<HTMLSpanElement>(null)
   const slosh = useSlosh(tilt)
   const id = `lq-${family}`
@@ -49,7 +53,8 @@ export function LiquidOrb({ size, level, family, running = false, tracking = fal
   return (
     <span className="lq-host" onPointerMove={slosh}>
       <Orb size={size} glow={tone(family, 2)} tracking={tracking} lens={false} style={style}>
-        <span className={`lq ${running ? 'is-running' : ''} ${settled ? 'is-settled' : ''}`} style={vars}>
+        <span className={`lq ${running ? 'is-running' : ''} ${settled ? 'is-settled' : ''} ${face ? 'has-photo' : ''}`} style={vars}>
+          {face && <img className="lq__photo" src={face} alt="" draggable={false} onError={() => setFailed(face)} />}
           <span className="lq__tilt" ref={tilt}>
             <span className="lq__rise">
               <svg className="lq__wave lq__wave--back" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden>

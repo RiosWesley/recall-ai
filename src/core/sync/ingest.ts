@@ -33,6 +33,14 @@ export const comparable = (s: string) =>
     .replace(/\r\n?/g, '\n')
     .trim()
 
+/**
+ * Two messages of the same minute and sender are one when they are of the same kind and, for text
+ * and system lines, say the same thing. Media and deleted messages are described differently by each export and by
+ * WhatsApp, so the kind is all there is to compare. Used by the sync and by merging chats by hand.
+ */
+export const sameMessage = (a: { kind: string; body: string }, b: { kind: string; body: string }) =>
+  a.kind === b.kind && (a.kind === 'media' || a.kind === 'deleted' || comparable(a.body) === comparable(b.body))
+
 export const SYNC_FILE_NAME = 'WhatsApp (sincronização)'
 export const SYNC_FORMAT = 'whatsapp-web'
 
@@ -70,8 +78,7 @@ export function createIngester(db: Db, deps: IngestDeps) {
 
   function alreadyImported(chatId: number, at: string, participantId: number, m: SyncMessage): number | null {
     const rows = sameMinute.all(chatId, at, participantId) as { id: number; kind: string; body: string }[]
-    const body = comparable(m.body)
-    const hit = rows.find((r) => r.kind === m.kind && (m.kind !== 'text' || comparable(r.body) === body))
+    const hit = rows.find((r) => sameMessage(r, m))
     return hit?.id ?? null
   }
 

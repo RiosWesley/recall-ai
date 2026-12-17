@@ -5,6 +5,7 @@ import { formatDate } from '../../../lib/format'
 import type { ReaderInfo } from '../model/chats'
 import { PanelSection } from './PanelSection'
 import { ImportStatus } from './ImportStatus'
+import { MergeEntry } from '../merge/MergeEntry'
 import './ChatOverview.css'
 
 interface Props {
@@ -68,6 +69,7 @@ export function ChatOverview({ info, onSelect }: Props) {
         </PanelSection>
       )}
       <ImportStatus info={info} />
+      <MergeEntry chat={info.chat} />
     </>
   )
 }

@@ -306,6 +306,68 @@ export interface Api {
   'sync:now'(): void
   /** logs this computer out of WhatsApp and deletes the credentials; messages stay */
   'sync:disconnect'(): void
+  /** mentions whose owner is worth a question; with a person id, the ones about them and the mentions that count as them */
+  'mentions:list'(personId?: string): UiMentionReview
+  /** answers who mentioned names are; returns how to undo it */
+  'mentions:decide'(refs: UiMentionRef[], choice: UiMentionChoice): UiMentionUndo
+  'mentions:undo'(undo: UiMentionUndo): void
+  /** what merging `from` into `into` would do; throws when they cannot be one conversation */
+  'chats:mergePlan'(from: string, into: string): UiMergePlan
+  /** merges `from` into `into` (it stops existing) and reads `into` again */
+  'chats:merge'(from: string, into: string): UiMergePlan
+}
+
+/** One mentioned name in one chat. `nameKey` 'n:<key>' with no chat means every chat where it counts as nobody known. */
+export interface UiMentionRef {
+  chatId?: string
+  nameKey: string
+}
+
+export interface UiMentionQuestion {
+  chatId: string
+  nameKey: string
+  name: string
+  /** varias: more than one person could be it; parte-do-nome: matches part of someone's name; automatica: linked on its own by a first name */
+  reason: 'varias' | 'parte-do-nome' | 'automatica'
+  /** person ids, most present first */
+  candidates: { personId: string; name: string; exact: boolean }[]
+  /** who it counts as now */
+  linked: string | null
+  /** 'nao-sei' when asked before and left open */
+  answer: 'nao-sei' | 'outra' | null
+  /** facts and events that hang on the answer */
+  stake: number
+  messageIds: string[]
+}
+
+export interface UiMentionLink {
+  chatId: string
+  nameKey: string
+  name: string
+  facts: number
+  how: 'decidida' | 'automatica'
+}
+
+export interface UiMentionReview {
+  questions: UiMentionQuestion[]
+  links: UiMentionLink[]
+  /** the evidence messages the questions cite */
+  messages: UiMessage[]
+}
+
+export type UiMentionChoice = { kind: 'mesma'; personId: string } | { kind: 'outra'; notPersonIds: string[] } | { kind: 'nao-sei' }
+
+export interface UiMentionUndo {
+  rows: { chatId: number; nameKey: string; before: { chatId: number; nameKey: string; answer: 'mesma' | 'outra' | 'nao-sei'; participantId: number | null; rejected: number[] } | null }[]
+}
+
+export interface UiMergePlan {
+  from: { id: string; name: string; messages: number }
+  into: { id: string; name: string; messages: number }
+  /** messages that come in */
+  moved: number
+  /** messages already there, kept once */
+  duplicates: number
 }
 
 export type UiSyncPhase = 'desligado' | 'qr' | 'conectando' | 'conectado' | 'erro'
@@ -334,7 +396,7 @@ export interface UiSyncStatus {
 }
 
 /** How a WhatsApp conversation merges into Recall: by recent messages, phone, name, as a new chat, or new because two chats looked the same. */
-export type UiSyncMatch = 'mensagens' | 'telefone' | 'nome' | 'nova' | 'ambigua'
+export type UiSyncMatch = 'mensagens' | 'telefone' | 'nome' | 'nova' | 'ambigua' | 'manual'
 
 export interface UiSyncChat {
   jid: string
