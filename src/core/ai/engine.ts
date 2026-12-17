@@ -13,6 +13,8 @@ export interface AiEngine {
   embed(texts: string[], kind: 'query' | 'document', purpose: Purpose): Promise<Float32Array[]>
   /** JSON that the caller still validates; never trust its shape */
   generateStructured(req: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' | 'perfil' }): Promise<unknown>
+  /** how many calls of this kind to keep in flight at once; jobs use 4 when absent */
+  parallel?(purpose: 'resumo' | 'extracao' | 'perfil'): number
   /** streams the answer text (purpose 'resposta') */
   answerStream(req: { system: string; prompt: string }): AsyncIterable<string>
 }

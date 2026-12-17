@@ -41,7 +41,7 @@ export class LocalHost {
   async lease(model: LocalModel): Promise<{ base: string; release: () => void }> {
     if (this.closed) throw new EngineError('O motor local foi desligado.', 'other')
     if (model.role === 'embed') {
-      if (this.embedServer?.model.id !== model.id) {
+      if (this.embedServer?.model.file !== model.file) {
         await this.embedServer?.stop()
         this.embedServer = new LlamaServer(this.need(), model, this.opts)
       }
@@ -49,7 +49,8 @@ export class LocalHost {
     }
     for (;;) {
       if (this.swap) await this.swap
-      else if (this.chatServer?.model.id === model.id) break
+      // variants of one model (thinking or not) are the same file and the same server
+      else if (this.chatServer?.model.file === model.file) break
       else if (this.inFlight > 0) await new Promise<void>((ok) => this.drained.push(ok))
       else this.swap = this.replace(model).finally(() => (this.swap = null))
     }

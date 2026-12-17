@@ -210,5 +210,5 @@ export async function profile({ db, engine, progress, shouldStop }: JobContext) 
       progress(++done, list.length)
     }
   }
-  await Promise.all(Array.from({ length: 4 }, worker))
+  await Promise.all(Array.from({ length: engine.parallel?.('perfil') ?? 4 }, worker))
 }

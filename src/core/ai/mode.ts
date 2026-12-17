@@ -23,11 +23,11 @@ export function saveEngineMode(db: Db, mode: EngineMode) {
 }
 
 /** The local models of the 'local' mode. */
-export const LOCAL_MODELS: LocalChoice = { answer: 'qwen3.5-4b', extract: 'qwen3.5-4b', enrich: 'qwen3.5-4b', embed: 'embeddinggemma-300m' }
+export const LOCAL_MODELS: LocalChoice = { answer: 'gemma-4-e4b', extract: 'gemma-4-e4b-thinking', enrich: 'gemma-4-e4b-thinking', embed: 'embeddinggemma-300m' }
 
 /** The 'misto' mode: what runs where, and the local models it uses. */
 export const MIXED: { routing: Routing; local: LocalChoice } = {
-  routing: { resumo: 'local', extracao: 'nuvem', perfil: 'nuvem', resposta: 'nuvem', embed: 'nuvem' },
+  routing: { resumo: 'nuvem', extracao: 'nuvem', perfil: 'nuvem', resposta: 'nuvem', embed: 'local' },
   local: LOCAL_MODELS,
 }
 

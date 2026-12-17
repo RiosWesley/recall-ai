@@ -78,6 +78,9 @@ export function createLocalEngine(host: LocalHost, choice: LocalChoice, record?:
   }
 
   return {
+    // as many as the server has slots: more would only queue there
+    parallel: (purpose) => (purpose === 'resumo' ? m.enrich : m.extract).parallel,
+
     models: { answer: storedModelId(m.answer), extract: storedModelId(m.extract), enrich: storedModelId(m.enrich), embed: storedModelId(m.embed), embedDims: m.embed.dims },
 
     async embed(texts, kind, purpose) {

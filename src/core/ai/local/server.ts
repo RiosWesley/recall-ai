@@ -36,9 +36,8 @@ export function serverArgs(model: LocalModel, file: string, port: number): strin
   if (model.role === 'embed')
     // an embedding input is processed in one physical batch, so the batch must hold the longest input
     return [...common, '--embeddings', '--ctx-size', String(model.ctxPerSlot * model.parallel), '--batch-size', String(model.ctxPerSlot), '--ubatch-size', String(model.ctxPerSlot)]
-  // a model that thinks by default (Gemma 4) would spend the output room on it: off unless asked for
-  const thinking = model.thinking ? [] : ['--reasoning-budget', '0']
-  return [...common, '--ctx-size', String(model.ctxPerSlot * model.parallel), '--jinja', '--flash-attn', 'on', ...thinking, ...(model.kvCache ? ['--cache-type-k', model.kvCache, '--cache-type-v', model.kvCache] : [])]
+  // thinking is turned on or off per request (templateKwargs), so both variants of a model share one server
+  return [...common, '--ctx-size', String(model.ctxPerSlot * model.parallel), '--jinja', '--flash-attn', 'on']
 }
 
 // ---- processes left behind by an app that was killed: found by pid file, stopped on the next start

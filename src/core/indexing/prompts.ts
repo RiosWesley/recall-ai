@@ -56,15 +56,3 @@ export const mergeSummarySystem = `Você recebe resumos parciais, em ordem, de u
 - Não invente nada que não esteja nos resumos parciais e não descreva a conversa ("conversaram sobre"); conte o que houve.
 - Em "message_ids", copie dos resumos parciais os ids que sustentam o que você manteve.`
 
-/** Triage before the careful (cloud) reading: is there anything in the piece worth remembering? */
-export const triageSystem = `Você faz a triagem de um trecho de conversa de WhatsApp antes de uma leitura cuidadosa, que custa caro. Diga se o trecho tem algo que valha lembrar meses depois sobre a vida de alguém.
-${READING}
-Vale: trabalho, estágio, estudo, notas, provas, concursos, dinheiro (valores pagos, recebidos, combinados), saúde, relacionamento, família, moradia, compras importantes, projetos, planos e decisões, contatos, aniversários, e acontecimentos com dia marcado (entrevista, prova, viagem, mudança, consulta, entrega, reunião, evento).
-Não vale: só piadas, memes, figurinhas, conversa fiada, jogos, notícias sem ligação com ninguém da conversa e combinados do dia (onde almoçar, a que horas chega).
-"vale": 0 = nada que valha lembrar; 1 = talvez, só miudezas; 2 = sim, há algo útil; 3 = sim, há algo marcante. Na dúvida entre dois valores, escolha o maior.`
-
-export const triageSchema = {
-  type: 'object',
-  properties: { vale: { type: 'integer', enum: [0, 1, 2, 3] } },
-  required: ['vale'],
-}

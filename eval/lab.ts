@@ -5,14 +5,14 @@
 //   node eval/lab.ts ask   --data <dir> --questions <file.json: string[]> --out <file.json>
 // Needs GEMINI_API_KEY for build and ask, unless --mode local. The output holds private text: keep it out of the repo.
 // Engine choice (build and ask): --mode nuvem|misto|local (default nuvem), --local-model <id> (every local
-// chat call), --route resumo=local,extracao=nuvem,... (misto only), --tier flex (cloud background calls).
+// chat call), --local-answer <id>, --local-embed <id>, --route resumo=local,extracao=nuvem,... (misto only), --tier flex (cloud background calls).
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { openDb } from '../src/core/db/open.ts'
 import { commitImport, loadExport } from '../src/core/import/importer.ts'
 import { listJobs, recover, retry } from '../src/core/jobs/queue.ts'
 import { JobRunner } from '../src/core/jobs/runner.ts'
-import { enqueueForChat, handlers } from '../src/core/indexing/handlers.ts'
+import { enqueueForChat, ensureEmbeddings, handlers } from '../src/core/indexing/handlers.ts'
 import { INDEX_VERSION } from '../src/core/indexing/versions.ts'
 import { chatMessages, promptLine } from '../src/core/indexing/messages.ts'
 import { createGemini } from '../src/core/ai/gemini.ts'
@@ -46,7 +46,7 @@ const models = { ...GEMINI, extract: arg('extract-model') ?? GEMINI.extract, enr
 const mode = (arg('mode') ?? 'nuvem') as EngineMode
 if (!ENGINE_MODES.includes(mode)) fail(`--mode: ${ENGINE_MODES.join(' | ')}`)
 const localModel = arg('local-model')
-const localChoice = { ...LOCAL_MODELS, ...(localModel ? { answer: localModel, extract: localModel, enrich: localModel } : {}), ...(arg('local-embed') ? { embed: arg('local-embed')! } : {}) }
+const localChoice = { ...LOCAL_MODELS, ...(localModel ? { answer: localModel, extract: localModel, enrich: localModel } : {}), ...(arg('local-embed') ? { embed: arg('local-embed')! } : {}), ...(arg('local-answer') ? { answer: arg('local-answer')! } : {}) }
 const routing: Routing = { ...MIXED.routing, ...Object.fromEntries((arg('route') ?? '').split(',').filter(Boolean).map((kv) => kv.split('=') as [keyof Routing, Route])) }
 let host: LocalHost | null = null
 const cloud = (tier?: 'flex') => createGemini(process.env.GEMINI_API_KEY ?? fail('GEMINI_API_KEY is not set'), usageRecorder(db), models, { tier })
@@ -77,6 +77,8 @@ async function build() {
   for (const j of listJobs(db)) if (j.status === 'failed') retry(db, j.id)
   const t0 = Date.now()
   const e = engine()
+  // as the app does on start: vectors of the current embedding model for everything
+  ensureEmbeddings(db, e)
   // with timing per kind of job, to report speed
   const secs: Record<string, number> = {}
   const timed = Object.fromEntries(

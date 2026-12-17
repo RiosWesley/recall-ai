@@ -66,8 +66,6 @@ export interface LocalModel extends RemoteFile {
   templateKwargs?: Record<string, unknown>
   /** reasons before answering: needs room for the thinking on top of the answer */
   thinking?: boolean
-  /** KV cache type when f16 would not fit (full-attention models with many slots) */
-  kvCache?: 'q8_0'
 }
 
 const hf = (repo: string, file: string, size: number, sha256: string): RemoteFile & { file: string } => ({
@@ -77,56 +75,18 @@ const hf = (repo: string, file: string, size: number, sha256: string): RemoteFil
   url: `https://huggingface.co/${repo}/resolve/main/${file}`,
 })
 
+// Measured with eval/score.ts against the Gemini baseline (docs/motor-local.md). Rejected there:
+// LFM2.5 1.2B and 8B-A1B, Qwen3.5 4B (with and without thinking). Gemma 4 E4B is one file; the
+// two entries only turn its thinking on or off, and share one server.
 export const MODELS: LocalModel[] = [
-  {
-    id: 'lfm2.5-1.2b-instruct',
-    label: 'LFM2.5 1.2B Instruct',
-    role: 'chat',
-    ctxPerSlot: 32768,
-    parallel: 4,
-    ...hf('LiquidAI/LFM2.5-1.2B-Instruct-GGUF', 'LFM2.5-1.2B-Instruct-Q4_K_M.gguf', 730895168, 'b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5'),
-  },
-  {
-    id: 'qwen3.5-4b',
-    label: 'Qwen3.5 4B',
-    role: 'chat',
-    ctxPerSlot: 32768,
-    parallel: 4,
-    templateKwargs: { enable_thinking: false },
-    ...hf('unsloth/Qwen3.5-4B-GGUF', 'Qwen3.5-4B-Q4_K_M.gguf', 2740937888, '00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'),
-  },
-  {
-    id: 'qwen3.5-4b-thinking',
-    label: 'Qwen3.5 4B (pensando)',
-    role: 'chat',
-    ctxPerSlot: 32768,
-    parallel: 4,
-    templateKwargs: { enable_thinking: true },
-    thinking: true,
-    ...hf('unsloth/Qwen3.5-4B-GGUF', 'Qwen3.5-4B-Q4_K_M.gguf', 2740937888, '00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'),
-  },
-  {
-    id: 'qwen3-4b-instruct-2507',
-    label: 'Qwen3 4B Instruct 2507',
-    role: 'chat',
-    ctxPerSlot: 12288,
-    parallel: 4,
-    ...hf('unsloth/Qwen3-4B-Instruct-2507-GGUF', 'Qwen3-4B-Instruct-2507-Q4_K_M.gguf', 2497281120, '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597'),
-  },
-  {
-    id: 'lfm2.5-8b-a1b',
-    label: 'LFM2.5 8B A1B',
-    role: 'chat',
-    ctxPerSlot: 16384,
-    parallel: 4,
-    ...hf('LiquidAI/LFM2.5-8B-A1B-GGUF', 'LFM2.5-8B-A1B-Q4_K_M.gguf', 5155564768, '4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0'),
-  },
   {
     id: 'gemma-4-e4b',
     label: 'Gemma 4 E4B',
     role: 'chat',
     ctxPerSlot: 32768,
     parallel: 4,
+    // Gemma 4 thinks by default when there is a system prompt
+    templateKwargs: { enable_thinking: false },
     ...hf('unsloth/gemma-4-E4B-it-GGUF', 'gemma-4-E4B-it-Q4_K_M.gguf', 4977171584, '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87'),
   },
   {
@@ -135,6 +95,7 @@ export const MODELS: LocalModel[] = [
     role: 'chat',
     ctxPerSlot: 32768,
     parallel: 4,
+    templateKwargs: { enable_thinking: true },
     thinking: true,
     ...hf('unsloth/gemma-4-E4B-it-GGUF', 'gemma-4-E4B-it-Q4_K_M.gguf', 4977171584, '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87'),
   },

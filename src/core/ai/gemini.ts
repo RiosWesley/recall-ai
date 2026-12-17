@@ -49,6 +49,11 @@ export function createGemini(apiKey: string, record?: Recorder, models: Models =
 /** Flex is best effort: a busy moment is waited out for longer before the job is told. */
 const FLEX_WAITS = [15_000, 60_000, 180_000, 300_000]
 const FLEX_TIMEOUT_MS = 15 * 60_000
+/**
+ * A Flex call waits minutes in Google's queue (measured: about 5 min each), so throughput comes from
+ * keeping many in flight; they count against the ordinary rate limit only.
+ */
+const FLEX_PARALLEL = 24
 
 /** A busy or flaky moment is retried a few times before the job is told. */
 async function patiently<T>(call: () => Promise<T>, waits = [2000, 8000, 20000]): Promise<T> {
@@ -77,6 +82,8 @@ export function geminiOver(ai: GoogleGenAI, record?: Recorder, GEMINI: Models = 
 
   return {
     models: GEMINI,
+
+    parallel: () => (tier === 'flex' ? FLEX_PARALLEL : 4),
 
     async embed(texts, kind, purpose) {
       try {

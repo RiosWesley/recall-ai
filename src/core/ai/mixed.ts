@@ -25,6 +25,7 @@ export function mixedEngine(engines: Record<Route, AiEngine>, routing: Routing):
     },
     embed: (texts, kind, purpose) => by('embed').embed(texts, kind, purpose),
     generateStructured: (req) => by(req.purpose).generateStructured(req),
+    parallel: (purpose) => by(purpose).parallel?.(purpose) ?? 4,
     answerStream: (req) => by('resposta').answerStream(req),
   }
 }

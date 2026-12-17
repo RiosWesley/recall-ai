@@ -165,7 +165,8 @@ async function summarize(chatId: number, { db, engine, progress, shouldStop }: J
   const steps = pieces.length + merges.length
   let done = 0
 
-  await pool(pieces, PARALLEL, shouldStop, async (w) => {
+  const width = e.parallel?.('resumo') ?? PARALLEL
+  await pool(pieces, width, shouldStop, async (w) => {
     const input = inputOf(w.rows, reader)
     if (existing.get(chatId, w.key, v) !== input) {
       const out = await e.generateStructured({ system, prompt: `Conversa "${name}".\n\n${windowText(w.rows)}`, schema: summarySchema, purpose: 'resumo' })
@@ -176,7 +177,7 @@ async function summarize(chatId: number, { db, engine, progress, shouldStop }: J
   })
   if (shouldStop()) return
 
-  await pool(merges, PARALLEL, shouldStop, async ([month, list]) => {
+  await pool(merges, width, shouldStop, async ([month, list]) => {
     const parts = list.map((w) => stored.get(chatId, w.key, v) as { text: string; source_message_ids: string })
     const input = sha1(list.map((w) => inputOf(w.rows, reader)).join(','))
     if (existing.get(chatId, month, v) !== input) {
@@ -210,7 +211,7 @@ async function extract(chatId: number, { db, engine, progress, shouldStop }: Job
   const event = db.prepare('INSERT INTO events (chat_id, period, version, model, date, title, summary, people, importance, source_message_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
   let done = 0
 
-  await pool(pieces, PARALLEL, shouldStop, async (w) => {
+  await pool(pieces, e.parallel?.('extracao') ?? PARALLEL, shouldStop, async (w) => {
     const input = inputOf(w.rows, reader)
     if (ran.get(chatId, w.key, v) !== input) {
       const out = await e.generateStructured({ system, prompt: extractPrompt(name, [...participants.keys()], windowText(w.rows)), schema: extractSchema, purpose: 'extracao' })
