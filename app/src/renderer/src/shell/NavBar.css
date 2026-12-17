@@ -45,6 +45,7 @@
   white-space: nowrap;
   transition:
     color var(--dur-hover) var(--ease-hover),
+    background var(--dur-hover) var(--ease-hover),
     transform var(--dur-press) var(--ease-out);
 }
 
@@ -89,10 +90,10 @@
   grid-template-columns: 1fr 68px 1fr;
 }
 
-/* hover darkens the word or the icon only: the glass under it stays as it is */
 @media (hover: hover) and (pointer: fine) {
   .navbar__group a:hover {
     color: var(--ink);
+    background: var(--wash);
   }
 }
 

@@ -83,12 +83,6 @@
   transition-duration: var(--dur-press);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cluster__orb:hover .orb__gloss {
-    opacity: 1;
-  }
-}
-
 /* keyboard focus keeps a visible ring, clear of the swollen glass */
 .cluster__orb:focus-visible {
   outline: none;
