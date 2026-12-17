@@ -52,3 +52,22 @@ test('chats that cannot be one conversation are refused', () => {
   assert.throws(() => mergeChats(db, g.chatId, a.chatId), /grupo/)
   assert.throws(() => mergeChats(db, a.chatId, a.chatId))
 })
+
+test('two chats that each had a WhatsApp conversation merge once one of them is no longer kept in sync', () => {
+  const db = openDb(':memory:')
+  ensureSyncSchema(db)
+  const a = commitImport(db, exported('Ana', ['01/03/2024 10:00 - Marina: oi', '01/03/2024 10:01 - Ana: oi']), { selfName: 'Marina' })
+  const b = commitImport(db, exported('Ana Souza', ['01/03/2024 10:00 - Marina: oi', '01/03/2024 10:02 - Ana Souza: tudo?']), { selfName: 'Marina' })
+  const link = db.prepare("INSERT INTO sync_chats (jid, kind, selected, chat_id, match_reason) VALUES (?, 'direct', ?, ?, 'nova')")
+  link.run('a@s.whatsapp.net', 1, a.chatId)
+  link.run('b@s.whatsapp.net', 1, b.chatId)
+  assert.throws(() => mergeChats(db, b.chatId, a.chatId), /WhatsApp/)
+
+  // the person turns off the newer one, as the refusal asks
+  db.prepare("UPDATE sync_chats SET selected = 0 WHERE jid = 'b@s.whatsapp.net'").run()
+  mergeChats(db, b.chatId, a.chatId)
+  assert.deepEqual(db.prepare('SELECT jid, chat_id, match_reason FROM sync_chats ORDER BY jid').all(), [
+    { jid: 'a@s.whatsapp.net', chat_id: a.chatId, match_reason: 'nova' },
+    { jid: 'b@s.whatsapp.net', chat_id: null, match_reason: null },
+  ])
+})

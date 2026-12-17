@@ -50,7 +50,8 @@ function refuse(db: Db, fromId: number, intoId: number) {
   const from = chatOf(db, fromId)
   const into = chatOf(db, intoId)
   if (from.kind !== into.kind) throw new Error('Uma é grupo e a outra é conversa individual: não são a mesma conversa.')
-  if (hasSyncTables(db) && (db.prepare('SELECT count(*) FROM sync_chats WHERE chat_id IN (?, ?)').pluck().get(fromId, intoId) as number) > 1)
+  // a conversation no longer kept in sync still points at its chat; only two that are kept now clash
+  if (hasSyncTables(db) && (db.prepare('SELECT count(*) FROM sync_chats WHERE chat_id IN (?, ?) AND selected = 1').pluck().get(fromId, intoId) as number) > 1)
     throw new Error('As duas conversas recebem mensagens do WhatsApp: pare de manter uma delas em dia antes de juntar.')
   if (db.prepare("SELECT 1 FROM jobs WHERE chat_id IN (?, ?) AND status = 'running'").get(fromId, intoId))
     throw new Error('Uma das conversas está sendo processada agora. Tente de novo quando terminar ou pause em Processamento.')
@@ -201,6 +202,13 @@ export function mergeChats(db: Db, fromId: number, intoId: number): MergePlan {
     db.prepare('UPDATE OR IGNORE mention_links SET chat_id = ? WHERE chat_id = ?').run(intoId, fromId)
     db.prepare('DELETE FROM mention_links WHERE chat_id = ?').run(fromId)
     if (sync) {
+      // one WhatsApp conversation per chat: when both had one, the one not kept in sync lets go
+      // (the one of `from` when neither is) and decides again if it is ever chosen
+      const rows = db.prepare('SELECT jid, chat_id, selected FROM sync_chats WHERE chat_id IN (?, ?)').all(fromId, intoId) as { jid: string; chat_id: number; selected: number }[]
+      if (rows.length > 1) {
+        const stays = rows.find((r) => r.selected === 1) ?? rows.find((r) => r.chat_id === intoId)!
+        for (const r of rows) if (r !== stays) db.prepare('UPDATE sync_chats SET chat_id = NULL, match_reason = NULL WHERE jid = ?').run(r.jid)
+      }
       db.prepare("UPDATE sync_chats SET chat_id = ?, match_reason = 'manual' WHERE chat_id = ?").run(intoId, fromId)
       db.prepare('DELETE FROM sync_participants WHERE chat_id = ?').run(fromId)
     }
