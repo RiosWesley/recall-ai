@@ -81,7 +81,15 @@ npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas
 - `src/renderer`: as telas (cópia de `v2/src`, ligada ao IPC)
 - `eval`: gerador de dados, perguntas e medição; `lab.ts`, `score.ts` e `shots.mjs` para conversas reais
 
+## Estado
+
+A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, perguntar, pessoas, conversas, linha do tempo, processamento e ajustes funcionam e passaram pela revisão visual. O que não entrou está na lista abaixo.
+
 ## Fica para a v2
 
 - **Confirmar quem é a pessoa citada.** Hoje uma pessoa citada numa conversa ("o Rafael", dito na conversa com outra pessoa) é ligada sozinha a alguém das suas conversas quando o nome é exatamente o de uma única pessoa (`src/core/people/mentions.ts`), sem perguntar. Se duas pessoas têm o mesmo nome, a citação fica solta em "Citadas nas conversas" e não há como dizer de quem ela é. Falta: perguntar na importação ou em Pessoas ("o Rafael citado aqui é o Rafael desta conversa?"), guardar a resposta, permitir desfazer, e deixar ligar à mão uma pessoa citada a uma pessoa das conversas.
 - **Aparência em Ajustes.** A seção (movimento, densidade, fotos nos orbes) saiu da v1 porque as opções não eram salvas nem aplicadas. Para voltar: guardar a escolha, fazer "movimento reduzido" valer no app todo (hoje CSS e código leem só a preferência do Windows) e só oferecer densidade e fotos quando existirem de fato.
+- **Instalador.** Hoje o app só roda por `npm run dev` ou `npm start`; não há empacotamento para outra pessoa instalar.
+- **Fatos e bios mais uniformes.** Reprocessar com um prompt que padronize tamanho e tom (gasta chamadas do Gemini).
+- **Fotos nos orbes**, quando houver de onde tirá-las.
+- **Busca do topo com digitação direta**, em vez de abrir a paleta.
