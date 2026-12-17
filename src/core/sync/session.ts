@@ -24,23 +24,22 @@ export type SessionEvent =
  */
 export type CloseReason = 'qr-expirou' | 'saiu' | 'substituida' | 'recusada' | 'erro' | 'local'
 
-/** Socket calls that write or show you online. Replaced on the socket by ones that throw. */
-const WRITE_CALLS = [
-  'sendMessage', 'relayMessage', 'readMessages', 'sendReceipt', 'sendReceipts', 'sendPresenceUpdate', 'presenceSubscribe',
-  'chatModify', 'star', 'addChatLabel', 'removeChatLabel', 'addMessageLabel', 'removeMessageLabel',
-  'updateProfileStatus', 'updateProfileName', 'updateProfilePicture', 'removeProfilePicture', 'updateBlockStatus',
-  'groupCreate', 'groupLeave', 'groupUpdateSubject', 'groupUpdateDescription', 'groupParticipantsUpdate', 'groupSettingUpdate',
-  'groupInviteCode', 'groupRevokeInvite', 'groupAcceptInvite', 'groupToggleEphemeral', 'rejectCall', 'sendWAMBuffer',
-  'newsletterCreate', 'newsletterFollow', 'newsletterUnfollow', 'requestPairingCode',
-] as const
+/**
+ * The only socket calls Recall uses. Every other function on the socket (sending, receipts,
+ * presence, chat and profile changes, raw nodes and queries, media re-upload requests, and
+ * whatever a later version of the library adds) is replaced by one that throws: an allowlist,
+ * because a list of the calls that write is never complete. The library's own protocol traffic
+ * (delivery receipts marked inactive, key uploads, the "unavailable" presence) goes through its
+ * internal functions and is not affected.
+ */
+export const READ_CALLS = new Set(['connect', 'destroy', 'end', 'logout', 'groupFetchAllParticipating', 'profilePictureUrl'])
 
-function readOnly(sock: WASocket) {
+export function readOnly(sock: WASocket) {
   const target = sock as unknown as Record<string, unknown>
-  for (const name of WRITE_CALLS) {
-    if (typeof target[name] === 'function') {
-      target[name] = () => {
-        throw new Error(`Recall só lê o WhatsApp: "${name}" está desligado.`)
-      }
+  for (const name of Object.keys(target)) {
+    if (typeof target[name] !== 'function' || READ_CALLS.has(name)) continue
+    target[name] = () => {
+      throw new Error(`Recall só lê o WhatsApp: "${name}" está desligado.`)
     }
   }
 }
