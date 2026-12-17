@@ -23,7 +23,7 @@ function calls(dir: string) {
     const ok = list.filter((r) => r.usage)
     const sum = (f: (r: (typeof ok)[number]) => number) => ok.reduce((a, r) => a + f(r), 0)
     const providers = Object.fromEntries(
-      [...Map.groupBy(ok, (r) => r.usage!.provider ?? '?')].map(([p, l]) => [p, { calls: l.length, usd: +l.reduce((a, r) => a + (r.usage!.costUsd ?? 0), 0).toFixed(4) }]),
+      [...Map.groupBy(ok, (r) => r.usage!.provider ?? '?')].map(([p, l]) => [p, { calls: l.length, input: l.reduce((a, r) => a + r.usage!.input, 0), output: l.reduce((a, r) => a + r.usage!.output, 0), usd: +l.reduce((a, r) => a + (r.usage!.costUsd ?? 0), 0).toFixed(4), medianMs: median(l.map((r) => r.ms)) }]),
     )
     console.log(
       JSON.stringify({
@@ -34,6 +34,7 @@ function calls(dir: string) {
         input: sum((r) => r.usage!.input),
         output: sum((r) => r.usage!.output),
         reasoning: sum((r) => r.usage!.reasoning),
+        cachedInput: sum((r) => r.usage!.cached ?? 0),
         usd: +sum((r) => r.usage!.costUsd ?? 0).toFixed(4),
         unpriced: ok.filter((r) => r.usage!.costUsd === null).length,
         medianMs: median(list.map((r) => r.ms)),

@@ -25,6 +25,8 @@ export interface CallUsage {
   output: number
   /** thinking tokens, already inside `output` */
   reasoning: number
+  /** input tokens read from the provider's prompt cache, already inside `input` */
+  cached: number
   /** dollars charged to the key; null when the response had no cost */
   costUsd: number | null
 }
@@ -34,12 +36,13 @@ interface RawUsage {
   completion_tokens?: number
   cost?: number
   completion_tokens_details?: { reasoning_tokens?: number }
+  prompt_tokens_details?: { cached_tokens?: number }
 }
 
 export const usageOf = (u: RawUsage | undefined, provider: string | null): CallUsage | null =>
   u?.prompt_tokens === undefined
     ? null
-    : { provider, input: u.prompt_tokens, output: u.completion_tokens ?? 0, reasoning: u.completion_tokens_details?.reasoning_tokens ?? 0, costUsd: typeof u.cost === 'number' ? u.cost : null }
+    : { provider, input: u.prompt_tokens, output: u.completion_tokens ?? 0, reasoning: u.completion_tokens_details?.reasoning_tokens ?? 0, cached: u.prompt_tokens_details?.cached_tokens ?? 0, costUsd: typeof u.cost === 'number' ? u.cost : null }
 
 /**
  * Closes every object of the schema (no properties beyond the listed ones), as strict structured

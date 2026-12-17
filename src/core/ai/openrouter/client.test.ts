@@ -16,12 +16,12 @@ test('a stream yields the text across split chunks, skips keep-alives and keeps 
     ': OPENROUTER PROCESSING\n\n',
     'data: {"provider":"Prov","choices":[{"delta":{"content":"Olá"}}]}\n\ndata: {"choices":[{"del',
     'ta":{"content":", mundo"}}]}\n\n',
-    'data: {"provider":"Prov","choices":[{"delta":{"content":""}}],"usage":{"prompt_tokens":10,"completion_tokens":4,"cost":0.00002,"completion_tokens_details":{"reasoning_tokens":1}}}\n\n',
+    'data: {"provider":"Prov","choices":[{"delta":{"content":""}}],"usage":{"prompt_tokens":10,"completion_tokens":4,"cost":0.00002,"prompt_tokens_details":{"cached_tokens":6},"completion_tokens_details":{"reasoning_tokens":1}}}\n\n',
     'data: [DONE]\n\n',
   )
   for await (const piece of sseText(body, (u) => (usage = u))) out.push(piece)
   assert.equal(out.join(''), 'Olá, mundo')
-  assert.deepEqual(usage, { provider: 'Prov', input: 10, output: 4, reasoning: 1, costUsd: 0.00002 })
+  assert.deepEqual(usage, { provider: 'Prov', input: 10, output: 4, reasoning: 1, cached: 6, costUsd: 0.00002 })
 })
 
 test('a provider error inside a stream fails the call as retryable', async () => {
