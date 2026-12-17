@@ -70,9 +70,9 @@
 }
 
 .rhead__actions .btn[aria-pressed='true'] {
-  background: var(--ink);
+  background: var(--ctl-ink-bg);
   color: var(--paper);
-  box-shadow: none;
+  box-shadow: var(--ctl-ink-edge);
 }
 
 @media (max-width: 1240px) {

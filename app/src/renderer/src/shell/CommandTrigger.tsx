@@ -1,19 +1,22 @@
-import { Bead } from '../components/Bead/Bead'
+import { Icon } from '../components/Icon/Icon'
 import './CommandTrigger.css'
 
 /**
- * The Ctrl+K entry: one bead that morphs (view-transition "command") into the
- * palette input and results surface. Label sits beside the bead, never on it.
+ * The Ctrl+K entry, shaped as the search field it leads to: clicking it (or the shortcut)
+ * opens the palette, and the field morphs (view-transition "command") into the palette's input.
  */
 export function CommandTrigger({ hidden, onOpen }: { hidden: boolean; onOpen: () => void }) {
   return (
-    <div className="cmdtrigger">
-      <span className="cmdtrigger__bead" style={{ viewTransitionName: hidden ? 'none' : 'command', visibility: hidden ? 'hidden' : undefined }}>
-        <Bead icon="search" size={30} label="Buscar ou perguntar (Ctrl+K)" onClick={onOpen} />
-      </span>
-      <button type="button" className="cmdtrigger__hint" onClick={onOpen} tabIndex={-1} aria-hidden>
-        Buscar ou perguntar <kbd>Ctrl K</kbd>
-      </button>
-    </div>
+    <button
+      type="button"
+      className="cmdtrigger"
+      aria-label="Buscar ou perguntar (Ctrl+K)"
+      style={{ viewTransitionName: hidden ? 'none' : 'command', visibility: hidden ? 'hidden' : undefined }}
+      onClick={onOpen}
+    >
+      <Icon name="search" size={16} />
+      <span className="cmdtrigger__text">Buscar ou perguntar</span>
+      <kbd>Ctrl K</kbd>
+    </button>
   )
 }

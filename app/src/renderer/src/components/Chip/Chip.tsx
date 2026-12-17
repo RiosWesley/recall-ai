@@ -7,7 +7,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   count?: number
 }
 
-/** Flat, opaque filter/toggle chip. Never glass. */
+/** Filter/toggle chip: a small lit pill, ink when selected. */
 export function Chip({ selected = false, count, children, className = '', ...rest }: Props) {
   return (
     <button type="button" aria-pressed={selected} className={`chip ${selected ? 'is-selected' : ''} ${className}`} {...rest}>

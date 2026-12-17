@@ -8,8 +8,8 @@
   font-size: var(--fs-small);
   font-weight: var(--w-medium);
   color: var(--ink-2);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
   white-space: nowrap;
   transition:
     background var(--dur-hover) var(--ease-hover),
@@ -20,7 +20,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
-    background: var(--wash);
+    background: var(--ctl-bg-hover);
     color: var(--ink);
   }
 }
@@ -30,9 +30,9 @@
 }
 
 .chip.is-selected {
-  background: var(--ink);
+  background: var(--ctl-ink-bg);
   color: var(--paper);
-  box-shadow: none;
+  box-shadow: var(--ctl-ink-edge);
 }
 
 .chip:focus-visible {

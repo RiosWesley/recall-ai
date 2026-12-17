@@ -122,3 +122,19 @@ export function suggestQuestions(src: QuestionSources, limit = 4): string[] {
   ]
   return out.filter((q): q is string => Boolean(q)).slice(0, limit)
 }
+
+/** someone has "gone quiet" after this many days without a message */
+export const QUIET_DAYS = 45
+/** fewer messages than this is not a history that could go quiet */
+const QUIET_MIN_MESSAGES = 3
+
+/** People with a real history whose last message is at least `days` old, longest silence first. */
+export function goneQuiet<P extends Pick<UiPerson, 'messages' | 'last'>>(people: P[], today: string, days = QUIET_DAYS): P[] {
+  const now = noon(today)
+  return people
+    .filter((p) => p.messages >= QUIET_MIN_MESSAGES && p.last && (now - noon(p.last)) / DAY >= days)
+    .sort((a, b) => a.last!.localeCompare(b.last!))
+}
+
+/** The name to show: a contact saved only as a number takes the name the facts give it, when there is one. */
+export const displayName = (name: string, nameHint?: string | null) => (isPhone(name) && nameHint?.trim()) || name

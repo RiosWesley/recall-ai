@@ -1,27 +1,55 @@
+/* a search field in the title bar: frosted like the dock, with the shortcut at its end */
 .cmdtrigger {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-}
-
-.cmdtrigger__bead {
-  display: inline-grid;
-  border-radius: 50%;
-}
-
-.cmdtrigger__hint {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
+  width: clamp(240px, 30vw, 420px);
+  height: 32px;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  background: rgb(255 255 255 / 0.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 0 0 1px var(--line-strong);
   font-size: var(--fs-small);
   color: var(--ink-3);
-  -webkit-app-region: no-drag;
+  text-align: left;
+  cursor: text;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    box-shadow var(--dur-hover) var(--ease-hover);
+}
+
+.cmdtrigger svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.cmdtrigger__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdtrigger kbd {
+  flex: none;
+  background: rgb(255 255 255 / 0.6);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cmdtrigger__hint:hover {
-    color: var(--ink);
+  .cmdtrigger:hover {
+    background: rgb(255 255 255 / 0.72);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 0 0 1px rgb(19 20 22 / 0.26);
   }
+}
+
+.cmdtrigger:focus-visible {
+  border-radius: var(--r-sm);
 }
 
 kbd {

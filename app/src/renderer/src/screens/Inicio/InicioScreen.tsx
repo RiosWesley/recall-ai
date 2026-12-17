@@ -30,6 +30,7 @@ function InicioHome() {
   const timeline = useIpc('timeline:get', [], ['data:changed'])
   const imports = useIpc('import:history', [], ['data:changed'])
   const asked = useIpc('asked:list', [])
+  const home = useIpc('home:get', [today], ['data:changed'])
 
   const others = useMemo(() => all.data?.people.filter((p) => !p.isSelf) ?? [], [all.data])
   const remembered = useMemo(() => {
@@ -47,7 +48,10 @@ function InicioHome() {
   const pair = suggestion && { a: others.find((p) => p.id === suggestion.keep), b: others.find((p) => p.id === suggestion.join) }
   const day = capital(new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${today}T12:00:00`)))
   const run = imports.data?.[0]
-  const questions = asked.data?.slice(0, 3).map((a) => a.question) ?? []
+  const merge = pair?.a && pair.b ? { a: pair.a, b: pair.b } : undefined
+  // the last column holds three rows, like the others
+  const questions = asked.data?.slice(0, merge ? 2 : 3).map((a) => a.question) ?? []
+  const nameHints = useMemo(() => new Map(home.data?.about.map((a) => [a.personId, a.nameHint])), [home.data])
 
   return (
     <div className="inicio">
@@ -69,12 +73,14 @@ function InicioHome() {
         </section>
 
         <div className="inicio__band">
-          {run ? <RecentImport run={run} events={timeline.data?.events ?? []} /> : <div />}
-          <PeoplePulse lately={lately.data?.people.filter((p) => !p.isSelf) ?? []} all={others} />
-          <div className="inicio__side">
-            {pair?.a && pair.b && <PendingMerge a={pair.a} b={pair.b} more={(all.data?.suggestions.length ?? 1) - 1} />}
-            {questions.length > 0 && <SuggestedQuestions questions={questions} />}
-          </div>
+          <PeoplePulse lately={lately.data?.people.filter((p) => !p.isSelf) ?? []} all={others} nameHints={nameHints} />
+          {run && <RecentImport run={run} events={timeline.data?.events ?? []} />}
+          {(merge || questions.length > 0) && (
+            <div className="inicio__side">
+              {merge && <PendingMerge a={merge.a} b={merge.b} more={(all.data?.suggestions.length ?? 1) - 1} />}
+              {questions.length > 0 && <SuggestedQuestions questions={questions} />}
+            </div>
+          )}
         </div>
       </div>
     </div>

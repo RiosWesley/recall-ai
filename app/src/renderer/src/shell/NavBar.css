@@ -7,12 +7,12 @@
   z-index: 20;
   display: grid;
   /* equal sides, so the import bead is the exact centre of the pill and of the window */
-  grid-template-columns: 1fr 84px 1fr;
+  grid-template-columns: 1fr 68px 1fr;
   align-items: center;
   width: max-content;
   height: var(--dock-h);
   margin-inline: auto;
-  padding: 0 var(--sp-2);
+  padding: 0 6px;
   border-radius: var(--r-pill);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14));
   backdrop-filter: blur(18px) saturate(1.5);
@@ -26,9 +26,9 @@
 .navbar__group {
   display: flex;
   justify-content: space-evenly;
-  gap: var(--sp-1);
+  gap: 2px;
   margin: 0;
-  padding: 0 var(--sp-2);
+  padding: 0 2px;
   list-style: none;
 }
 
@@ -36,9 +36,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) 10px;
   border-radius: var(--r-pill);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: var(--w-medium);
   color: var(--ink-3);
   text-decoration: none;
@@ -49,32 +49,29 @@
     transform var(--dur-press) var(--ease-out);
 }
 
-/* words by default; with a side sheet open the dock shrinks to icons, each part sliding shut or open */
+/* an icon beside each word; with a side sheet open the words slide shut and the icons stay */
 .navbar__icon,
 .navbar__label {
   display: grid;
-  overflow: hidden;
-  transition:
-    max-width var(--dur-3) var(--ease-out),
-    opacity var(--dur-2) var(--ease-out);
 }
 
 .navbar__icon {
-  max-width: 0;
-  opacity: 0;
+  flex: none;
 }
 
 .navbar__label {
   max-width: 140px;
-}
-
-.navbar.is-compact .navbar__icon {
-  max-width: 18px;
-  opacity: 1;
+  margin-left: 6px;
+  overflow: hidden;
+  transition:
+    max-width var(--dur-3) var(--ease-out),
+    margin-left var(--dur-3) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
 }
 
 .navbar.is-compact .navbar__label {
   max-width: 0;
+  margin-left: 0;
   opacity: 0;
 }
 
@@ -87,7 +84,7 @@
 }
 
 .navbar.is-compact {
-  grid-template-columns: 1fr 68px 1fr;
+  grid-template-columns: 1fr 60px 1fr;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -133,14 +130,12 @@
   transform: scale(1.08);
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1100px) {
   .navbar__group {
-    padding: 0 var(--sp-2);
     gap: 0;
   }
 
   .navbar__group a {
-    padding: var(--sp-2) 10px;
-    font-size: 13px;
+    padding: var(--sp-2) 7px;
   }
 }

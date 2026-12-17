@@ -62,7 +62,7 @@ export function CommandPalette({ onClose, onCloseNow }: { onClose: () => void; o
     return () => {
       const back = previous && previous !== document.body && previous.isConnected ? previous : null
       // the bead is hidden until the close commits, so focus on the next frame
-      requestAnimationFrame(() => (back ?? document.querySelector<HTMLElement>('.cmdtrigger__bead button'))?.focus({ preventScroll: true }))
+      requestAnimationFrame(() => (back ?? document.querySelector<HTMLElement>('.cmdtrigger'))?.focus({ preventScroll: true }))
     }
   }, [])
   useEffect(() => setIndex(0), [q])

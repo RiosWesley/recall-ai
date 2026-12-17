@@ -5,25 +5,37 @@ import { setMorphOrigin } from '../../lib/flip'
 import { plural, shortName } from '../../lib/format'
 import { ago } from '../LinhaDoTempo/moments'
 import { navigate } from '../../router/useHashRoute'
-import './PeoplePulse.css'
+import { BandSection } from './BandSection'
+import { displayName, goneQuiet } from './model'
 
-function PersonRow({ people }: { people: { person: UiPerson; detail: string }[] }) {
+/** how many people each group holds */
+const SHOWN = 3
+
+interface Entry {
+  person: UiPerson
+  name: string
+  detail: string
+}
+
+function PersonRows({ people }: { people: Entry[] }) {
   return (
-    <ul className="pulse__row">
-      {people.map(({ person, detail }) => (
+    <ul className="brows">
+      {people.map(({ person, name, detail }) => (
         <li key={person.id}>
           <button
             type="button"
-            className="pulse__person"
-            aria-label={`${person.name}, ${detail}`}
+            className="brow"
+            title={name}
             onClick={(e) => {
               setMorphOrigin(person.id, e.currentTarget.querySelector('.orb'))
               navigate(`/pessoas/${person.id}`)
             }}
           >
-            <PersonOrb personId={person.id} size={44} interactive />
-            <span className="pulse__name">{shortName(person.name)}</span>
-            <span className="pulse__detail">{detail}</span>
+            <PersonOrb personId={person.id} size={40} interactive />
+            <span className="brow__text">
+              <span className="brow__main">{shortName(name)}</span>
+              <span className="brow__detail">{detail}</span>
+            </span>
           </button>
         </li>
       ))}
@@ -36,34 +48,32 @@ interface Props {
   lately: UiPerson[]
   /** everyone but you, all time */
   all: UiPerson[]
+  /** the name the facts give each person, by id: names a contact saved only as a number */
+  nameHints: Map<string, string | null>
 }
 
-/** Who is around lately and who has gone quiet, as orbs with plain words beneath. */
-export function PeoplePulse({ lately, all }: Props) {
+/** Who is around lately and who has really gone quiet. Each group is a column of the band and is left out when empty. */
+export function PeoplePulse({ lately, all, nameHints }: Props) {
+  const nameOf = (p: UiPerson) => displayName(p.name, nameHints.get(p.id))
   const active = lately
     .filter((p) => p.scoped > 0)
     .sort((a, b) => b.scoped - a.scoped)
-    .slice(0, 3)
-    .map((person) => ({ person, detail: plural(person.scoped, 'mensagem', 'mensagens') }))
-  // real history (3+ messages), longest silence first
-  const quiet = all
-    .filter((p) => p.messages >= 3 && p.last)
-    .sort((a, b) => a.last!.localeCompare(b.last!))
-    .slice(0, 3)
-    .map((person) => ({ person, detail: ago(person.last!, today) }))
+    .slice(0, SHOWN)
+    .map((person) => ({ person, name: nameOf(person), detail: plural(person.scoped, 'mensagem', 'mensagens') }))
+  const quiet = goneQuiet(all, today)
+    .slice(0, SHOWN)
+    .map((person) => ({ person, name: nameOf(person), detail: `Última mensagem ${ago(person.last!, today)}` }))
   return (
     <>
       {active.length > 0 && (
-        <section className="pulse">
-          <h2 className="t-label">Últimos 60 dias</h2>
-          <PersonRow people={active} />
-        </section>
+        <BandSection title="Por perto" note="Últimos 60 dias">
+          <PersonRows people={active} />
+        </BandSection>
       )}
       {quiet.length > 0 && (
-        <section className="pulse">
-          <h2 className="t-label">Sem notícias</h2>
-          <PersonRow people={quiet} />
-        </section>
+        <BandSection title="Sem notícias">
+          <PersonRows people={quiet} />
+        </BandSection>
       )}
     </>
   )

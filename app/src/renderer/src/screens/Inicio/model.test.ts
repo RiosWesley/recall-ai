@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { monthSeries, onThisDay, since, splitEvents, suggestQuestions, until } from './model.ts'
+import { displayName, goneQuiet, monthSeries, onThisDay, since, splitEvents, suggestQuestions, until } from './model.ts'
 
 const event = (id: string, date: string, messageIds: string[] = []) => ({ id, chatId: '1', date, title: `evento ${id}`, summary: '', messageIds, personIds: [], importance: 2 })
 
@@ -50,4 +50,19 @@ test('suggestQuestions never builds a question around a phone number or a missin
   const qs = suggestQuestions({ people: ['+55 71 9200-0000', 'Ana', 'Ana'], upcoming: [], past: [], groups: [] })
   assert.deepEqual(qs, ['O que Ana me contou por último?'])
   assert.deepEqual(suggestQuestions({ people: [], upcoming: [], past: [], groups: [] }), [])
+})
+
+test('goneQuiet keeps only real histories silent for the whole threshold, longest silence first', () => {
+  const person = (id: string, last: string | null, messages = 10) => ({ id, last, messages })
+  const quiet = goneQuiet(
+    [person('ontem', '2026-12-15T22:10:00'), person('44', '2026-11-02T08:00:00'), person('45', '2026-11-01T08:00:00'), person('ano', '2025-06-01T08:00:00'), person('pouco', '2025-01-01T08:00:00', 2), person('nunca', null)],
+    '2026-12-16',
+  )
+  assert.deepEqual(quiet.map((p) => p.id), ['ano', '45'])
+})
+
+test('displayName swaps a bare phone number for the inferred name and leaves real names alone', () => {
+  assert.equal(displayName('+55 71 9200-0000', 'Ana'), 'Ana')
+  assert.equal(displayName('+55 71 9200-0000', null), '+55 71 9200-0000')
+  assert.equal(displayName('Bia', 'Ana'), 'Bia')
 })

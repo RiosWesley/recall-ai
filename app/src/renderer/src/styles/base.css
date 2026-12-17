@@ -125,14 +125,15 @@ p {
   animation-duration: 120ms;
 }
 
-/* Flat buttons: ink pill for the main action, outlined for the alternative */
+/* Buttons: lit pills. Ink for the main action, pale glass for the alternative */
 .btn {
   height: 36px;
   padding: 0 var(--sp-4);
   border-radius: var(--r-pill);
   font-size: var(--fs-small);
   font-weight: var(--w-semibold);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
   transition:
     background var(--dur-hover) var(--ease-hover),
     transform var(--dur-press) var(--ease-out);
@@ -140,11 +141,11 @@ p {
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    background: var(--wash);
+    background: var(--ctl-bg-hover);
   }
 
   .btn--primary:hover {
-    background: #2a2c30;
+    background: var(--ctl-ink-bg-hover);
   }
 }
 
@@ -153,9 +154,9 @@ p {
 }
 
 .btn--primary {
-  background: var(--ink);
+  background: var(--ctl-ink-bg);
   color: var(--paper);
-  box-shadow: none;
+  box-shadow: var(--ctl-ink-edge);
 }
 
 .btn:focus-visible {

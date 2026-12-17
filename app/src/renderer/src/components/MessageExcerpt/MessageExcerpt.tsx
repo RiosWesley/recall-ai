@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { chatById, senderName, type Message } from '../../data/directory'
-import { PersonOrb } from '../PersonOrb/PersonOrb'
+import { familyOf, PersonOrb } from '../PersonOrb/PersonOrb'
+import { tone } from '../Orb/families'
 import { formatDateTime } from '../../lib/format'
 import './MessageExcerpt.css'
 
@@ -20,8 +21,10 @@ export function MessageExcerpt({ message, showChat = true }: Props) {
   const [open, setOpen] = useState(false)
   const long = message.text.length > LONG
   const text = long && !open ? `${message.text.slice(0, FOLDED).trimEnd()}…` : message.text
+  // the sender's orb colour, for surfaces that want to pick it up
+  const tint = { '--excerpt-tint': tone(familyOf(message.senderId), 2) } as CSSProperties
   return (
-    <figure className="excerpt">
+    <figure className="excerpt" style={tint}>
       <PersonOrb personId={message.senderId} size={28} />
       <div className="excerpt__main">
         <figcaption className="excerpt__meta">

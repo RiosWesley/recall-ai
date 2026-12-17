@@ -4,13 +4,15 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* no bar, as in the sheets: it would push the hero sideways whenever the band runs past the window */
+  scrollbar-width: none;
 }
 
 .inicio__inner {
   max-width: 1320px;
   margin: 0 auto;
-  /* the scroll end clears the "+" bead that rises out of the nav */
-  padding: var(--sp-2) var(--sp-7) var(--sp-4);
+  /* the scroll end clears the floating dock and the "+" bead that rises out of it */
+  padding: var(--sp-2) var(--sp-7) calc(var(--dock-clear) + var(--sp-4));
 }
 
 .inicio__hero {
@@ -42,19 +44,38 @@
   margin-bottom: var(--sp-3);
 }
 
+/* one shelf of frosted glass, the dock's kin: its columns are whatever there is to show, equal in width */
 .inicio__band {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
-  gap: var(--sp-7);
-  margin-top: var(--sp-3);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: var(--sp-4);
+  padding: var(--sp-5) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  box-shadow:
+    var(--glass-edge),
+    var(--sh-2);
+}
+
+.inicio__band:empty {
+  display: none;
+}
+
+.inicio__band > * {
+  padding-inline: var(--sp-5);
+}
+
+.inicio__band > * + * {
+  border-left: 1px solid var(--line);
 }
 
 .inicio__side {
   display: grid;
   align-content: start;
-  gap: var(--sp-5);
+  gap: var(--sp-4);
+  min-width: 0;
 }
 
 @media (max-width: 1240px) {
@@ -62,14 +83,7 @@
     padding-inline: var(--sp-6);
   }
 
-  /* four columns get cramped: news and decisions on top, people below */
-  .inicio__band {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--sp-5) var(--sp-6);
-  }
-
-  .inicio__side {
-    grid-column: 2;
-    grid-row: 1;
+  .inicio__band > * {
+    padding-inline: var(--sp-4);
   }
 }
