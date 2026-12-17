@@ -65,7 +65,7 @@ As mensagens importadas nunca mudam. Tudo o que vem delas é refeito por tarefas
 4. `profile` (uma tarefa para todas as conversas): lê os fatos de cada pessoa em ordem de tempo e marca os que um fato mais novo substituiu e os que só repetem outro; escreve um texto curto sobre quem é a pessoa hoje; sugere o nome de um contato salvo só pelo número. Fatos nunca são apagados: os substituídos aparecem em "Antes".
 5. Perguntar usa as anotações (fatos e acontecimentos mais próximos da pergunta, com data) junto com trechos das mensagens, e só mostra frases que citam mensagens.
 
-Os textos são escritos para quem exportou as conversas ("você"). Prompts em `src/core/indexing/prompts.ts` e `src/core/people/profile.ts`. Mudou um prompt: suba a versão e meça.
+Fatos, acontecimentos e bios seguem o padrão de `docs/fatos-e-bios.md` (terceira pessoa, com o nome, inclusive o de quem exportou): a extração usa o prompt medido e cada parte lida passa por uma padronização curta. Prompts em `src/core/indexing/prompts.ts`, `src/core/indexing/standardPrompts.ts` e `src/core/people/profile.ts`. Mudou um prompt: suba a versão e meça.
 
 Modelos (`src/core/ai/models.ts`): extração e perfis no `gemini-3.8-flash`, resumos no `gemini-3.5-flash-lite`. Medido em 3 conversas reais (17,7 mil mensagens): a extração no flash-lite achava cerca de metade do que o 3.8-flash acha.
 
@@ -99,8 +99,10 @@ A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, pergunt
 
 A v2 está completa, faltando conferir no mundo real o que não dá para testar aqui:
 
-- **Parear uma conta de verdade do WhatsApp.** A sincronização só foi vista com a conexão falsa (`RECALL_SYNC_PREVIEW`); falta parear, sincronizar e ver as fotos de perfil de uma conta real.
+- **Parear uma conta de verdade do WhatsApp.** A sincronização só foi vista com a conexão falsa (`RECALL_SYNC_PREVIEW`) e com mensagens simuladas; falta parear, sincronizar, ver as fotos de perfil e baixar áudios, fotos e vídeos de uma conta real, e ver o caso de um contato que aparece pelo número e pelo id de privacidade.
 - **Rodar o instalador.** O pacote foi conferido pelo `dist/win-unpacked` numa pasta de dados vazia; o instalador e o desinstalador em si (atalhos, a pergunta sobre os dados, instalar por cima) e o aviso do SmartScreen ainda não foram vistos numa máquina.
+- **Áudios de verdade no modo local.** A leitura local só foi medida com áudios de voz sintética, limpos (`docs/midia.md`).
+- **Nuvem e misto depois das últimas mudanças.** A verificação final (dados inventados, pasta nova, app empacotado) rodou só no modo local, sem nenhuma chamada ao Gemini. Ficaram sem rodar de ponta a ponta na nuvem e no misto: a padronização dos fatos logo depois da extração, o limite de memória da mídia enviada ao Gemini e a troca de modo com os vetores refeitos. A escolha do padrão vem de medidas anteriores nas conversas reais (`docs/fatos-e-bios.md`), não de uma medida nova.
 
 Já feito na v2:
 
