@@ -47,8 +47,11 @@ function noticesOf({ jobs, engine, bare, merge }: Props): Notice[] {
     out.push({
       key: 'key',
       mark: dot('stuck'),
-      title: bare ? 'Fatos, momentos e resumos ainda não foram extraídos' : 'Há conversas esperando a chave do Gemini',
-      detail: 'Sem a chave, o Recall guarda e busca as mensagens, mas não lê o que elas contam. Ela é informada em Ajustes.',
+      title: bare ? 'Fatos, momentos e resumos ainda não foram extraídos' : engine?.missing && engine.missing !== 'chave' ? 'Há conversas esperando o motor local' : 'Há conversas esperando a chave do Gemini',
+      detail:
+        engine?.missing && engine.missing !== 'chave'
+          ? 'Até o motor local ser baixado, o Recall guarda e busca as mensagens, mas não lê o que elas contam. O download fica em Ajustes.'
+          : 'Sem a chave, o Recall guarda e busca as mensagens, mas não lê o que elas contam. Ela é informada em Ajustes.',
       href: '#/ajustes',
       action: 'Abrir Ajustes',
     })

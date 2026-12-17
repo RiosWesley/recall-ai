@@ -15,7 +15,7 @@ interface Props {
 
 /** Why meaning search did not take part, when it did not. */
 const MEANING_OFF: Record<Exclude<Semantic, 'ok'>, string> = {
-  'sem-chave': 'só pelas palavras: sem chave do Gemini, a busca pelo significado está desligada',
+  'sem-chave': 'só pelas palavras: o motor de IA não está pronto (Ajustes), a busca pelo significado está desligada',
   'sem-indice': 'só pelas palavras: a busca pelo significado ainda está sendo preparada',
   erro: 'só pelas palavras: a busca pelo significado falhou agora',
 }

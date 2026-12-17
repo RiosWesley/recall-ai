@@ -24,12 +24,15 @@ export class JobRunner {
   private handlers: Record<JobKind, Handler>
   private getEngine: () => AiEngine | null
   private onChange: () => void
+  private waitReason: () => string
 
-  constructor(db: Db, handlers: Record<JobKind, Handler>, getEngine: () => AiEngine | null, onChange: () => void = () => {}) {
+  /** `waitReason` is what jobs that need the engine show while it cannot run (no key, local engine not installed). */
+  constructor(db: Db, handlers: Record<JobKind, Handler>, getEngine: () => AiEngine | null, onChange: () => void = () => {}, waitReason: () => string = () => NO_KEY) {
     this.db = db
     this.handlers = handlers
     this.getEngine = getEngine
     this.onChange = onChange
+    this.waitReason = waitReason
   }
 
   start() {
@@ -64,7 +67,7 @@ export class JobRunner {
 
   private async step(): Promise<boolean> {
     const engine = this.getEngine()
-    if (!engine && blockEngineJobs(this.db, NO_KEY).changes) this.onChange()
+    if (!engine && blockEngineJobs(this.db, this.waitReason()).changes) this.onChange()
     const job = claimNext(this.db, !!engine)
     if (!job) return false
     this.onChange()

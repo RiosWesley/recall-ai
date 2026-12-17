@@ -4,6 +4,7 @@ import { useIpc } from '../../../data/useIpc'
 import type { UiSyncPhase } from '../../../../../shared/api.ts'
 import { sections, type SectionId } from '../sections'
 import { SectionOrb } from './SectionOrb'
+import { shortState } from '../ia/engineText'
 import './SettingsNav.css'
 
 const syncHint: Record<UiSyncPhase, string> = {
@@ -16,7 +17,7 @@ const syncHint: Record<UiSyncPhase, string> = {
 
 /** Section capsules in the left column, each with its orb and where it stands; each section is a URL (#/ajustes/<secao>). */
 export function SettingsNav({ active }: { active: SectionId }) {
-  const engine = useIpc('engine:status', []).data
+  const engine = useIpc('engine:status', [], ['engine:changed']).data
   const sync = useIpc('sync:status', [], ['sync:changed']).data
   const go = (e: MouseEvent, id: string) => {
     e.preventDefault()
@@ -24,7 +25,7 @@ export function SettingsNav({ active }: { active: SectionId }) {
   }
   // the engine's state is what someone opening Ajustes most often comes to check
   const hintOf = (id: SectionId, hint: string) =>
-    id === 'ia' && engine ? (engine.configured ? 'Gemini conectado' : 'Gemini sem chave')
+    id === 'ia' && engine ? shortState(engine)
     : id === 'whatsapp' && sync ? syncHint[sync.phase]
     : hint
   return (

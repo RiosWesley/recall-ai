@@ -1,6 +1,7 @@
 import type { Purpose, UsageSummary } from '../../../../../../shared/api.ts'
 
-export const LABELS: Record<Purpose, string> = {
+/** keyed by purpose; a kind of work added later shows its id until it gets a name here */
+export const LABELS: Record<string, string> = {
   indexacao: 'Indexação',
   busca: 'Busca',
   resumo: 'Resumos',
@@ -9,6 +10,7 @@ export const LABELS: Record<Purpose, string> = {
   resposta: 'Respostas',
   teste: 'Teste de conexão',
   avaliacao: 'Avaliação da busca',
+  midia: 'Áudios, imagens e vídeos',
 }
 
 const intFmt = new Intl.NumberFormat('pt-BR')

@@ -5,6 +5,7 @@ import { recall } from '../../../data/bridge'
 import { Glyph } from '../../Ajustes/kit/Glyph'
 import { LiquidOrb } from '../../../components/Orb/LiquidOrb'
 import { kinds } from '../queue'
+import { RunsWhere } from './RunsWhere'
 import { NextUp } from './NextUp'
 import './NowPanel.css'
 
@@ -31,6 +32,7 @@ export function NowPanel({ job, next }: { job: UiJob; next: UiJob[] }) {
             </p>
           )}
           <p className="prc-now__meta rk-num">{pct}%</p>
+          <RunsWhere kind={job.kind} />
           <div className="prc-now__actions">
             {paused ? (
               <button type="button" className="btn btn--primary" onClick={() => void recall.invoke('jobs:act', 'todos', 'retomar')}>

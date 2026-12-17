@@ -26,3 +26,39 @@
   font-weight: var(--w-regular);
   color: var(--ink-3);
 }
+
+.aj-routes {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+}
+
+.aj-routes__place {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+.aj-routes__place dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-routes__place dd {
+  margin: 0;
+}
+
+.aj-routes .aj-models {
+  margin: 0;
+}
+
+.aj-models__tag {
+  font-style: normal;
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}

@@ -17,6 +17,7 @@ import { saveAsked } from '../core/search/history.ts'
 import { SYNC_FORMAT } from '../core/sync/ingest.ts'
 import { photoLinks } from './sync/photoLinks.ts'
 import type { SyncChannels } from './sync/syncService.ts'
+import type { EngineChannels } from './engineIpc.ts'
 
 export interface ServiceDeps {
   db: Db
@@ -35,7 +36,7 @@ export const localToday = () => {
 
 type Handlers = { [C in keyof Api]: (...args: Parameters<Api[C]>) => ReturnType<Api[C]> | Promise<ReturnType<Api[C]>> }
 
-export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'engine:setKey' | 'engine:clearKey' | 'engine:test' | 'window:act' | SyncChannels> {
+export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'window:act' | SyncChannels | EngineChannels> {
   const { db } = d
 
   const importRun = (r: Record<string, unknown>): UiImportRun => ({

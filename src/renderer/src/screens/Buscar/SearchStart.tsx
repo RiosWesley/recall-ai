@@ -39,9 +39,11 @@ export function SearchStart({ onPick }: Props) {
       </div>
       {engine && (
         <p className="sstart__foot">
-          {engine.configured
-            ? 'Busca pelas palavras e pelo significado. A busca não usa IA generativa: só o texto digitado vai ao Gemini, para virar um vetor.'
-            : 'Busca só pelas palavras. Com uma chave do Gemini em Ajustes, a busca também encontra mensagens pelo significado.'}
+          {!engine.configured
+            ? 'Busca só pelas palavras. Com o motor de IA pronto em Ajustes, a busca também encontra mensagens pelo significado.'
+            : engine.routes.some((r) => r.work === 'busca' && r.where === 'local')
+              ? 'Busca pelas palavras e pelo significado, tudo neste computador: o texto digitado não sai daqui.'
+              : 'Busca pelas palavras e pelo significado. A busca não usa IA generativa: só o texto digitado vai ao Gemini, para virar um vetor.'}
         </p>
       )}
     </div>

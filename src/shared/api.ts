@@ -5,8 +5,10 @@ import type { JobKind, JobStatus } from '../core/jobs/queue.ts'
 import type { Semantic, Via } from '../core/search/search.ts'
 import type { UsageSummary, UsageLine, UsageDay } from '../core/ai/usage.ts'
 import type { Purpose } from '../core/ai/engine.ts'
+import type { EngineMode } from '../core/ai/mode.ts'
+import type { Backend as LocalBackend } from '../core/ai/local/catalog.ts'
 
-export type { ImportPreview, ImportTarget, UnparsedLine, JobKind, JobStatus, Semantic, Via, UsageSummary, UsageLine, UsageDay, Purpose }
+export type { ImportPreview, ImportTarget, UnparsedLine, JobKind, JobStatus, Semantic, Via, UsageSummary, UsageLine, UsageDay, Purpose, EngineMode, LocalBackend }
 
 export interface UiMessage {
   id: string
@@ -83,13 +85,71 @@ export interface UiJob {
   updatedAt: string
 }
 
+/** A kind of AI work, as Ajustes lists where it runs. */
+export type EngineWork = 'resposta' | 'extracao' | 'resumo' | 'perfil' | 'busca'
+
+export interface UiEngineRoute {
+  work: EngineWork
+  where: 'nuvem' | 'local'
+  /** stored model id ('gemini-3.8-flash', 'local/gemma-4-e4b') */
+  model: string
+  /** readable model name */
+  label: string
+  /** Gemini's Flex tier: half the price, slower */
+  flex: boolean
+}
+
 export interface EngineStatus {
+  mode: EngineMode
+  /** the engine of the chosen mode can run now (key and local pieces in place) */
   configured: boolean
+  /** what the chosen mode still needs; null when it can run */
+  missing: 'chave' | 'motor-local' | 'modelo' | null
+  /** the sentence waiting jobs show, when something is missing */
+  waiting: string | null
+  /** a Gemini key is set (nuvem and misto need one) */
+  hasKey: boolean
   /** where the key comes from */
   source: 'ambiente' | 'ajustes' | null
   /** Electron safeStorage works on this machine */
   canStoreKey: boolean
   models: { answer: string; extract: string; enrich: string; embed: string; embedDims: number }
+  /** where each kind of work runs in the chosen mode */
+  routes: UiEngineRoute[]
+}
+
+/** A piece of the local engine that can be downloaded: the server ('runtime') or a model file. */
+export interface UiLocalPiece {
+  id: string
+  label: string
+  /** download size in bytes */
+  size: number
+  installed: boolean
+  /** the modes that need it */
+  neededBy: EngineMode[]
+  /** what it does, in a few words */
+  role: string
+}
+
+export interface UiLocalStatus {
+  runtime: UiLocalPiece & { backend: LocalBackend | null; suggested: LocalBackend }
+  models: UiLocalPiece[]
+  /** the NVIDIA card nvidia-smi reports, if any */
+  gpu: string | null
+  /** free bytes on the disk that holds the local engine */
+  freeBytes: number
+  /** the chat model loaded on the GPU now */
+  loaded: string | null
+  /** the download running now */
+  task: UiLocalTask | null
+}
+
+export interface UiLocalTask {
+  /** 'runtime' or a model id */
+  target: string
+  label: string
+  done: number
+  total: number
 }
 
 export interface Overview {
@@ -181,6 +241,15 @@ export interface Api {
   'engine:setKey'(key: string): EngineStatus
   'engine:clearKey'(): EngineStatus
   'engine:test'(): { ok: boolean; message: string }
+  /** switches the engine; running AI work goes back to the queue and continues on the new one */
+  'engine:setMode'(mode: EngineMode): EngineStatus
+  /** what of the local engine is on this computer, and the download running now */
+  'local:status'(): UiLocalStatus
+  /** downloads the server ('runtime') or a model; resolves when done, rejects with a readable error */
+  'local:install'(target: string): UiLocalStatus
+  /** stops the download running now; what came stays for the next try */
+  'local:cancel'(): void
+  'local:remove'(target: string): UiLocalStatus
   /** spend per kind of work: this local calendar month, or everything recorded */
   'engine:usage'(period: 'mes' | 'tudo'): UsageSummary
   'window:act'(action: 'minimize' | 'maximize' | 'close'): void
@@ -384,4 +453,8 @@ export interface PushEvents {
   'data:changed': null
   'ask:event': { askId: string; event: UiAskEvent }
   'sync:changed': null
+  /** download progress of the local engine */
+  'local:progress': UiLocalTask
+  /** the engine mode, key or local pieces changed */
+  'engine:changed': null
 }

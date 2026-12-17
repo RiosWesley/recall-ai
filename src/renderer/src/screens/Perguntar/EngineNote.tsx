@@ -4,13 +4,14 @@ import './EngineNote.css'
 
 /** Which model wrote the answer and where it ran; the model name opens its settings. */
 export function EngineNote() {
-  const engine = useIpc('engine:status', []).data
+  const engine = useIpc('engine:status', [], ['engine:changed']).data
   if (!engine) return null
+  const answer = engine.routes.find((r) => r.work === 'resposta')
   return (
     <p className="enote">
       <Icon name="lock" size={14} />
       <span>
-        <a href="#/ajustes">{engine.models.answer}</a> pela API do Gemini
+        <a href="#/ajustes/ia">{answer?.label ?? engine.models.answer}</a> {answer?.where === 'local' ? 'neste computador' : 'pela API do Gemini'}
       </span>
     </p>
   )

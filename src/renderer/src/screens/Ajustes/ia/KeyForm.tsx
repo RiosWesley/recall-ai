@@ -45,7 +45,7 @@ export function KeyForm({ status: s, reload, flash, onTested }: Props) {
             className="rk-input aj-key__input"
             type="password"
             aria-label="Chave de API do Gemini"
-            placeholder={s.configured ? 'Cole outra chave para trocar' : 'Cole a chave aqui'}
+            placeholder={s.hasKey ? 'Cole outra chave para trocar' : 'Cole a chave aqui'}
             autoComplete="off"
             value={key}
             disabled={!s.canStoreKey}

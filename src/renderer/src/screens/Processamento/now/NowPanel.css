@@ -64,3 +64,12 @@
 .prc-now__actions {
   margin-top: var(--sp-4);
 }
+
+.prc-now__where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}

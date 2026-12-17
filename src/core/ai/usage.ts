@@ -47,6 +47,8 @@ export interface UsageSummary {
   total: UsageLine
   /** cost per local day and kind of work, oldest first; days without calls are absent */
   byDay: UsageDay[]
+  /** of the calls above, the ones run on this computer (models 'local/...'): they cost nothing */
+  local: { calls: number; tokens: number }
 }
 
 /** Spend grouped by kind of work, for calls at or after `since` (ISO UTC), or all of them. */
@@ -60,7 +62,10 @@ export function usageSummary(db: Db, since: string | null): UsageSummary {
     .all(since ?? '') as UsageSummary['byPurpose']
   const total: UsageLine = { calls: 0, input: 0, output: 0, costUsd: 0, unmeasured: 0, unpriced: 0 }
   for (const r of byPurpose) for (const k of Object.keys(total) as (keyof UsageLine)[]) total[k] += r[k]
-  return { byPurpose, total, byDay: usageByDay(db, since) }
+  const local = db
+    .prepare("SELECT count(*) AS calls, coalesce(sum(input_tokens), 0) + coalesce(sum(output_tokens), 0) AS tokens FROM engine_usage WHERE at >= ? AND model LIKE 'local/%'")
+    .get(since ?? '') as UsageSummary['local']
+  return { byPurpose, total, byDay: usageByDay(db, since), local }
 }
 
 /** Cost per local calendar day (this machine's time zone) and kind of work. */

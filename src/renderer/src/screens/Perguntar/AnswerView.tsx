@@ -40,7 +40,7 @@ function copyText(a: Answer, ids: string[]): string {
 
 /** Why there is no written answer, said plainly; the closest messages follow. */
 const NEAR_NOTE: Record<Extract<Answer, { kind: 'proximas' }>['reason'], string> = {
-  'sem-chave': 'Sem chave do Gemini, o Recall não escreve respostas. Estas são as mensagens mais próximas da pergunta.',
+  'sem-chave': 'Com o motor de IA esperando a chave ou o download (Ajustes), o Recall não escreve respostas. Estas são as mensagens mais próximas da pergunta.',
   'sem-resposta': 'Nenhuma mensagem responde isso diretamente. Estas são as mais próximas.',
   erro: 'Não deu para escrever a resposta agora. Estas são as mensagens mais próximas.',
 }

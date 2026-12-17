@@ -9,7 +9,7 @@ const words: Record<Status, string> = {
   pausado: 'Pausado',
   fila: 'Na fila',
   falhou: 'Falhou',
-  esperando: 'Sem chave',
+  esperando: 'Esperando',
 }
 
 /** Flat state glyph for one cell of the queue. Ready is a quiet tick, with what it made when that counts; exceptions carry words. */

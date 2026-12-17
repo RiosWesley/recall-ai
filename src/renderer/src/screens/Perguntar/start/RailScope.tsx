@@ -35,10 +35,10 @@ export function RailScope() {
           <dt>Quem escreve a resposta</dt>
           <dd>
             {o.engine.configured ? (
-              <>Gemini, citando as mensagens de cada frase</>
+              <>{o.engine.mode === 'local' ? 'O modelo local, neste computador' : 'Gemini'}, citando as mensagens de cada frase</>
             ) : (
               <>
-                Sem a chave do Gemini, a resposta mostra as mensagens mais próximas da pergunta.{' '}
+                {o.engine.missing === 'chave' ? 'Sem a chave do Gemini' : 'Sem o motor local'}, a resposta mostra as mensagens mais próximas da pergunta.{' '}
                 <a
                   className="rscope__link"
                   href="#/ajustes/ia"
@@ -47,7 +47,7 @@ export function RailScope() {
                     navigate('/ajustes/ia')
                   }}
                 >
-                  Configurar a chave
+                  {o.engine.missing === 'chave' ? 'Configurar a chave' : 'Baixar o motor local'}
                 </a>
               </>
             )}

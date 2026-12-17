@@ -4,6 +4,7 @@ import { navigate } from '../router/useHashRoute'
 import { useIpc } from '../data/useIpc'
 import { jobLabel } from '../screens/Processamento/queue'
 import { useBatchProgress } from './useBatchProgress'
+import { waitingLabel } from '../screens/Ajustes/ia/engineText'
 import './ProcessingIndicator.css'
 
 /** Small persistent state of the work queue: a glass bead filling like a liquid level. */
@@ -13,6 +14,7 @@ export function ProcessingIndicator() {
   const queued = jobs.filter((j) => j.status === 'queued').length
   const waiting = jobs.filter((j) => j.status === 'blocked').length
   const failed = jobs.filter((j) => j.status === 'failed').length
+  const engine = useIpc('engine:status', [], ['engine:changed']).data
   const batch = useBatchProgress(jobs)
   const pct = running ? batch.pct : jobs.length && !queued ? 100 : 0
   const label = running
@@ -22,7 +24,7 @@ export function ProcessingIndicator() {
       : failed
         ? `${failed} com falha`
         : waiting
-          ? 'Esperando a chave do Gemini'
+          ? waitingLabel(engine)
           : queued
             ? `${queued} na fila`
             : 'Tudo processado'

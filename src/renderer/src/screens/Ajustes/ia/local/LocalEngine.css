@@ -1,0 +1,120 @@
+.aj-local-engine {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.aj-local-engine__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-5);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.aj-local-engine__facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* rows lie flat in the card, split by hairlines */
+.aj-pieces {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aj-piece {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  min-height: 56px;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.aj-piece__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.aj-piece__name {
+  font-size: 15px;
+  font-weight: var(--w-medium);
+}
+
+.aj-piece__role {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-piece__side,
+.aj-piece__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.aj-piece__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-piece.is-in .aj-piece__state {
+  color: var(--ok);
+}
+
+.aj-piece .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* a thin track; the level is a transform, never a width */
+.aj-piece__bar {
+  position: relative;
+  width: 160px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--ctl-well-bg);
+  box-shadow: var(--ctl-well-edge);
+}
+
+.aj-piece__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fam-fjord-3);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.aj-piece__nums {
+  min-width: 15ch;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.aj-local-engine__get {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.aj-local-engine__get .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+}

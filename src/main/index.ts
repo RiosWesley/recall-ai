@@ -2,10 +2,14 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { join } from 'node:path'
 import { openDb } from '../core/db/open.ts'
 import { recover, unblock } from '../core/jobs/queue.ts'
+import { LocalHost } from '../core/ai/local/host.ts'
 import { JobRunner } from '../core/jobs/runner.ts'
-import { handlers, syncJobs } from '../core/indexing/handlers.ts'
+import { ensureEmbeddings, handlers, syncJobs } from '../core/indexing/handlers.ts'
 import { createService } from './service.ts'
-import { createEngineHolder } from './engineKey.ts'
+import { keyStore } from './engineKey.ts'
+import { createEngineHolder } from './engineHolder.ts'
+import { createLocalService, installedPieces } from './engineLocal.ts'
+import { engineHandlers } from './engineIpc.ts'
 import { runSmoke } from './smoke.ts'
 import type { PushEvents } from '../shared/api.ts'
 import { createSyncController } from '../core/sync/controller.ts'
@@ -25,14 +29,36 @@ app.whenReady().then(async () => {
   const db = openDb(join(app.getPath('userData'), 'recall.db'))
   recover(db)
   syncJobs(db)
-  const engine = createEngineHolder(db)
-
   // coalesce bursts of progress updates into one repaint signal
   let pending: NodeJS.Timeout | null = null
   const jobsChanged = () => (pending ??= setTimeout(() => ((pending = null), send('jobs:changed', null)), 150))
-  const runner = new JobRunner(db, handlers, () => engine.get(), () => {
-    jobsChanged()
+
+  // the engine follows the saved mode (Ajustes > Motor de IA); one LocalHost for the whole app
+  const keys = keyStore(db)
+  const engine = createEngineHolder({
+    db,
+    keys,
+    installed: installedPieces,
+    makeHost: () => new LocalHost(),
+    onChange: () => engineChanged(),
   })
+  const runner = new JobRunner(
+    db,
+    handlers,
+    () => engine.get(),
+    () => jobsChanged(),
+    () => engine.waiting(),
+  )
+  /** Mode, key or local pieces changed: waiting work tries again, and vectors of the new embedding model are queued. */
+  function engineChanged() {
+    unblock(db)
+    const e = engine.get()
+    if (e) ensureEmbeddings(db, e)
+    runner.kick()
+    jobsChanged()
+    send('engine:changed', null)
+  }
+  const local = createLocalService({ holder: engine, progress: (t) => send('local:progress', t), changed: () => send('engine:changed', null) })
 
   const service = createService({
     db,
@@ -78,32 +104,12 @@ app.whenReady().then(async () => {
       })
       return r.canceled ? [] : r.filePaths
     },
-    'engine:setKey'(key: string) {
-      engine.save(key)
-      unblock(db)
-      runner.kick()
-      jobsChanged()
-      return engine.status()
-    },
-    'engine:clearKey'() {
-      engine.clear()
-      return engine.status()
-    },
+    ...engineHandlers({ db, holder: engine, keys, local }),
     'window:act'(action: 'minimize' | 'maximize' | 'close') {
       if (action === 'minimize') win?.minimize()
       else if (action === 'close') win?.close()
       else if (win?.isMaximized()) win.unmaximize()
       else win?.maximize()
-    },
-    async 'engine:test'() {
-      const e = engine.get()
-      if (!e) return { ok: false, message: 'Nenhuma chave configurada.' }
-      try {
-        await e.embed(['teste de conexão'], 'query', 'teste')
-        return { ok: true, message: `Conectado. Modelos: ${e.models.answer} e ${e.models.embed}.` }
-      } catch (err) {
-        return { ok: false, message: err instanceof Error ? err.message : String(err) }
-      }
     },
   }
   for (const [channel, fn] of Object.entries(all)) {
@@ -134,11 +140,17 @@ app.whenReady().then(async () => {
   if (process.env.ELECTRON_RENDERER_URL) await win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else await win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
 
+  // vectors missing for the current embedding model (a mode changed while the app was closed)
+  const ready = engine.get()
+  if (ready) ensureEmbeddings(db, ready)
   runner.start()
   sync?.start()
   app.on('before-quit', () => {
+    local.cancel()
     void runner.stop()
     void sync?.stop()
+    // the llama-server processes; they also die with this process (server.ts)
+    void engine.stop()
   })
 
   if (process.env.RECALL_SMOKE_DIR) {
