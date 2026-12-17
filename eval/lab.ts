@@ -80,6 +80,9 @@ async function build() {
     console.log(`import ${f}: +${r.added} (${r.alreadyPresent} já existiam, ${r.unparsed.length} linhas não lidas, ${media.stored} arquivos de mídia)`)
     enqueueForChat(db, r.chatId)
   }
+  // --only-chat <id>: every export is imported (message ids stay those of a full build, which the gold
+  // files cite), but only that chat is read, to try a change on one chat first
+  if (arg('only-chat')) db.prepare("DELETE FROM jobs WHERE chat_id IS NOT NULL AND chat_id != ? AND status = 'queued'").run(Number(arg('only-chat')))
   // --sync, as the app does on start: an older data folder gets the jobs of the current versions
   if (rest.includes('--sync')) syncJobs(db)
   recover(db)
