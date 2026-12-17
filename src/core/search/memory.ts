@@ -25,25 +25,26 @@ interface Row extends Omit<Note, 'messageIds'> {
   vector: Buffer | null
 }
 
-function notes(db: Db, f: Filters): Row[] {
+/** `vectors` picks the meaning vectors of one model: vectors of another model (another engine mode) are never compared. */
+function notes(db: Db, f: Filters, vectors: { model: string; dims: number } | null): Row[] {
   const v = INDEX_VERSION.extract
   const rows = db
     .prepare(
       `SELECT 'fact' kind, f.id, f.chat_id chatId, coalesce(f.at, '') date, coalesce(p.display_name, f.subject, '') about, f.text, f.source_message_ids ids, x.vector
-         FROM facts f LEFT JOIN participants p ON p.id = f.participant_id LEFT JOIN memory_vectors x ON x.kind = 'fact' AND x.item_id = f.id
+         FROM facts f LEFT JOIN participants p ON p.id = f.participant_id LEFT JOIN memory_vectors x ON x.kind = 'fact' AND x.item_id = f.id AND x.model = @model AND x.dims = @dims
          LEFT JOIN fact_links l ON l.fact_id = f.id AND l.kind IN ('repeat', 'doubt')
-         WHERE f.version = ? AND l.fact_id IS NULL
+         WHERE f.version = @v AND l.fact_id IS NULL
        UNION ALL
        SELECT 'event', e.id, e.chat_id, e.date, '', e.title || '. ' || e.summary, e.source_message_ids, x.vector
-         FROM events e LEFT JOIN memory_vectors x ON x.kind = 'event' AND x.item_id = e.id WHERE e.version = ?`,
+         FROM events e LEFT JOIN memory_vectors x ON x.kind = 'event' AND x.item_id = e.id AND x.model = @model AND x.dims = @dims WHERE e.version = @v`,
     )
-    .all(v, v) as Row[]
+    .all({ v, model: vectors?.model ?? '', dims: vectors?.dims ?? 0 }) as Row[]
   return rows.filter((r) => (f.chatId === undefined || r.chatId === f.chatId) && (!f.from || r.date >= f.from) && (!f.to || r.date <= f.to))
 }
 
 /** The notes closest to the question, best first. Without an engine or vectors, words alone rank them. */
 export async function memorySearch(db: Db, engine: AiEngine | null, query: string, terms: string[], f: Filters, limit = 14): Promise<Note[]> {
-  const rows = notes(db, f)
+  const rows = notes(db, f, engine ? { model: engine.models.embed, dims: engine.models.embedDims } : null)
   if (!rows.length) return []
   const key = (r: Row) => `${r.kind}:${r.id}`
   const byWords = rows

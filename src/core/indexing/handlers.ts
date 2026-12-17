@@ -77,6 +77,28 @@ async function embed(chatId: number, { db, engine, progress, shouldStop }: JobCo
     db.transaction(() => rows.forEach((r, i) => save.run(r.id, model, dims, r.text_sha1, Buffer.from(vectors[i].buffer, vectors[i].byteOffset, vectors[i].byteLength))))()
     progress(all - (left.get(chatId, INDEX_VERSION.chunks, model, dims) as number), all)
   }
+  // facts and events too, so a change of embedding model (engine mode) redoes every vector the questions compare
+  await embedMemory(db, e, chatId, shouldStop)
+}
+
+/**
+ * Queues the embed job of every chat with chunks the current engine's embedding model has not
+ * embedded yet: after the engine mode changes, and on start. Vectors of another model stay
+ * stored (switching back costs nothing) but are never compared with this model's.
+ */
+export function ensureEmbeddings(db: Db, engine: AiEngine) {
+  const { embed: model, embedDims: dims } = engine.models
+  const chats = db
+    .prepare(
+      `SELECT DISTINCT c.chat_id FROM chunks c WHERE c.version = ? AND NOT EXISTS
+         (SELECT 1 FROM embeddings x WHERE x.chunk_id = c.id AND x.model = ? AND x.dims = ? AND x.text_sha1 = c.text_sha1)
+       UNION
+       SELECT f.chat_id FROM facts f WHERE f.version = ? AND NOT EXISTS (SELECT 1 FROM memory_vectors x WHERE x.kind = 'fact' AND x.item_id = f.id AND x.model = ? AND x.dims = ?)`,
+    )
+    .pluck()
+    .all(INDEX_VERSION.chunks, model, dims, INDEX_VERSION.extract, model, dims) as number[]
+  for (const chatId of chats) enqueue(db, 'embed', chatId, INDEX_VERSION.chunks)
+  return chats.length
 }
 
 const need = (engine: AiEngine | null) => {

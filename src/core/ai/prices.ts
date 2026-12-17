@@ -20,9 +20,14 @@ export const PRICES: Record<string, Price[]> = {
   'gemini-embedding-2': [{ from: '2000-01-01', input: 0.2, output: 0 }],
 }
 
+/** The Flex tier (and the Batch API) cost half of Standard for every model listed above, input and output. */
+const FLEX_FACTOR = 0.5
+
 /** Dollars for one call made at `at` (ISO), or null when the tokens or the model's price are unknown. */
-export function costUsd(model: string, at: string, input: number | null, output: number | null): number | null {
+export function costUsd(model: string, at: string, input: number | null, output: number | null, tier?: 'flex'): number | null {
+  // models run on this computer (src/core/ai/local) cost nothing per call
+  if (model.startsWith('local/')) return 0
   const price = PRICES[model]?.findLast((p) => p.from <= at.slice(0, 10))
   if (!price || input === null || output === null) return null
-  return (input * price.input + output * price.output) / 1e6
+  return ((input * price.input + output * price.output) / 1e6) * (tier === 'flex' ? FLEX_FACTOR : 1)
 }

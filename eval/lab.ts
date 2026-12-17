@@ -3,7 +3,9 @@
 //   node eval/lab.ts build --data <dir> --exports <dir with .txt/.zip> --self "<your name in the exports>"   (no --exports: just run waiting jobs)
 //   node eval/lab.ts dump  --data <dir> --out <dir>
 //   node eval/lab.ts ask   --data <dir> --questions <file.json: string[]> --out <file.json>
-// Needs GEMINI_API_KEY for build and ask. The output holds private text: keep it out of the repo.
+// Needs GEMINI_API_KEY for build and ask, unless --mode local. The output holds private text: keep it out of the repo.
+// Engine choice (build and ask): --mode nuvem|misto|local (default nuvem), --local-model <id> (every local
+// chat call), --route resumo=local,extracao=nuvem,... (misto only), --tier flex (cloud background calls).
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { openDb } from '../src/core/db/open.ts'
@@ -15,6 +17,11 @@ import { INDEX_VERSION } from '../src/core/indexing/versions.ts'
 import { chatMessages, promptLine } from '../src/core/indexing/messages.ts'
 import { createGemini } from '../src/core/ai/gemini.ts'
 import { GEMINI } from '../src/core/ai/models.ts'
+import type { AiEngine } from '../src/core/ai/engine.ts'
+import { ENGINE_MODES, LOCAL_MODELS, MIXED, type EngineMode } from '../src/core/ai/mode.ts'
+import { mixedEngine, type Route, type Routing } from '../src/core/ai/mixed.ts'
+import { createLocalEngine } from '../src/core/ai/local/engine.ts'
+import { LocalHost } from '../src/core/ai/local/host.ts'
 import { usageRecorder, usageSummary } from '../src/core/ai/usage.ts'
 import { ask, type Answer } from '../src/core/search/ask.ts'
 import { listPeople } from '../src/core/people/identity.ts'
@@ -36,7 +43,23 @@ const today = () => new Date().toLocaleDateString('sv-SE')
 const db = openDb(join(must('data'), 'recall.db'))
 // --extract-model / --enrich-model / --answer-model try another model without touching the app's defaults
 const models = { ...GEMINI, extract: arg('extract-model') ?? GEMINI.extract, enrich: arg('enrich-model') ?? GEMINI.enrich, answer: arg('answer-model') ?? GEMINI.answer }
-const engine = () => createGemini(process.env.GEMINI_API_KEY ?? fail('GEMINI_API_KEY is not set'), usageRecorder(db), models)
+const mode = (arg('mode') ?? 'nuvem') as EngineMode
+if (!ENGINE_MODES.includes(mode)) fail(`--mode: ${ENGINE_MODES.join(' | ')}`)
+const localModel = arg('local-model')
+const localChoice = { ...LOCAL_MODELS, ...(localModel ? { answer: localModel, extract: localModel, enrich: localModel } : {}), ...(arg('local-embed') ? { embed: arg('local-embed')! } : {}) }
+const routing: Routing = { ...MIXED.routing, ...Object.fromEntries((arg('route') ?? '').split(',').filter(Boolean).map((kv) => kv.split('=') as [keyof Routing, Route])) }
+let host: LocalHost | null = null
+const cloud = (tier?: 'flex') => createGemini(process.env.GEMINI_API_KEY ?? fail('GEMINI_API_KEY is not set'), usageRecorder(db), models, { tier })
+const local = () => createLocalEngine((host ??= new LocalHost()), localChoice, usageRecorder(db))
+/** The same engines the app builds for a mode (src/core/ai/mode.ts), with the overrides above. */
+function engine(): AiEngine {
+  if (mode === 'nuvem') return cloud(arg('tier') === 'flex' ? 'flex' : undefined)
+  if (mode === 'local') return local()
+  const background = cloud(arg('tier') === 'standard' ? undefined : 'flex')
+  const answers = cloud()
+  return mixedEngine({ nuvem: { ...background, embed: answers.embed, answerStream: answers.answerStream }, local: local() }, routing)
+}
+console.log(`engine: ${mode}${mode === 'misto' ? ` ${JSON.stringify(routing)}` : ''}${mode !== 'nuvem' ? ` local ${JSON.stringify(localChoice)}` : ''}`)
 const printSpend = () => console.log('spend', JSON.stringify(usageSummary(db, null)))
 
 async function build() {
@@ -54,8 +77,23 @@ async function build() {
   for (const j of listJobs(db)) if (j.status === 'failed') retry(db, j.id)
   const t0 = Date.now()
   const e = engine()
-  await new JobRunner(db, handlers, () => e).drain()
-  console.log(`jobs in ${((Date.now() - t0) / 1000).toFixed(0)}s`)
+  // with timing per kind of job, to report speed
+  const secs: Record<string, number> = {}
+  const timed = Object.fromEntries(
+    Object.entries(handlers).map(([kind, h]) => [
+      kind,
+      async (...a: Parameters<typeof h>) => {
+        const t = Date.now()
+        try {
+          await h(...a)
+        } finally {
+          secs[kind] = (secs[kind] ?? 0) + (Date.now() - t) / 1000
+        }
+      },
+    ]),
+  ) as typeof handlers
+  await new JobRunner(db, timed, () => e).drain()
+  console.log(`jobs in ${((Date.now() - t0) / 1000).toFixed(0)}s`, JSON.stringify(secs))
   for (const j of listJobs(db)) console.log(`  ${j.kind} chat ${j.chat_id}: ${j.status}${j.error ? ` (${j.error})` : ''}`)
   printSpend()
 }
@@ -137,4 +175,5 @@ if (command === 'build') await build()
 else if (command === 'dump') dump()
 else if (command === 'ask') await runAsk()
 else fail('use: build | dump | ask')
+await (host as LocalHost | null)?.stop()
 db.close()

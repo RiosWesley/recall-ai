@@ -31,11 +31,24 @@ function interactionTokens(u: InteractionUsage | undefined) {
 
 export type Models = AiEngine['models']
 
-/** `models` swaps the defaults, for comparing models in eval/. */
-export function createGemini(apiKey: string, record?: Recorder, models: Models = DEFAULTS): AiEngine {
-  if (!apiKey) throw new EngineError('Configure a chave do Gemini em Ajustes.', 'auth')
-  return geminiOver(new GoogleGenAI({ apiKey }), record, models)
+export interface GeminiOptions {
+  /**
+   * 'flex' sends the background calls (summaries, extraction, profiles) to the Flex tier: half the
+   * price, answered in minutes instead of seconds, sometimes refused when Google is busy. Answers and
+   * embeddings stay on the standard tier.
+   */
+  tier?: 'standard' | 'flex'
 }
+
+/** `models` swaps the defaults, for comparing models in eval/. */
+export function createGemini(apiKey: string, record?: Recorder, models: Models = DEFAULTS, options: GeminiOptions = {}): AiEngine {
+  if (!apiKey) throw new EngineError('Configure a chave do Gemini em Ajustes.', 'auth')
+  return geminiOver(new GoogleGenAI({ apiKey }), record, models, options)
+}
+
+/** Flex is best effort: a busy moment is waited out for longer before the job is told. */
+const FLEX_WAITS = [15_000, 60_000, 180_000, 300_000]
+const FLEX_TIMEOUT_MS = 15 * 60_000
 
 /** A busy or flaky moment is retried a few times before the job is told. */
 async function patiently<T>(call: () => Promise<T>, waits = [2000, 8000, 20000]): Promise<T> {
@@ -52,11 +65,11 @@ async function patiently<T>(call: () => Promise<T>, waits = [2000, 8000, 20000])
 }
 
 /** The engine over a client; tests pass a stub client with the real response shapes. */
-export function geminiOver(ai: GoogleGenAI, record?: Recorder, GEMINI: Models = DEFAULTS): AiEngine {
+export function geminiOver(ai: GoogleGenAI, record?: Recorder, GEMINI: Models = DEFAULTS, { tier = 'standard' }: GeminiOptions = {}): AiEngine {
   // a failed write must never fail (or be reported as) the call itself
-  const note = (purpose: Purpose, model: string, tokens: UsageEntry['tokens']) => {
+  const note = (purpose: Purpose, model: string, tokens: UsageEntry['tokens'], flex = false) => {
     try {
-      record?.({ purpose, model, tokens })
+      record?.({ purpose, model, tokens, ...(flex ? { tier: 'flex' as const } : {}) })
     } catch (err) {
       console.error('engine usage not recorded:', err instanceof Error ? err.message : err)
     }
@@ -86,16 +99,25 @@ export function geminiOver(ai: GoogleGenAI, record?: Recorder, GEMINI: Models = 
 
     async generateStructured({ system, prompt, schema, purpose }: { system: string; prompt: string; schema: JsonSchema; purpose: 'resumo' | 'extracao' | 'perfil' }) {
       const model = purpose === 'resumo' ? GEMINI.enrich : GEMINI.extract
+      const flex = tier === 'flex'
       try {
-        const interaction = await patiently(() => ai.interactions.create({
-          model,
-          system_instruction: system,
-          input: prompt,
-          response_format: { type: 'text', mime_type: 'application/json', schema },
-          // private conversations: nothing kept server-side
-          store: false,
-        }))
-        note(purpose, model, interactionTokens(interaction.usage))
+        const interaction = await patiently(
+          () =>
+            ai.interactions.create(
+              {
+                model,
+                system_instruction: system,
+                input: prompt,
+                response_format: { type: 'text', mime_type: 'application/json', schema },
+                // private conversations: nothing kept server-side
+                store: false,
+                ...(flex ? { service_tier: 'flex' } : {}),
+              },
+              flex ? { timeout_ms: FLEX_TIMEOUT_MS } : undefined,
+            ),
+          flex ? FLEX_WAITS : undefined,
+        )
+        note(purpose, model, interactionTokens(interaction.usage), flex)
         const text = interaction.output_text
         if (!text) throw new EngineError('Gemini returned no text', 'bad-output')
         return JSON.parse(text)
