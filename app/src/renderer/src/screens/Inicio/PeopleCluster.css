@@ -11,9 +11,6 @@
   width: 100%;
   max-width: 720px;
   aspect-ratio: 640 / 540;
-  /* pointer light, -1..1, written by useClusterLife */
-  --lx: 0;
-  --ly: 0;
 }
 
 .cluster__floor {
@@ -61,10 +58,13 @@
   transform: scale(1.1, 1.18);
 }
 
-/* the light in the room moves with the pointer; every reflection slides with it */
+/* the glass keeps one look: the pointer neither moves its reflections nor swells it */
 .cluster .orb__gloss {
-  translate: calc(var(--lx) * 7%) calc(var(--ly) * 5%);
   opacity: 0.78;
+}
+
+.cluster .cluster__orb:not(.is-selected) .orb--interactive:hover:not(:active) .orb__body {
+  transform: none;
 }
 
 /* Selection is the material, not an outline: the chosen memory swells toward
