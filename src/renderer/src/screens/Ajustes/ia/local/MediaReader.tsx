@@ -38,9 +38,7 @@ export function MediaReader({ mode, flat = false }: Props) {
       </span>
       <div className="aj-media__text">
         <p className="aj-media__title">Áudios, fotos e vídeos esperam o leitor de mídia</p>
-        <p className="aj-media__body">
-          Para ler mídia neste computador, {mediaMissingText(missing)}. Mensagens de texto, busca e respostas já funcionam sem ele.
-        </p>
+        <p className="aj-media__body">{mediaMissingText(missing)[0].toUpperCase() + mediaMissingText(missing).slice(1)}; o texto já funciona.</p>
         {error && (
           <p className="aj-media__error" role="alert">
             {error}

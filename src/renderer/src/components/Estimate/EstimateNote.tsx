@@ -3,13 +3,22 @@ import type { Estimate } from '../../../../shared/estimate.ts'
 import { formatDate, plural } from '../../lib/format'
 import './Estimate.css'
 
-/** Says it is an estimate and what it rests on, and what it leaves out. */
+/** What the estimate rests on and leaves out, on demand. */
 export function EstimateNote({ e, mode }: { e: Estimate; mode: EngineMode }) {
   const notes = [
-    e.basis === 'seu-uso' ? 'Estimativa a partir do que este computador já processou neste modo.' : 'Estimativa a partir de medições em conversas reais; cada conversa varia.',
-    mode === 'local' && e.basis === 'medido' ? 'O tempo foi medido numa RTX 3070; outra placa pode ser bem mais lenta ou mais rápida.' : null,
-    e.mediaWaiting ? `${plural(e.mediaWaiting, 'arquivo de mídia espera', 'arquivos de mídia esperam')} o leitor de mídia e não entra na conta.` : null,
-    e.priceRise ? `O preço do Gemini dobra em ${formatDate(e.priceRise)}; a conta usa o preço de hoje.` : null,
+    e.basis === 'seu-uso' ? 'Pelo que este computador já processou' : 'Por medições em conversas reais',
+    mode === 'local' && e.basis === 'medido' ? 'Tempo medido numa RTX 3070' : null,
+    e.mediaWaiting ? `${plural(e.mediaWaiting, 'arquivo de mídia fica', 'arquivos de mídia ficam')} de fora, esperando o leitor` : null,
+    e.priceRise ? `Gemini dobra de preço em ${formatDate(e.priceRise)}` : null,
   ].filter(Boolean)
-  return <p className="rk-est__note">{notes.join(' ')}</p>
+  return (
+    <details className="rk-est__note">
+      <summary>Detalhes</summary>
+      <ul>
+        {notes.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </details>
+  )
 }

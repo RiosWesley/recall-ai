@@ -15,11 +15,7 @@ export function OptionalGeminiKey(props: Props) {
   return (
     <Block title="Chave do Gemini, opcional">
       <div className="aj-card">
-        <p className="aj-card__hint">
-          {mediaHere
-            ? 'Áudios, fotos e vídeos são lidos neste computador pelo leitor de mídia. Uma chave do Gemini só seria usada se ele fosse removido.'
-            : 'Sem o leitor de mídia neste computador, áudios, fotos e vídeos podem ser lidos pelo Gemini Flex com esta chave, e só eles vão para o Google. Sem ela e sem o leitor, a mídia espera.'}
-        </p>
+        <p className="aj-card__hint">{mediaHere ? 'Não usada: a mídia é lida neste computador.' : 'Lê áudios, fotos e vídeos no Gemini enquanto falta o leitor de mídia.'}</p>
         <KeyForm {...props} provider="gemini" />
       </div>
     </Block>

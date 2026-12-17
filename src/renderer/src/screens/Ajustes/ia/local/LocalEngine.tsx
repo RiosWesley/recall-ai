@@ -58,7 +58,7 @@ export function LocalEngine({ mode }: { mode: EngineMode }) {
             <p className="aj-card__hint">
               {short
                 ? `Falta espaço: o download precisa de ${bytes(need)} e o disco precisa ficar com pelo menos ${bytes(RESERVE)} livres.`
-                : 'Fica fora da pasta de dados do Recall. Um download interrompido continua de onde parou.'}
+                : 'Um download interrompido continua de onde parou.'}
             </p>
           </div>
         )}

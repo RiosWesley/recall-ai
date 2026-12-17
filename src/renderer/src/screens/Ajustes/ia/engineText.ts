@@ -29,10 +29,10 @@ export const keyName = (s: EngineStatus) => KEY_PROVIDERS[s.keyFor ?? 'gemini'].
 
 /** Big words over the section: the mode and whether it can run. */
 export function heroTitle(s: EngineStatus): string {
-  if (s.missing === 'chave') return s.mode === 'nuvem' ? 'Gemini sem chave' : `${modeInfo(s.mode).name} sem chave`
-  if (s.missing) return 'Falta o motor local'
-  if (s.mode === 'economico') return 'Econômico: OpenRouter e este computador'
-  return s.mode === 'nuvem' ? 'Gemini conectado' : s.mode === 'misto' ? 'Misto: nuvem e este computador' : 'Tudo neste computador'
+  const name = modeInfo(s.mode).name
+  if (s.missing === 'chave') return `${name}, falta a chave`
+  if (s.missing) return `${name}, falta o motor local`
+  return `${name} em uso`
 }
 
 /** A few words for nav hints and side panels. */

@@ -46,10 +46,7 @@ export function ModeChooser({ status, onSwitched }: Props) {
           <ModeOption key={m.mode} info={m} name={name} checked={status.mode === m.mode} onPick={() => setAsking(m.mode)} />
         ))}
         {mediaReadHere(status) && <MediaReader mode={status.mode} flat />}
-        <p className="aj-modes__foot">
-          Trocar de modo refaz a busca por significado de todas as conversas com o modelo do novo modo; enquanto isso, a busca por palavras continua. Fatos, resumos e perfis já
-          guardados ficam como estão.
-        </p>
+        <p className="aj-modes__foot">Trocar de modo refaz a busca por significado; o resto fica como está.</p>
       </fieldset>
       {error && (
         <p className="aj-cloud__error" role="alert">
@@ -58,11 +55,10 @@ export function ModeChooser({ status, onSwitched }: Props) {
       )}
       {asking && (
         <ConfirmDialog title={`Trocar para ${modeInfo(asking).name}?`} confirmLabel={`Usar ${modeInfo(asking).name}`} onConfirm={() => void confirm(asking)} onClose={() => setAsking(null)}>
-          <p>{modeInfo(asking).line}</p>
-          <p>A busca por significado de todas as conversas é refeita com o modelo deste modo. O que estiver sendo processado agora continua no novo motor.</p>
+          <p>{modeInfo(asking).line} A busca por significado é refeita.</p>
           <NeedsNote mode={asking} status={status} />
           {mediaMissing(local, asking).length > 0 && (
-            <p>Para ler áudios, fotos e vídeos neste computador, {mediaMissingText(mediaMissing(local, asking))}. Sem ele, o texto funciona normalmente e a mídia espera.</p>
+            <p>Para ler mídia aqui, {mediaMissingText(mediaMissing(local, asking))}.</p>
           )}
         </ConfirmDialog>
       )}
@@ -76,8 +72,8 @@ function NeedsNote({ mode, status }: { mode: EngineMode; status: EngineStatus })
   const key = needs.key && !status.keys[needs.key].has ? KEY_PROVIDERS[needs.key].name : null
   return (
     <>
-      {key && <p>Este modo precisa da chave do {key}, que você cola no alto desta seção depois de trocar.</p>}
-      {needs.downloadText && <p>Precisa de {needs.downloadText} neste computador. Se faltar algo, o download aparece logo abaixo.</p>}
+      {key && <p>Precisa da chave do {key}.</p>}
+      {needs.downloadText && <p>Usa {needs.downloadText}.</p>}
     </>
   )
 }

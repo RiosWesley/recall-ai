@@ -1,9 +1,8 @@
 import type { WorkLeft } from '../../../../../shared/estimate.ts'
-import { modeInfo } from '../../../../../shared/engineModes.ts'
 import { useEstimates } from '../../../components/Estimate/useEstimates'
 import { EstimateModes } from '../../../components/Estimate/EstimateModes'
 import { EstimateNote } from '../../../components/Estimate/EstimateNote'
-import { minutesRange, usdRange } from '../../../lib/estimateText'
+import { estimateLine } from '../../../lib/estimateText'
 import { readable, type Item } from './model'
 import './ImportEstimate.css'
 
@@ -30,13 +29,12 @@ export function ImportEstimate({ items }: { items: Item[] }) {
     <section className="imp-est" aria-labelledby="imp-est-title">
       <div className="imp-est__head">
         <h3 id="imp-est-title" className="imp-est__title">
-          Para processar depois de guardar
+          Estimativa para processar
         </h3>
         <EstimateModes mode={mode} current={current} onPick={pick} />
       </div>
       <p className="imp-est__line rk-num">
-        <strong>{usdRange(e.usd)}</strong>, {minutesRange(e.minutes)} no modo {modeInfo(mode).name}
-        {mode !== current && ', se você trocar para ele'}.
+        <strong>{estimateLine(e)}</strong>
       </p>
       <EstimateNote e={e} mode={mode} />
     </section>

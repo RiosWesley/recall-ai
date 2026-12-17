@@ -55,6 +55,7 @@ export function KeyForm({ status: s, provider, reload, flash, onTested }: Props)
             className="rk-input aj-key__input"
             type="password"
             aria-label={`Chave de API do ${info.name}`}
+            title="Guardada neste computador, criptografada pelo Windows"
             placeholder={k.has ? 'Cole outra chave para trocar' : 'Cole a chave aqui'}
             autoComplete="off"
             value={key}
@@ -99,8 +100,17 @@ export function KeyForm({ status: s, provider, reload, flash, onTested }: Props)
           </button>
         )}
       </div>
+      {!fromSettings && <p className="aj-key__hint">Chave da variável {info.env}.</p>}
       {fromSettings && (
-        <p className="aj-key__hint">{s.canStoreKey ? `${info.hint} Fica criptografada pelo Windows neste computador.` : 'Este computador não oferece armazenamento seguro para a chave.'}</p>
+        <p className="aj-key__hint">
+          {s.canStoreKey ? (
+            <a className="rk-link rk-link--inline" href={info.url} target="_blank" rel="noreferrer">
+              Crie a chave em {info.site}
+            </a>
+          ) : (
+            'Este computador não guarda chaves com segurança.'
+          )}
+        </p>
       )}
       {error && (
         <p className="aj-cloud__error" role="alert">

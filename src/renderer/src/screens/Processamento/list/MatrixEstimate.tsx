@@ -1,9 +1,8 @@
 import type { EngineMode } from '../../../../../shared/api.ts'
-import { modeInfo } from '../../../../../shared/engineModes.ts'
 import type { Estimate } from '../../../../../shared/estimate.ts'
 import { EstimateModes } from '../../../components/Estimate/EstimateModes'
 import { EstimateNote } from '../../../components/Estimate/EstimateNote'
-import { minutesRange, usdRange } from '../../../lib/estimateText'
+import { estimateLine } from '../../../lib/estimateText'
 
 interface Props {
   total: Estimate
@@ -18,8 +17,7 @@ export function MatrixEstimate({ total, mode, current, onPick }: Props) {
     <div className="prc-matrix__est">
       <div className="prc-matrix__est-row">
         <p className="rk-num">
-          Para terminar: <strong>{usdRange(total.usd)}</strong>, {minutesRange(total.minutes)} no modo {modeInfo(mode).name}
-          {mode !== current && ', se você trocar para ele'}.
+          Para terminar, estimativa: <strong>{estimateLine(total)}</strong>
         </p>
         <EstimateModes mode={mode} current={current} onPick={onPick} />
       </div>

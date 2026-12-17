@@ -1,6 +1,18 @@
 .rk-est__note {
-  max-width: 70ch;
   font-size: var(--fs-small);
-  line-height: 1.5;
   color: var(--ink-3);
+}
+
+.rk-est__note summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: var(--w-medium);
+  color: var(--accent);
+}
+
+.rk-est__note ul {
+  display: grid;
+  gap: 2px;
+  margin: var(--sp-2) 0 0;
+  padding-left: var(--sp-4);
 }
