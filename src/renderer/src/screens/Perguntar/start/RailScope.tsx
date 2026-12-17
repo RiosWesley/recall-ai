@@ -3,6 +3,7 @@ import { useIpc } from '../../../data/useIpc'
 import { navigate } from '../../../router/useHashRoute'
 import { plural } from '../../../lib/format'
 import { formatSpan } from '../../Conversas/model/format'
+import { keyName } from '../../Ajustes/ia/engineText'
 import './RailScope.css'
 
 const nf = new Intl.NumberFormat('pt-BR')
@@ -35,10 +36,10 @@ export function RailScope() {
           <dt>Quem escreve a resposta</dt>
           <dd>
             {o.engine.configured ? (
-              <>{o.engine.mode === 'local' ? 'O modelo local, neste computador' : 'Gemini'}, citando as mensagens de cada frase</>
+              <>{o.engine.mode === 'local' ? 'O modelo local, neste computador' : o.engine.mode === 'economico' ? 'DeepSeek V4.1 Flash, pelo OpenRouter' : 'Gemini'}, citando as mensagens de cada frase</>
             ) : (
               <>
-                {o.engine.missing === 'chave' ? 'Sem a chave do Gemini' : 'Sem o motor local'}, a resposta mostra as mensagens mais próximas da pergunta.{' '}
+                {o.engine.missing === 'chave' ? `Sem a chave do ${keyName(o.engine)}` : 'Sem o motor local'}, a resposta mostra as mensagens mais próximas da pergunta.{' '}
                 <a
                   className="rscope__link"
                   href="#/ajustes/ia"

@@ -20,7 +20,10 @@ export function ModeOption({ info, checked, name, disabled, onPick }: Props) {
       <input type="radio" name={name} value={info.mode} checked={checked} disabled={disabled} onChange={onPick} />
       <span className="aj-mode__ring" aria-hidden />
       <span className="aj-mode__text">
-        <span className="aj-mode__name">{info.name}</span>
+        <span className="aj-mode__name">
+          {info.name}
+          {info.recommended && <em className="aj-mode__tag">Recomendado</em>}
+        </span>
         <span className="aj-mode__line">{info.line}</span>
         <span className="aj-mode__facts">
           {facts.map(([k, v]) => (

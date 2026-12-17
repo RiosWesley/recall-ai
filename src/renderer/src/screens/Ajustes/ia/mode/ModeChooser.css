@@ -109,3 +109,18 @@
   color: var(--ink-3);
   text-wrap: pretty;
 }
+
+/* a quiet capsule next to the name, never ink (DESIGN.md rule 2) */
+.aj-mode__tag {
+  margin-left: var(--sp-2);
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  vertical-align: 2px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: var(--w-medium);
+  letter-spacing: 0;
+  color: var(--ink-2);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
+}

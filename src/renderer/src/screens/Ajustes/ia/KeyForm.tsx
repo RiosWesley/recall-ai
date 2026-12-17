@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { EngineStatus } from '../../../../../shared/api.ts'
+import { KEY_PROVIDERS, type KeyProvider } from '../../../../../shared/engineModes.ts'
 import { recall } from '../../../data/bridge'
 import { errorText } from '../../../data/useIpc'
 import '../kit/Input.css'
@@ -7,6 +8,8 @@ import './CloudEngine.css'
 
 interface Props {
   status: EngineStatus
+  /** whose key this form holds */
+  provider: KeyProvider
   /** reads the status again after a change */
   reload: () => void
   /** the quiet "applied" note */
@@ -15,8 +18,11 @@ interface Props {
   onTested: (result: { ok: boolean; message: string } | null) => void
 }
 
-/** The Gemini key (saved encrypted on this computer), a connection test and removing the key. */
-export function KeyForm({ status: s, reload, flash, onTested }: Props) {
+/**
+ * One provider's key (saved encrypted on this computer), a connection test and removing the key.
+ * The mode's own key tests every place the mode uses; an optional key tests only itself.
+ */
+export function KeyForm({ status: s, provider, reload, flash, onTested }: Props) {
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [test, setTest] = useState<{ ok: boolean; message: string } | null>(null)
@@ -36,7 +42,11 @@ export function KeyForm({ status: s, reload, flash, onTested }: Props) {
     }
   }
 
-  const fromSettings = s.source !== 'ambiente'
+  const k = s.keys[provider]
+  const info = KEY_PROVIDERS[provider]
+  const own = s.keyFor === provider
+  const runTest = () => recall.invoke('engine:test', own ? undefined : provider)
+  const fromSettings = k.source !== 'ambiente'
   return (
     <div className="aj-key">
       <div className="aj-key__row">
@@ -44,8 +54,8 @@ export function KeyForm({ status: s, reload, flash, onTested }: Props) {
           <input
             className="rk-input aj-key__input"
             type="password"
-            aria-label="Chave de API do Gemini"
-            placeholder={s.hasKey ? 'Cole outra chave para trocar' : 'Cole a chave aqui'}
+            aria-label={`Chave de API do ${info.name}`}
+            placeholder={k.has ? 'Cole outra chave para trocar' : 'Cole a chave aqui'}
             autoComplete="off"
             value={key}
             disabled={!s.canStoreKey}
@@ -59,9 +69,9 @@ export function KeyForm({ status: s, reload, flash, onTested }: Props) {
             disabled={!key.trim() || busy || !s.canStoreKey}
             onClick={() =>
               run(async () => {
-                await recall.invoke('engine:setKey', key)
+                await recall.invoke('engine:setKey', provider, key)
                 setKey('')
-                tested(await recall.invoke('engine:test'))
+                tested(await runTest())
                 flash('Chave guardada')
               })
             }
@@ -69,17 +79,17 @@ export function KeyForm({ status: s, reload, flash, onTested }: Props) {
             Guardar chave
           </button>
         )}
-        <button type="button" className="btn" disabled={!s.configured || busy} onClick={() => run(async () => tested(await recall.invoke('engine:test')))}>
+        <button type="button" className="btn" disabled={(own ? !s.configured : !k.has) || busy} onClick={() => run(async () => tested(await runTest()))}>
           {busy ? 'Testando…' : 'Testar conexão'}
         </button>
-        {s.source === 'ajustes' && (
+        {k.source === 'ajustes' && (
           <button
             type="button"
             className="btn"
             disabled={busy}
             onClick={() =>
               run(async () => {
-                await recall.invoke('engine:clearKey')
+                await recall.invoke('engine:clearKey', provider)
                 tested(null)
                 flash('Chave removida')
               })
@@ -90,7 +100,7 @@ export function KeyForm({ status: s, reload, flash, onTested }: Props) {
         )}
       </div>
       {fromSettings && (
-        <p className="aj-key__hint">{s.canStoreKey ? 'Crie a chave em aistudio.google.com, em "Get API key". Fica criptografada pelo Windows neste computador.' : 'Este computador não oferece armazenamento seguro para a chave.'}</p>
+        <p className="aj-key__hint">{s.canStoreKey ? `${info.hint} Fica criptografada pelo Windows neste computador.` : 'Este computador não oferece armazenamento seguro para a chave.'}</p>
       )}
       {error && (
         <p className="aj-cloud__error" role="alert">

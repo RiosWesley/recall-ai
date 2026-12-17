@@ -21,6 +21,11 @@ export function UsageOverview({ usage, period }: { usage: UsageSummary; period: 
           <p className="aj-usage__sub">
             {int(t.calls)} {t.calls === 1 ? 'chamada' : 'chamadas'} · {formatDay(days[0])} a {formatDay(days.at(-1)!)}
           </p>
+          {usage.byProvider.map((p) => (
+            <p key={p.provider} className="aj-usage__sub">
+              {p.provider === 'openrouter' ? `OpenRouter: ${usd(p.costUsd)}, o valor cobrado` : `Gemini: ${usd(p.costUsd)}, estimado pelo preço de tabela`}
+            </p>
+          ))}
           {usage.local.calls > 0 && (
             <p className="aj-usage__sub">
               {usage.local.calls === t.calls ? 'Todas' : int(usage.local.calls)} neste computador, sem custo

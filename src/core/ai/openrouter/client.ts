@@ -94,6 +94,23 @@ async function post(key: string, body: unknown, signal: AbortSignal): Promise<Re
   throw classifyStatus(res.status, (await res.text().catch(() => '')).slice(0, 300))
 }
 
+/**
+ * Checks a key without spending: OpenRouter's key endpoint answers with the key's usage and limit.
+ * Resolves with the dollars left on the key's own limit (null when it has none).
+ */
+export async function checkKey(key: string, timeoutMs = 15_000): Promise<{ limitLeftUsd: number | null }> {
+  let res: Response
+  try {
+    res = await fetch(`${OPENROUTER_BASE}/key`, { headers: headers(key), signal: AbortSignal.timeout(timeoutMs) })
+  } catch (err) {
+    throw classifyStatus(null, err instanceof Error ? err.message : String(err))
+  }
+  if (!res.ok) throw classifyStatus(res.status, (await res.text().catch(() => '')).slice(0, 300))
+  const json = (await res.json().catch(() => ({}))) as { data?: { limit_remaining?: number | null } }
+  const left = json.data?.limit_remaining
+  return { limitLeftUsd: typeof left === 'number' ? left : null }
+}
+
 /** An error inside a 200 response: OpenRouter passes the provider's failure along this way. */
 const bodyError = (e: { code?: number | string; message?: string } | undefined) =>
   e ? classifyStatus(typeof e.code === 'number' ? e.code : 502, e.message ?? 'erro do provedor') : null

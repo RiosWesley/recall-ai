@@ -9,6 +9,7 @@ import { ChatMatrix } from './list/ChatMatrix'
 import { ProcessAside } from './aside/ProcessAside'
 import { YieldTiles } from './yield/YieldTiles'
 import { MediaReader } from '../Ajustes/ia/local/MediaReader'
+import { mediaReadHere } from '../Ajustes/ia/engineText'
 import './ProcessamentoScreen.css'
 
 /** The persistent work queue: what runs now, what waits, what failed, per conversation. */
@@ -35,7 +36,7 @@ export function ProcessamentoScreen() {
       <div className="prc-stage">
         {error && <p role="alert">Não foi possível ler a fila: {error}</p>}
         {focus ? <NowPanel job={focus} next={waiting} /> : failed.length === 0 && <CaughtUp waitingForKey={noKey} />}
-        {engine && engine.mode !== 'nuvem' && mediaLeft && <MediaReader mode={engine.mode} />}
+        {engine && mediaReadHere(engine) && mediaLeft && <MediaReader mode={engine.mode} />}
         <FailureList failed={failed} />
         <YieldTiles />
         <ChatMatrix jobs={jobs} />

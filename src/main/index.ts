@@ -6,7 +6,7 @@ import { LocalHost } from '../core/ai/local/host.ts'
 import { JobRunner } from '../core/jobs/runner.ts'
 import { ensureEmbeddings, handlers, syncJobs } from '../core/indexing/handlers.ts'
 import { createService } from './service.ts'
-import { keyStore } from './engineKey.ts'
+import { keyStores } from './engineKey.ts'
 import { createEngineHolder } from './engineHolder.ts'
 import { createLocalService, installedPieces } from './engineLocal.ts'
 import { engineHandlers } from './engineIpc.ts'
@@ -72,7 +72,7 @@ app.whenReady().then(async () => {
   const jobsChanged = () => (pending ??= setTimeout(() => ((pending = null), send('jobs:changed', null)), 150))
 
   // the engine follows the saved mode (Ajustes > Motor de IA); one LocalHost for the whole app
-  const keys = keyStore(db)
+  const keys = keyStores(db)
   const engine = createEngineHolder({
     db,
     keys,

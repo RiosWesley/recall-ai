@@ -5,6 +5,7 @@ import './RouteChips.css'
 
 const PLACES = [
   { where: 'local' as const, label: 'Neste computador', glyph: 'chip' as const },
+  { where: 'openrouter' as const, label: 'No OpenRouter', glyph: 'cloud' as const },
   { where: 'nuvem' as const, label: 'No Gemini', glyph: 'cloud' as const },
 ]
 

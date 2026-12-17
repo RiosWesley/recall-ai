@@ -11,7 +11,7 @@ export function EngineNote() {
     <p className="enote">
       <Icon name="lock" size={14} />
       <span>
-        <a href="#/ajustes/ia">{answer?.label ?? engine.models.answer}</a> {answer?.where === 'local' ? 'neste computador' : 'pela API do Gemini'}
+        <a href="#/ajustes/ia">{answer?.label ?? engine.models.answer}</a> {answer?.where === 'local' ? 'neste computador' : answer?.where === 'openrouter' ? 'pelo OpenRouter' : 'pela API do Gemini'}
       </span>
     </p>
   )

@@ -7,6 +7,8 @@ import type { UsageSummary, UsageLine, UsageDay } from '../core/ai/usage.ts'
 import type { Purpose } from '../core/ai/engine.ts'
 import type { EngineMode } from '../core/ai/mode.ts'
 import type { Backend as LocalBackend } from '../core/ai/local/catalog.ts'
+import type { KeyProvider } from './engineModes.ts'
+import type { ModeRates } from './estimate.ts'
 import type { OnboardingState, OnboardingStep } from '../core/onboarding/state.ts'
 import type { WipeOptions } from '../core/wipe/wipe.ts'
 import type { DerivedCounts } from '../core/wipe/derived.ts'
@@ -108,7 +110,8 @@ export type EngineWork = 'resposta' | 'extracao' | 'resumo' | 'perfil' | 'busca'
 
 export interface UiEngineRoute {
   work: EngineWork
-  where: 'nuvem' | 'local'
+  /** 'nuvem' is Google's Gemini; 'openrouter' a model reached through OpenRouter */
+  where: 'nuvem' | 'local' | 'openrouter'
   /** stored model id ('gemini-3.8-flash', 'local/gemma-4-e4b') */
   model: string
   /** readable model name */
@@ -125,9 +128,13 @@ export interface EngineStatus {
   missing: 'chave' | 'motor-local' | 'modelo' | null
   /** the sentence waiting jobs show, when something is missing */
   waiting: string | null
-  /** a Gemini key is set (nuvem and misto need one) */
+  /** the key the chosen mode needs ('chave' in `missing` means this one); null for local */
+  keyFor: KeyProvider | null
+  /** each provider's key: set or not, and where it comes from. The key itself never crosses IPC */
+  keys: Record<KeyProvider, { has: boolean; source: 'ambiente' | 'ajustes' | null }>
+  /** a Gemini key is set (same as keys.gemini.has) */
   hasKey: boolean
-  /** where the key comes from */
+  /** where the Gemini key comes from (same as keys.gemini.source) */
   source: 'ambiente' | 'ajustes' | null
   /** Electron safeStorage works on this machine */
   canStoreKey: boolean
@@ -172,6 +179,15 @@ export interface UiLocalTask {
   label: string
   done: number
   total: number
+}
+
+/** What Importar and Processamento estimate with (src/shared/estimate.ts). */
+export interface UiEstimateBasis {
+  rates: Record<EngineMode, ModeRates>
+  /** the local media reader is installed; a Gemini key is set */
+  media: { reader: boolean; geminiKey: boolean }
+  /** media files still to read, by chat id */
+  mediaLeft: Record<string, number>
 }
 
 export interface Overview {
@@ -271,9 +287,13 @@ export interface Api {
   /** reads a chat again from its messages: summaries, facts, events and then the people texts (uses the AI engine) */
   'chats:reprocess'(chatId: string): void
   'engine:status'(): EngineStatus
-  'engine:setKey'(key: string): EngineStatus
-  'engine:clearKey'(): EngineStatus
-  'engine:test'(): { ok: boolean; message: string }
+  /** saves a provider's key encrypted on this computer */
+  'engine:setKey'(provider: KeyProvider, key: string): EngineStatus
+  'engine:clearKey'(provider: KeyProvider): EngineStatus
+  /** checks a provider's key, or (no provider) every place the chosen mode uses */
+  'engine:test'(provider?: KeyProvider): { ok: boolean; message: string }
+  /** what the cost and time estimates need: rates per mode (corrected by this computer's use) and media left per chat */
+  'engine:estimateBasis'(): UiEstimateBasis
   /** switches the engine; running AI work goes back to the queue and continues on the new one */
   'engine:setMode'(mode: EngineMode): EngineStatus
   /** what of the local engine is on this computer, and the download running now */

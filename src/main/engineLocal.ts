@@ -11,7 +11,7 @@ import { localMediaFor, localModelsFor, type Installed } from './engineRoutes.ts
 import type { EngineHolder } from './engineHolder.ts'
 
 /** What of the local engine is on disk now. */
-export function installedPieces(): Omit<Installed, 'hasKey'> {
+export function installedPieces(): Omit<Installed, 'keys'> {
   return { runtime: !!installedRuntime(), models: new Set(MODELS.filter(isModelInstalled).map((m) => m.id)) }
 }
 

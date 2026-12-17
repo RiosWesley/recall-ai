@@ -24,7 +24,7 @@ interface Pending {
 }
 
 /** Files of the chat still to read at this version. */
-function pendingIn(db: Db, chatId: number): Pending[] {
+export function pendingIn(db: Db, chatId: number): Pending[] {
   const rows = db
     .prepare(
       `SELECT f.message_id, f.sha256, f.ext, coalesce(t.attempts, 0) AS attempts

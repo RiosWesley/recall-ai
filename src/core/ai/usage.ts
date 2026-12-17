@@ -51,6 +51,8 @@ export interface UsageSummary {
   byDay: UsageDay[]
   /** of the calls above, the ones run on this computer (models 'local/...'): they cost nothing */
   local: { calls: number; tokens: number }
+  /** cost by who was paid: OpenRouter reports what it billed, Gemini's is tokens at list price */
+  byProvider: { provider: 'openrouter' | 'gemini'; calls: number; costUsd: number }[]
 }
 
 /** Spend grouped by kind of work, for calls at or after `since` (ISO UTC), or all of them. */
@@ -67,7 +69,13 @@ export function usageSummary(db: Db, since: string | null): UsageSummary {
   const local = db
     .prepare("SELECT count(*) AS calls, coalesce(sum(input_tokens), 0) + coalesce(sum(output_tokens), 0) AS tokens FROM engine_usage WHERE at >= ? AND model LIKE 'local/%'")
     .get(since ?? '') as UsageSummary['local']
-  return { byPurpose, total, byDay: usageByDay(db, since), local }
+  const byProvider = db
+    .prepare(
+      `SELECT CASE WHEN model LIKE 'openrouter/%' THEN 'openrouter' ELSE 'gemini' END AS provider, count(*) AS calls, coalesce(sum(cost_usd), 0) AS costUsd
+       FROM engine_usage WHERE at >= ? AND model NOT LIKE 'local/%' GROUP BY provider ORDER BY costUsd DESC`,
+    )
+    .all(since ?? '') as UsageSummary['byProvider']
+  return { byPurpose, total, byDay: usageByDay(db, since), local, byProvider }
 }
 
 /** Cost per local calendar day (this machine's time zone) and kind of work. */
