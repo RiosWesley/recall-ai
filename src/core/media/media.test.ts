@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { crc32 } from 'node:zlib'
 import { openDb, type Db } from '../db/open.ts'
 import { commitImport, fromSource } from '../import/importer.ts'
-import { EngineError, type AiEngine, type MediaRequest } from '../ai/engine.ts'
-import { handlers, writeChunks } from '../indexing/handlers.ts'
+import { EngineError, MissingToolError, type AiEngine, type MediaRequest } from '../ai/engine.ts'
+import { handlers, reprocess, writeChunks } from '../indexing/handlers.ts'
 import { chatMessages } from '../indexing/messages.ts'
 import { windows, windowText } from '../indexing/windows.ts'
 import { ftsSearch } from '../search/fts.ts'
@@ -140,7 +140,7 @@ test('a transcription joins the word index, the chunks and the windows, labelled
   const db = openDb(':memory:')
   const { first } = chatWithMedia(db)
   const { engine, calls } = fakeReader()
-  assert.equal(await readMedia(first.chatId, ctx(db, engine)), true)
+  assert.equal((await readMedia(first.chatId, ctx(db, engine))).wrote, true)
   assert.equal(calls.length, 2)
   // the media rows are unchanged; the reading sits beside them
   assert.equal(db.prepare("SELECT count(*) FROM messages WHERE body = '<Mídia oculta>'").pluck().get(), 2)
@@ -160,7 +160,7 @@ test('a transcription joins the word index, the chunks and the windows, labelled
   assert.match(text, new RegExp(`\\[m${audioId}\\] 09:01 Bia: \\[Áudio, transcrição automática\\]`))
 
   // running again reads nothing: everything is read at this version
-  assert.equal(await readMedia(first.chatId, ctx(db, engine)), false)
+  assert.equal((await readMedia(first.chatId, ctx(db, engine))).wrote, false)
   assert.equal(calls.length, 2)
 })
 
@@ -171,10 +171,28 @@ test('a file that cannot be read is given up after three tries; an engine-wide f
   for (let i = 0; i < 4; i++) await readMedia(first.chatId, ctx(db, broken.engine))
   assert.equal(broken.calls.filter((c) => c.kind === 'image').length, 3)
   assert.equal(db.prepare('SELECT attempts FROM media_texts WHERE text IS NULL').pluck().get(), 3)
+  // "Reprocessar" gives the file its tries back
+  reprocess(db, first.chatId)
+  await readMedia(first.chatId, ctx(db, broken.engine))
+  assert.equal(broken.calls.filter((c) => c.kind === 'image').length, 4)
 
   const db2 = openDb(':memory:')
   const other = chatWithMedia(db2)
   const offline = fakeReader(() => new EngineError('sem conexão', 'network'))
   await assert.rejects(readMedia(other.first.chatId, ctx(db2, offline.engine)), /sem conexão/)
   assert.equal(db2.prepare('SELECT count(*) FROM media_texts').pluck().get(), 0)
+})
+
+test('a voice note waiting for a missing tool does not hold up the photo after it, and is not counted as a failed try', async () => {
+  const db = openDb(':memory:')
+  const { first } = chatWithMedia(db)
+  const noTool = fakeReader((req) => (req.kind === 'audio' ? new MissingToolError('Esperando o ffmpeg') : null))
+  const pass = await readMedia(first.chatId, ctx(db, noTool.engine))
+  assert.equal(pass.wrote, true)
+  assert.match(pass.waiting?.message ?? '', /ffmpeg/)
+  assert.deepEqual(db.prepare('SELECT kind FROM media_texts').pluck().all(), ['descricao'])
+  // the tool arrives: the voice note is read on the next pass
+  const ready = fakeReader()
+  const again = await readMedia(first.chatId, ctx(db, ready.engine))
+  assert.deepEqual([again.wrote, again.waiting, ready.calls.map((c) => c.kind)], [true, null, ['audio']])
 })

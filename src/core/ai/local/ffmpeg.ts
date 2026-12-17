@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { EngineError } from '../engine.ts'
+import { EngineError, MissingToolError } from '../engine.ts'
 import { installedFfmpeg } from './install.ts'
 
 const run = (exe: string, args: string[]) =>
@@ -21,7 +21,7 @@ export async function ffmpeg(): Promise<string> {
   if (own) return own
   onPath ??= run('ffmpeg', ['-version']).then((r) => r.code === 0)
   if (await onPath) return 'ffmpeg'
-  throw new EngineError('Esperando o ffmpeg para ler áudios e vídeos no computador (Ajustes > Motor de IA).', 'auth')
+  throw new MissingToolError('Esperando o ffmpeg para ler áudios e vídeos no computador (Ajustes > Motor de IA).')
 }
 
 async function inTemp<T>(fn: (dir: string) => Promise<T>): Promise<T> {

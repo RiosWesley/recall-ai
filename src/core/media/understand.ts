@@ -1,9 +1,11 @@
 // The 'media' job of a chat: every stored audio, image and video file without a reading at the current
 // version is transcribed or described, a few at a time, and the text is kept next to its message.
 // A file that fails for its own sake (unreadable, refused) is tried at most MAX_ATTEMPTS times; a
-// missing key, a quota or the network fail the job, which is retried like any other.
+// missing key, a quota or the network fail the job, which is retried like any other. A file that needs
+// a tool not installed yet (ffmpeg, locally) is skipped without counting as a try: the rest of the chat
+// is read, and the job then waits for the tool.
 import type { Db } from '../db/open.ts'
-import { EngineError } from '../ai/engine.ts'
+import { EngineError, MissingToolError } from '../ai/engine.ts'
 import type { JobContext } from '../jobs/runner.ts'
 import { INDEX_VERSION } from '../indexing/versions.ts'
 import { pool } from '../indexing/pool.ts'
@@ -44,13 +46,20 @@ const readingOf = (db: Db, sha256: string) =>
 /** A failure that is the engine's, not the file's: the whole job waits or retries. */
 const engineWide = (err: unknown) => err instanceof EngineError && ['auth', 'quota', 'network'].includes(err.code)
 
-/** Reads what is pending in the chat. Returns true when some message got new text. */
-export async function readMedia(chatId: number, { db, engine, progress, shouldStop }: JobContext): Promise<boolean> {
+export interface MediaPass {
+  /** some message got new text */
+  wrote: boolean
+  /** files were skipped until this tool is installed */
+  waiting: MissingToolError | null
+}
+
+/** Reads what is pending in the chat. */
+export async function readMedia(chatId: number, { db, engine, progress, shouldStop }: JobContext): Promise<MediaPass> {
   const items = pendingIn(db, chatId)
-  if (!items.length) return false
+  if (!items.length) return { wrote: false, waiting: null }
   if (!engine) throw new EngineError('Configure a chave do Gemini em Ajustes.', 'auth')
   const reader = engine.readMedia?.bind(engine)
-  if (!reader) return false
+  if (!reader) return { wrote: false, waiting: null }
 
   const save = db.prepare(
     `INSERT INTO media_texts (message_id, sha256, kind, version, model, text, error, attempts) VALUES (@id, @sha, @kind, @v, @model, @text, @error, @attempts)
@@ -61,6 +70,7 @@ export async function readMedia(chatId: number, { db, engine, progress, shouldSt
   const unindex = db.prepare('DELETE FROM messages_fts WHERE rowid = ?')
   let done = 0
   let wrote = false
+  let waiting: MissingToolError | null = null
   progress(0, items.length)
 
   await pool(items, engine.parallel?.('extracao') ?? PARALLEL, shouldStop, async (f) => {
@@ -75,10 +85,17 @@ export async function readMedia(chatId: number, { db, engine, progress, shouldSt
       })()
       wrote = true
     } catch (err) {
-      if (engineWide(err)) throw err
-      save.run({ ...row, model: '', text: null, error: (err instanceof Error ? err.message : String(err)).slice(0, 300), attempts: f.attempts + 1 })
+      if (err instanceof MissingToolError) waiting = err
+      else if (engineWide(err)) throw err
+      else
+        save.run({ ...row, model: '', text: null, error: (err instanceof Error ? err.message : String(err)).slice(0, 300), attempts: f.attempts + 1 })
     }
     progress(++done, items.length)
   })
-  return wrote
+  return { wrote, waiting }
+}
+
+/** Files given up after MAX_ATTEMPTS get their tries back ("Reprocessar"). */
+export function forgetFailedReadings(db: Db, chatId: number) {
+  db.prepare('DELETE FROM media_texts WHERE text IS NULL AND message_id IN (SELECT id FROM messages WHERE chat_id = ?)').run(chatId)
 }

@@ -43,3 +43,10 @@ export class EngineError extends Error {
     this.code = code
   }
 }
+
+/** A tool the engine needs for some files is not installed (ffmpeg for local audio and video): those files wait for it. */
+export class MissingToolError extends EngineError {
+  constructor(message: string) {
+    super(message, 'auth')
+  }
+}

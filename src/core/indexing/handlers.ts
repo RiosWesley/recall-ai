@@ -10,7 +10,7 @@ import { sha1 } from '../import/identity.ts'
 import { INDEX_VERSION } from './versions.ts'
 import { chatMessages, chatName, READABLE, type MessageRow } from './messages.ts'
 import { DERIVED_COLUMNS, JOIN_DERIVED, readableBody } from '../media/content.ts'
-import { readMedia } from '../media/understand.ts'
+import { forgetFailedReadings, readMedia } from '../media/understand.ts'
 import { pool } from './pool.ts'
 
 export { pool }
@@ -277,9 +277,14 @@ const byChat =
   (job, ctx) =>
     fn(job.chat_id!, ctx)
 
-/** Reads the chat's media; new text goes through every index after it (word index, chunks, enrichment). */
+/**
+ * Reads the chat's media; new text goes through every index after it (word index, chunks, enrichment).
+ * Files skipped for a missing tool leave the job waiting for it, after the rest was read.
+ */
 async function media(chatId: number, ctx: JobContext) {
-  if (await readMedia(chatId, ctx)) enqueueForChat(ctx.db, chatId)
+  const pass = await readMedia(chatId, ctx)
+  if (pass.wrote) enqueueForChat(ctx.db, chatId)
+  if (pass.waiting) throw pass.waiting
 }
 
 export const handlers: Record<JobKind, Handler> = { index: byChat(index), media: byChat(media), embed: byChat(embed), summarize: byChat(summarize), extract: byChat(extract), profile: (_job, ctx) => profile(ctx) }
@@ -312,13 +317,18 @@ export function syncJobs(db: Db) {
   for (const w of wanted) if (!have.has(jobKey(w.kind, w.chatId, w.v))) enqueue(db, w.kind, w.chatId, w.v)
 }
 
-/** Forgets what was read from a chat so its summaries, facts and events are written again from the messages. */
+/**
+ * Forgets what was read from a chat so its summaries, facts and events are written again from the
+ * messages, and media files given up after failing get read again.
+ */
 export function reprocess(db: Db, chatId: number) {
   db.transaction(() => {
+    forgetFailedReadings(db, chatId)
     db.prepare('DELETE FROM extraction_runs WHERE chat_id = ?').run(chatId)
     db.prepare("UPDATE summaries SET input_sha1 = '' WHERE chat_id = ?").run(chatId)
     db.prepare("UPDATE profiles SET input_sha1 = ''").run()
   })()
+  enqueue(db, 'media', chatId, INDEX_VERSION.media)
   enqueue(db, 'summarize', chatId, INDEX_VERSION.summaries)
   enqueue(db, 'extract', chatId, INDEX_VERSION.extract)
   enqueue(db, 'profile', null, INDEX_VERSION.profile)
