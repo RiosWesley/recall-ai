@@ -101,7 +101,7 @@ export interface UiJob {
 }
 
 /** A kind of AI work, as Ajustes lists where it runs. */
-export type EngineWork = 'resposta' | 'extracao' | 'resumo' | 'perfil' | 'busca'
+export type EngineWork = 'resposta' | 'extracao' | 'resumo' | 'perfil' | 'busca' | 'midia'
 
 export interface UiEngineRoute {
   work: EngineWork
@@ -144,6 +144,8 @@ export interface UiLocalPiece {
   neededBy: EngineMode[]
   /** what it does, in a few words */
   role: string
+  /** only for reading audio, photos and videos: text work runs without it */
+  optional?: boolean
 }
 
 export interface UiLocalStatus {

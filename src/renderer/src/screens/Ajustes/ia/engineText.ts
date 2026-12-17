@@ -8,10 +8,12 @@ export const WORK_LABEL: Record<EngineWork, string> = {
   resumo: 'Resumos',
   perfil: 'Perfis',
   busca: 'Busca',
+  midia: 'Mídia',
 }
 
 /** The kind of work each queued job does, to say where it runs. */
 export const JOB_WORK: Partial<Record<JobKind, EngineWork>> = {
+  media: 'midia',
   embed: 'busca',
   extract: 'extracao',
   summarize: 'resumo',

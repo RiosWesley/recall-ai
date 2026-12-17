@@ -1,6 +1,6 @@
 // What each engine mode runs where, and what it still needs before it can run. Pure: the holder
 // feeds it what is installed, so the rules are tested without a GPU or a key.
-import { GEMINI } from '../core/ai/models.ts'
+import { GEMINI, GEMINI_MEDIA } from '../core/ai/models.ts'
 import { LOCAL_MODELS, MIXED, type EngineMode } from '../core/ai/mode.ts'
 import { modelById, storedModelId } from '../core/ai/local/catalog.ts'
 import type { EngineStatus, EngineWork, UiEngineRoute } from '../shared/api.ts'
@@ -16,11 +16,18 @@ export interface Installed {
 const localId = (id: string) => storedModelId(modelById(id)!)
 const localLabel = (id: string) => modelById(id)!.label
 
-/** The local models a mode loads: every one for 'local', the embedding model for 'misto'. */
+/** The local models a mode loads for text work: every one for 'local', the embedding model for 'misto'. */
 export function localModelsFor(mode: EngineMode): string[] {
   if (mode === 'local') return [...new Set([LOCAL_MODELS.answer, LOCAL_MODELS.extract, LOCAL_MODELS.enrich, LOCAL_MODELS.embed])]
   if (mode === 'misto') return MIXED.routing.embed === 'local' ? [MIXED.local.embed] : []
   return []
+}
+
+/** The local model that reads media in a mode, if media runs on this computer (optional: text works without it). */
+export function localMediaFor(mode: EngineMode): string | null {
+  if (mode === 'local') return LOCAL_MODELS.media ?? null
+  if (mode === 'misto') return (MIXED.routing.midia ?? MIXED.routing.extracao) === 'local' ? (MIXED.local.media ?? null) : null
+  return null
 }
 
 /** The first thing a mode still needs, or null when it can run. */
@@ -53,11 +60,11 @@ const local = (work: EngineWork, id: string): UiEngineRoute => ({ work, where: '
 export function routesFor(mode: EngineMode): UiEngineRoute[] {
   if (mode === 'local') {
     const m = LOCAL_MODELS
-    return [local('resposta', m.answer), local('extracao', m.extract), local('resumo', m.enrich), local('perfil', m.extract), local('busca', m.embed)]
+    return [local('resposta', m.answer), local('extracao', m.extract), local('resumo', m.enrich), local('perfil', m.extract), local('busca', m.embed), ...(m.media ? [local('midia', m.media)] : [])]
   }
   if (mode === 'nuvem') {
     const g = GEMINI
-    return [cloud('resposta', g.answer), cloud('extracao', g.extract), cloud('resumo', g.enrich), cloud('perfil', g.extract), cloud('busca', g.embed)]
+    return [cloud('resposta', g.answer), cloud('extracao', g.extract), cloud('resumo', g.enrich), cloud('perfil', g.extract), cloud('busca', g.embed), cloud('midia', GEMINI_MEDIA)]
   }
   // misto: background work in the cloud on Flex, answers on the standard tier, each by the routing table
   const r = MIXED.routing
@@ -71,6 +78,7 @@ export function routesFor(mode: EngineMode): UiEngineRoute[] {
     pick('resumo', r.resumo, g.enrich, m.enrich, true),
     pick('perfil', r.perfil, g.extract, m.extract, true),
     pick('busca', r.embed, g.embed, m.embed, false),
+    ...(m.media || (r.midia ?? r.extracao) === 'nuvem' ? [pick('midia', r.midia ?? r.extracao, GEMINI_MEDIA, m.media ?? m.extract, true)] : []),
   ]
 }
 

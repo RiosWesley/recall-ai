@@ -18,7 +18,8 @@ export function LocalEngine({ mode }: { mode: EngineMode }) {
   if (!s) return <Block title="Motor local">{<p className="aj-usage__empty">{loadError ?? 'Lendo…'}</p>}</Block>
 
   const pieces = [s.runtime, ...s.models]
-  const missing = pieces.filter((p) => !p.installed && p.neededBy.includes(mode))
+  // optional pieces (reading media) are offered row by row, not in the main download
+  const missing = pieces.filter((p) => !p.installed && !p.optional && p.neededBy.includes(mode))
   const need = missing.reduce((n, p) => n + p.size, 0)
   const short = need > 0 && s.freeBytes - need < RESERVE
   const loaded = s.models.find((m) => s.loaded && m.id === s.loaded.replace(/-thinking$/, ''))
@@ -43,7 +44,7 @@ export function LocalEngine({ mode }: { mode: EngineMode }) {
               task={task?.target === p.id ? task : null}
               busy={!!task}
               onInstall={() => void install([p.id])}
-              onRemove={p.id === 'runtime' ? undefined : () => setRemoving(p)}
+              onRemove={p.id === 'runtime' || p.id === 'ffmpeg' ? undefined : () => setRemoving(p)}
               onCancel={cancel}
             />
           ))}

@@ -1,13 +1,13 @@
 // The local engine as Ajustes sees it: what is installed, the GPU, free space, and one download
 // at a time with progress and cancel. Errors come back as sentences a person can act on.
 import { execFileSync } from 'node:child_process'
-import { MODELS, RUNTIMES, modelById, type Backend, type LocalModel } from '../core/ai/local/catalog.ts'
+import { FFMPEG, MODELS, RUNTIMES, modelById, serverKey, type Backend, type LocalModel } from '../core/ai/local/catalog.ts'
 import { freeBytes, type Progress } from '../core/ai/local/download.ts'
-import { installedRuntime, installModel, installRuntime, isModelInstalled, removeModel } from '../core/ai/local/install.ts'
+import { installedFfmpeg, installFfmpeg, installedRuntime, installModel, installRuntime, isModelInstalled, removeModel } from '../core/ai/local/install.ts'
 import { localRoot } from '../core/ai/local/paths.ts'
 import { ENGINE_MODES } from '../core/ai/mode.ts'
 import type { UiLocalPiece, UiLocalStatus, UiLocalTask } from '../shared/api.ts'
-import { localModelsFor, type Installed } from './engineRoutes.ts'
+import { localMediaFor, localModelsFor, type Installed } from './engineRoutes.ts'
 import type { EngineHolder } from './engineHolder.ts'
 
 /** What of the local engine is on disk now. */
@@ -34,15 +34,20 @@ const suggested = (): Backend => (gpuName() ? 'cuda' : 'vulkan')
 const runtimeSize = (b: Backend) => RUNTIMES[b].files.reduce((n, f) => n + f.size, 0)
 const BACKEND_NAME: Record<Backend, string> = { cuda: 'CUDA', vulkan: 'Vulkan', cpu: 'só processador' }
 
-const ROLE: Record<LocalModel['role'], string> = {
-  chat: 'Lê as conversas e escreve as respostas',
-  embed: 'Busca por significado',
+const roleOf = (m: LocalModel) => (m.mmproj ? 'Lê áudios, fotos e vídeos (opcional)' : m.role === 'embed' ? 'Busca por significado' : 'Lê as conversas e escreve as respostas')
+
+/** One entry per download: the thinking variant is the same file; the media variant adds its projector. */
+const modelFiles = () => MODELS.filter((m, i) => MODELS.findIndex((o) => serverKey(o) === serverKey(m)) === i)
+
+const neededBy = (m: LocalModel) =>
+  ENGINE_MODES.filter((mode) => (m.mmproj ? localMediaFor(mode) === m.id : localModelsFor(mode).some((id) => serverKey(modelById(id)!) === serverKey(m))))
+
+/** What a download still costs: the media variant shares the model file and only adds its projector. */
+function sizeLeft(m: LocalModel) {
+  if (!m.mmproj) return m.size
+  const base = MODELS.find((o) => o.file === m.file && !o.mmproj)
+  return m.mmproj.size + (base && isModelInstalled(base) ? 0 : m.size)
 }
-
-/** One entry per model file: the thinking variant of a model is the same download. */
-const modelFiles = () => MODELS.filter((m, i) => MODELS.findIndex((o) => o.file === m.file) === i)
-
-const neededBy = (m: LocalModel) => ENGINE_MODES.filter((mode) => localModelsFor(mode).some((id) => modelById(id)?.file === m.file))
 
 function readable(err: unknown, label: string, cancelled: boolean): string {
   if (cancelled) return 'Download cancelado. O que já veio fica guardado e o próximo download continua dali.'
@@ -74,11 +79,30 @@ export function createLocalService(d: { holder: EngineHolder; progress(t: UiLoca
     }
   }
 
-  const modelPiece = (m: LocalModel): UiLocalPiece => ({ id: m.id, label: m.label, size: m.size, installed: isModelInstalled(m), neededBy: neededBy(m), role: ROLE[m.role] })
+  const modelPiece = (m: LocalModel): UiLocalPiece => ({
+    id: m.id,
+    label: m.label,
+    size: sizeLeft(m),
+    installed: isModelInstalled(m),
+    neededBy: neededBy(m),
+    role: roleOf(m),
+    ...(m.mmproj ? { optional: true } : {}),
+  })
+
+  // audio and video go through ffmpeg on this computer; one on PATH also works, so only the app's own copy is offered
+  const ffmpegPiece = (): UiLocalPiece => ({
+    id: 'ffmpeg',
+    label: 'ffmpeg',
+    size: FFMPEG.size,
+    installed: !!installedFfmpeg(),
+    neededBy: ENGINE_MODES.filter((mode) => localMediaFor(mode)),
+    role: 'Prepara áudios e vídeos para o leitor local (opcional)',
+    optional: true,
+  })
 
   const status = (): UiLocalStatus => ({
     runtime: runtimePiece(),
-    models: modelFiles().map(modelPiece),
+    models: [...modelFiles().map(modelPiece), ffmpegPiece()],
     gpu: gpuName(),
     freeBytes: freeBytes(localRoot()),
     loaded: d.holder.loaded(),
@@ -90,13 +114,13 @@ export function createLocalService(d: { holder: EngineHolder; progress(t: UiLoca
 
     async install(target: string): Promise<UiLocalStatus> {
       if (task) throw new Error('Já há um download em andamento. Espere terminar ou cancele.')
-      const model = target === 'runtime' ? null : modelById(target)
-      if (target !== 'runtime' && !model) throw new Error('Esse modelo não existe no catálogo do Recall.')
-      const label = model ? model.label : 'o motor local'
+      const model = target === 'runtime' || target === 'ffmpeg' ? null : modelById(target)
+      if (target !== 'runtime' && target !== 'ffmpeg' && !model) throw new Error('Esse modelo não existe no catálogo do Recall.')
+      const label = model ? model.label : target === 'ffmpeg' ? 'o ffmpeg' : 'o motor local'
       const backend = suggested()
-      const total = model ? model.size : runtimeSize(backend)
+      const total = model ? sizeLeft(model) : target === 'ffmpeg' ? FFMPEG.size : runtimeSize(backend)
       const abort = new AbortController()
-      task = { t: { target, label: model?.label ?? 'Motor local', done: 0, total }, abort }
+      task = { t: { target, label: model?.label ?? (target === 'ffmpeg' ? 'ffmpeg' : 'Motor local'), done: 0, total }, abort }
       d.changed()
       // the runtime comes in several files: progress is shown over all of them
       let offset = 0
@@ -110,6 +134,7 @@ export function createLocalService(d: { holder: EngineHolder; progress(t: UiLoca
       }
       try {
         if (model) await installModel(model.id, onProgress, abort.signal)
+        else if (target === 'ffmpeg') await installFfmpeg(onProgress, abort.signal)
         else {
           // a server in use cannot be replaced
           await d.holder.beforeLocalChange()
