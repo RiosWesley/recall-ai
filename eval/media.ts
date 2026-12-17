@@ -64,4 +64,4 @@ try {
 }
 const u = usageSummary(db, null).total
 console.log(`\n${mode}${arg('tier') ? ` (${arg('tier')})` : ''}: ${kept}/${all} fatos (${Math.round((100 * kept) / all)}%), ${wrong} errados, ${((Date.now() - started) / 1000).toFixed(1)} s no total`)
-console.log(`gasto: ${u.calls} chamadas, ${u.input} tokens de entrada, ${u.output} de saída, US$ ${u.costUsd.toFixed(5)}`)
+console.log(`gasto: ${u.calls} chamadas, ${u.input} tokens de entrada, ${u.output} de saída, US$ ${u.costUsd.toFixed(5).replace(".", ",")}`)

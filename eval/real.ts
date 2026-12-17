@@ -191,6 +191,6 @@ if (opt.json) {
   const c = report.cost
   console.log(
     `\nchamadas de geração: 0 · chamadas de embedding: ${c.embedCalls} (${c.embeddedTexts} perguntas novas, ${c.cachedTexts} do cache, ${c.inputTokens} tokens, ` +
-      `${c.unpricedCalls ? '≥ ' : ''}US$ ${c.usd.toFixed(6)})`,
+      `${c.unpricedCalls ? '≥ ' : ''}US$ ${c.usd.toFixed(6).replace(".", ",")})`,
   )
 }
