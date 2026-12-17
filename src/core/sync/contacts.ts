@@ -35,6 +35,27 @@ export function createContactBook(db: Db): JidBook & {
     return lidToPhone.get(n) ?? n
   }
 
+  /**
+   * The conversation filed under the lid moves to the phone jid, where new messages arrive from now on.
+   * When both exist, the phone's row stays and takes the lid's choice to sync and its Recall chat if it
+   * had none; otherwise a synced conversation left under the lid would stop getting messages. A lid row
+   * linked to a different chat than the phone's is dropped: that chat stays in Recall, to merge by hand.
+   */
+  const moveChat = (lid: string, phone: string) => {
+    const at = db.prepare('SELECT selected, chat_id, match_reason, photo_path FROM sync_chats WHERE jid = ?')
+    const fromLid = at.get(lid) as { selected: number; chat_id: number | null; match_reason: string | null; photo_path: string | null } | undefined
+    if (!fromLid) return
+    if (!at.get(phone)) {
+      db.prepare('UPDATE sync_chats SET jid = ? WHERE jid = ?').run(phone, lid)
+      return
+    }
+    db.prepare('DELETE FROM sync_chats WHERE jid = ?').run(lid)
+    db.prepare(
+      `UPDATE sync_chats SET selected = max(selected, ?), chat_id = coalesce(chat_id, ?), match_reason = CASE WHEN chat_id IS NULL THEN ? ELSE match_reason END,
+         photo_path = coalesce(photo_path, ?) WHERE jid = ?`,
+    ).run(fromLid.selected, fromLid.chat_id, fromLid.match_reason, fromLid.photo_path, phone)
+  }
+
   /** Everything filed under the lid moves to the phone jid; where both exist, the phone's row stays. */
   const moveLid = db.transaction((lid: string, phone: string) => {
     const lidRow = db.prepare('SELECT name, notify FROM sync_contacts WHERE jid = ?').get(lid) as { name: string | null; notify: string | null } | undefined
@@ -49,9 +70,7 @@ export function createContactBook(db: Db): JidBook & {
       db.prepare('INSERT INTO sync_contacts (jid, lid) VALUES (?, ?)').run(phone, lid)
     }
     // the chat with that person, its senders and its messages, if any were filed under the lid
-    const chatAtPhone = db.prepare('SELECT 1 FROM sync_chats WHERE jid = ?').get(phone)
-    if (chatAtPhone) db.prepare('DELETE FROM sync_chats WHERE jid = ? AND chat_id IS NULL').run(lid)
-    else db.prepare('UPDATE sync_chats SET jid = ? WHERE jid = ?').run(phone, lid)
+    moveChat(lid, phone)
     db.prepare('UPDATE OR IGNORE sync_participants SET jid = ? WHERE jid = ?').run(phone, lid)
     db.prepare('UPDATE OR IGNORE sync_messages SET chat_jid = ? WHERE chat_jid = ?').run(phone, lid)
   })

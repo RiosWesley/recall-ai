@@ -166,3 +166,20 @@ test('a conversation first seen by its privacy id moves to the phone number once
   // the same message delivered again under the phone jid is recognised
   assert.deepEqual(ingest(chatId, [msg(phone, 'm1', ts(4, 9, 0), 'oi', phone)], run), { added: 0, merged: 0 })
 })
+
+test('when both ids of a person already had a conversation, the synced one keeps its link and selection under the phone number', () => {
+  const { contacts, chats, ingest, run } = setup()
+  const lid = '4455667788@lid'
+  const phone = '5511977776666@s.whatsapp.net'
+  // WhatsApp listed the same person twice: the privacy id (chosen and synced) and the phone number (never chosen)
+  chats.record([{ jid: lid }, { jid: phone }])
+  chats.choose(lid, true)
+  const chatId = chats.ensureChat(lid)
+  ingest(chatId, [msg(lid, 'm1', ts(4, 9, 0), 'oi', lid)], run)
+
+  contacts.learn(lid, phone)
+  // new messages arrive under the phone number: that conversation must be the synced one
+  assert.deepEqual([chats.get(phone)?.chatId, chats.get(phone)?.selected, chats.get(lid)], [chatId, true, null])
+  assert.ok(chats.selectedJids().has(phone))
+  assert.deepEqual(ingest(chatId, [msg(phone, 'm2', ts(4, 9, 5), 'tudo certo?', phone)], run), { added: 1, merged: 0 })
+})
