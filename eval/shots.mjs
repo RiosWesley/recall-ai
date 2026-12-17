@@ -43,9 +43,13 @@ try {
   await new Promise((r) => (ws.onopen = r))
   let seq = 0
   const waiting = new Map()
+  const errors = []
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data)
     if (d.id) waiting.get(d.id)?.(d.result ?? d.error)
+    // console errors, blocked loads (Content-Security-Policy) and uncaught exceptions
+    else if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(d.params.entry.text.slice(0, 300))
+    else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.slice(0, 300) ?? d.params.exceptionDetails.text)
   }
   const send = (method, params = {}) =>
     new Promise((r) => {
@@ -55,8 +59,11 @@ try {
     })
   const js = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }))?.result?.value
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
-  await sleep(1500)
-  const errors = []
+  await send('Log.enable')
+  await send('Runtime.enable')
+  // load again with the listeners on, so problems while the page starts are seen too
+  await send('Page.reload')
+  await sleep(2500)
   for (const [i, spec] of args.entries()) {
     const [route, ...action] = spec.split('@')
     await js(`location.hash = ${JSON.stringify(`#/${route}`)}`)
