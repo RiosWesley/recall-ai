@@ -15,11 +15,13 @@ const RAW_DATE = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2}\b(?!\d)/
 
 const formOk = (text: string) => /^["“(]?[\p{Lu}\p{N}]/u.test(text) && /[.?]["”)]?$/.test(text) && text === text.trim()
 const personal = (text: string) => words(text).some((w) => PERSONAL.has(w))
+/** One spelling of a name word in another: equal, or one starts the other (a contact saved as "Anaa" is called "Ana"). */
+const sameName = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a)))
 /** The text names the person: some word of the name (3+ letters) appears in it. A number-only contact is not checked. */
 const named = (text: string, name: string | null) => {
   if (!name || /^[+\d\s().-]{8,}$/.test(name)) return true
-  const own = new Set(words(text))
-  return words(name).some((w) => w.length >= 3 && own.has(w))
+  const own = words(text)
+  return words(name).some((w) => w.length >= 3 && own.some((t) => sameName(t, w)))
 }
 
 export function factBreaks(fact: { text: string; category: string }, subject: string | null): FactRule[] {

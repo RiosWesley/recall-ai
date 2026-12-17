@@ -79,7 +79,8 @@ interface OldEvent {
 
 /**
  * Brings one piece's notes from version `from` to `to` through the standardising prompt, in one
- * transaction, so a stopped job resumes at the next piece. Returns how many rewrites were refused.
+ * transaction, so a stopped job resumes at the next piece. With `from === to` it standardises notes
+ * just extracted. Returns how many rewrites were refused.
  */
 export async function carryPiece(db: Db, engine: AiEngine, chatId: number, chat: string, period: string, input: string, from: number, to: number, v: ChatVoices) {
   const facts = db.prepare('SELECT * FROM facts WHERE chat_id = ? AND period = ? AND version = ? ORDER BY id').all(chatId, period, from) as OldFact[]

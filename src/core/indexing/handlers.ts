@@ -218,8 +218,10 @@ async function extract(chatId: number, { db, engine, progress, shouldStop }: Job
           fact.run(chatId, f.participantId, f.subject, w.key, v, e.models.extract, f.text, f.category, f.importance, at, JSON.stringify(f.messageIds))
         }
         for (const ev of x.events) event.run(chatId, w.key, v, e.models.extract, ev.date, ev.title, ev.summary, JSON.stringify(ev.people), ev.importance, JSON.stringify(ev.messageIds))
-        db.prepare('INSERT OR REPLACE INTO extraction_runs (chat_id, period, version, input_sha1) VALUES (?, ?, ?, ?)').run(chatId, w.key, v, input)
       })()
+      // the extraction prompt is the measured one (prompts.ts); the standard comes from the same pass
+      // that carries older notes, which also records the piece as read
+      await carryPiece(db, e, chatId, name, w.key, input, v, v, voices)
     }
     progress(++done, pieces.length)
   })

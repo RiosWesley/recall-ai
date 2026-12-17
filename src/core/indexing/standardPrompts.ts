@@ -2,7 +2,13 @@
 // written by an older prompt to the standard without reading the chat again.
 // Changing one means bumping INDEX_VERSION.profile or INDEX_VERSION.extract.
 import { CATEGORIES } from './enrichment.ts'
-import { FACT_STANDARD } from './prompts.ts'
+
+/** The written standard of a fact (docs/fatos-e-bios.md), as the standardising pass asks for it. */
+const FACT_STANDARD = `- Uma frase por fato, completa sozinha, que começa pelo nome de quem é o fato ("Ana começou o estágio na Tux.", "Bruno recebeu R$ 1.200 do freela.") e termina em ponto, com no máximo 30 palavras. Duas informações independentes são dois fatos; os detalhes de uma mesma informação (valor, lugar, com quem, por quê) ficam na mesma frase.
+- Presente para o que vale naquele momento ("Ana trabalha na Tux como designer."); passado para o que aconteceu ("Ana saiu da Tux e passou a trabalhar como PJ na Inovatech.").
+- Plano ou intenção é da categoria "plano" e diz isso logo depois do nome ("Ana planeja...", "Bruno pensa em...", "Carla quer...").
+- Datas como "12/03/2025" ou "março de 2025"; "ontem", "amanhã" ou "sexta" ficam como estão, porque o dia não se sabe sem a conversa.
+- Valores com unidade e espaço depois do símbolo ("R$ 750 por mês").`
 
 export interface BioSubject {
   /** how the bio calls the person ('Ana') */
