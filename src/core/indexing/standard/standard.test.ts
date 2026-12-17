@@ -12,6 +12,8 @@ test('a fact is tidied to the standard form without changing what it says', () =
   assert.equal(tidyFact('  - você começou o estágio na Tux em 2025-03-12 , por R$750 por mês!  ', voice), 'Bruno começou o estágio na Tux em 12/03/2025, por R$ 750 por mês.')
   assert.equal(tidyFact('Ela trabalha na Tux — como designer', voice), 'Ana trabalha na Tux, como designer.')
   assert.equal(tidyFact('"Ana passou na prova."', voice), 'Ana passou na prova.')
+  // a field of the answer copied into the text by a small model
+  assert.equal(tidyFact('Ana mostrou um desenho da filha (importância 1).', voice), 'Ana mostrou um desenho da filha.')
   // plural "vocês" is not the exporter, and a word that only contains "vc" is left alone
   assert.equal(tidySentence('Ana chamou vocês para a festa da vcx', 'Bruno'), 'Ana chamou vocês para a festa da vcx.')
   assert.equal(tidyDates('em 5/3/25 e 31/02/2025 e 40/13/2025'), 'em 05/03/2025 e 31/02/2025 e 40/13/2025')

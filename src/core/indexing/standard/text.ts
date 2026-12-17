@@ -55,6 +55,8 @@ export function tidySpacing(text: string): string {
   t = t.replace(/^(?:[-•*·]+|\d+[.)])\s+/, '')
   // the whole text wrapped in quotes
   if (/^["“'].*["”']$/.test(t) && !/["“”']/.test(t.slice(1, -1))) t = t.slice(1, -1).trim()
+  // a field of the answer the model copied into the text ("(importância 1)", "[categoria: estudo]")
+  t = t.replace(/\s*[([](?:import[aâ]ncia|categoria|category|importance)\s*:?\s*[\p{L}\d]*[)\]]/giu, '')
   // dashes used as punctuation read as commas
   t = t.replace(/\s+[—–]\s+/g, ', ').replace(/[—–]/g, '-')
   t = t.replace(/\s+([,.;:!?])/g, '$1').replace(/R\$\s*(?=\d)/g, 'R$ ').replace(/…/g, '...')
