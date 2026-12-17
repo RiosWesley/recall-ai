@@ -49,10 +49,12 @@
   margin-bottom: var(--sp-3);
 }
 
-/* a loose row of small glass capsules, whatever there is to show: no box around them */
+/* a loose row of small glass capsules, whatever there is to show: no box around them. One row
+   always: on a narrow window the capsules shorten their text instead of wrapping to a second row
+   that would sit under the dock */
 .inicio__band {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: var(--sp-3);
   margin-top: var(--sp-6);
