@@ -1,7 +1,7 @@
 # Recall design rules (app)
 
-The base system (type, spacing, radii, orbs, motion, copy) is described in `../v2/DESIGN.md`. This file
-holds what changed since: the surfaces are no longer flat. Where the two disagree (v2 rules 1 and 2,
+The base system (type, spacing, radii, orbs, motion, copy) is described in `docs/design-base.md`. This file
+holds what changed since: the surfaces are no longer flat. Where the two disagree (its rules 1 and 2,
 "everything else is opaque and flat"), this file wins. Tokens live in `src/renderer/src/styles/tokens.css`;
 never hard-code a surface.
 

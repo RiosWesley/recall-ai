@@ -10,7 +10,7 @@ npm run dev          # janela do app (renderer na porta 5174)
 npm run typecheck
 npm test             # parser, merge, fila, fusão, filtros, custos
 npm run eval         # recall@k da busca sobre eval/data (motor falso sem chave)
-npm run eval:generate  # regenera eval/data a partir das fixtures de v2/
+npm run eval:generate  # regenera eval/data a partir de eval/fixtures
 npm run eval:real -- --data <pasta de dados>   # recall@k nas conversas reais (abaixo)
 ```
 
@@ -78,7 +78,7 @@ npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas
 - `src/core`: importação, banco e migrações, fila de tarefas, indexação, busca e perguntas (sem Electron)
 - `src/main`: processo principal, IPC, chave do motor
 - `src/shared`: contrato tipado do IPC
-- `src/renderer`: as telas (cópia de `v2/src`, ligada ao IPC)
+- `src/renderer`: as telas, ligadas ao IPC
 - `eval`: gerador de dados, perguntas e medição; `lab.ts`, `score.ts` e `shots.mjs` para conversas reais
 
 ## Estado

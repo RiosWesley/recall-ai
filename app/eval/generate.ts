@@ -1,13 +1,13 @@
-// Builds the synthetic WhatsApp exports in eval/data from the v2 mock's fixture texts
+// Builds the synthetic WhatsApp exports in eval/data from the fixture texts in eval/fixtures
 // (read as text, never imported), plus seeded filler and the awkward cases.
-// Run once: node eval/generate.ts. The output is committed; the eval never reads v2/.
+// Run once: node eval/generate.ts. The output is committed; the eval never reads the fixtures.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const fixtures = join(here, '../../v2/src/fixtures')
+const fixtures = join(here, 'fixtures')
 const out = join(here, 'data')
 
 // --- read the fixture texts -------------------------------------------------
