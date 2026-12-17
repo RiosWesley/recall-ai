@@ -65,4 +65,14 @@ A última linha foi medida pela passagem que leva os dados antigos: as anotaçõ
 
 Local (Gemma 4 E4B), precisão numa amostra de cerca de 70 fatos: 49% antes, 46% depois de padronizar, dentro do ruído. Cobertura e respostas do local depois do padrão não foram medidas de novo.
 
-As respostas não mudam de prompt com o padrão; a linha do meio (85%, as mesmas da linha de base) mostra que o texto das anotações em terceira pessoa não as piorou. Não houve medição nova nas conversas reais depois desta escolha: o trabalho final não tinha acesso às conversas.
+### Uniformidade (de graça, `eval/uniformity.ts`, dados inventados, modo local)
+
+| | fatos no padrão | bios no padrão |
+|---|---|---|
+| anotações da v1 ("você", escritas pelo código da v1 com um motor de teste) | 0% de 118 (todas: "você" e sem o nome) | sem bios |
+| as mesmas depois de abrir no app final (padronização pela fila, Gemma 4 E4B) | 88% de 49 (10% com "ontem"/"amanhã", que a padronização deixa como está; 2% com "você") | 100% de 2 |
+| extração nova no modo local (4 conversas, 1.550 mensagens e 10 mídias) | 89% de 102 | 78% de 9 |
+
+Os 118 fatos da v1 viraram 49 porque o motor de teste repetia o mesmo texto: as cópias foram juntadas e nenhuma das 87 mensagens citadas se perdeu. Na extração nova, o que ficou fora foi fato longo demais ou com duas frases (8%) e sobra da resposta do modelo local no texto (ids de fatos citados nas bios, "(importância 1)" num fato); essas sobras agora são tiradas pelo código e aparecem na conferência como "sobra".
+
+As respostas não mudam de prompt com o padrão; a linha do meio (85%, as mesmas da linha de base) mostra que o texto das anotações em terceira pessoa não as piorou. Não houve medição nova nas conversas reais depois desta escolha: o trabalho final não tinha acesso às conversas nem podia chamar o Gemini. A nuvem e o misto com o caminho final (extrair e padronizar em seguida) não foram rodados.
