@@ -4,6 +4,7 @@ import { useIpc } from '../../../data/useIpc'
 import { familyOf } from '../../../components/PersonOrb/PersonOrb'
 import { tone } from '../../../components/Orb/families'
 import { flight, panelIn, panelOut, takeMorphOrigin } from '../../../lib/flip'
+import { useSidePanel } from '../../../lib/sidePanel'
 import { SheetHero } from './SheetHero'
 import { PersonStats } from './PersonStats'
 import { DecisionNote, MergeCard } from './MergeCard'
@@ -31,6 +32,7 @@ interface Props {
  * empty sections are never rendered.
  */
 export function PersonSheet({ personId, people, suggestions, decisions, actions, onClosed }: Props) {
+  useSidePanel()
   const q = useIpc('people:get', [personId], ['data:changed'])
   const detail = q.data
   const panel = useRef<HTMLElement>(null)
@@ -81,7 +83,7 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
   const messages = useMemo(() => new Map(detail?.messages.map((m) => [m.id, m])), [detail])
   if (!detail) {
     return (
-      <aside className="psheet" aria-busy={q.loading} aria-label="Detalhes da pessoa">
+      <aside className="psheet sheet-scroll" aria-busy={q.loading} aria-label="Detalhes da pessoa">
         {q.error && <p className="psheet__body">{q.error}</p>}
       </aside>
     )
@@ -100,7 +102,7 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
   const notes = decisions.filter((d) => d.personId === person.id)
 
   return (
-    <aside className="psheet" ref={panel} aria-label={`Detalhes de ${person.name}`}>
+    <aside className="psheet sheet-scroll" ref={panel} aria-label={`Detalhes de ${person.name}`}>
       <SheetHero person={person} mentioned={mentioned} nameHint={about?.nameHint} onClose={close} onRename={(name) => actions.rename(person, name)} orbRef={hero} headingRef={heading} />
       <div className="psheet__body">
         {!mentioned && <PersonStats person={person} />}

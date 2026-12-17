@@ -6,15 +6,16 @@
   bottom: 16px;
   z-index: 20;
   display: grid;
-  grid-template-columns: auto 84px auto;
+  /* equal sides, so the import bead is the exact centre of the pill and of the window */
+  grid-template-columns: 1fr 84px 1fr;
   align-items: center;
   width: max-content;
   height: var(--dock-h);
   margin-inline: auto;
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.52);
-  backdrop-filter: blur(22px) saturate(1.8);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14));
+  backdrop-filter: blur(18px) saturate(1.5);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.8),
     0 0 0 1px rgb(19 20 22 / 0.07),
@@ -22,28 +23,19 @@
     0 18px 44px rgb(20 24 40 / 0.14);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .navbar {
-    background: var(--paper);
-    backdrop-filter: none;
-  }
-}
-
 .navbar__group {
   display: flex;
+  justify-content: space-evenly;
   gap: var(--sp-1);
   margin: 0;
   padding: 0 var(--sp-2);
   list-style: none;
 }
 
-.navbar__group--left {
-  justify-content: flex-end;
-}
-
 .navbar__group a {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-pill);
   font-size: 14px;
@@ -53,14 +45,54 @@
   white-space: nowrap;
   transition:
     color var(--dur-hover) var(--ease-hover),
-    background var(--dur-hover) var(--ease-hover),
     transform var(--dur-press) var(--ease-out);
 }
 
+/* words by default; with a side sheet open the dock shrinks to icons, each part sliding shut or open */
+.navbar__icon,
+.navbar__label {
+  display: grid;
+  overflow: hidden;
+  transition:
+    max-width var(--dur-3) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.navbar__icon {
+  max-width: 0;
+  opacity: 0;
+}
+
+.navbar__label {
+  max-width: 140px;
+}
+
+.navbar.is-compact .navbar__icon {
+  max-width: 18px;
+  opacity: 1;
+}
+
+.navbar.is-compact .navbar__label {
+  max-width: 0;
+  opacity: 0;
+}
+
+.navbar.is-compact .navbar__group a {
+  padding: var(--sp-2) 10px;
+}
+
+.navbar {
+  transition: grid-template-columns var(--dur-3) var(--ease-out);
+}
+
+.navbar.is-compact {
+  grid-template-columns: 1fr 68px 1fr;
+}
+
+/* hover darkens the word or the icon only: the glass under it stays as it is */
 @media (hover: hover) and (pointer: fine) {
   .navbar__group a:hover {
     color: var(--ink);
-    background: var(--wash);
   }
 }
 

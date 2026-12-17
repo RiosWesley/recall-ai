@@ -1,0 +1,19 @@
+.qrow {
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.qrow svg {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.qrow span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink);
+}

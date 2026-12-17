@@ -32,6 +32,8 @@ export function useHomeData() {
   return {
     people,
     everyone: all.data?.people ?? [],
+    /** everyone but you who wrote in the recent period; `scoped` counts those messages */
+    lately: lately.data?.people.filter((p) => !p.isSelf) ?? [],
     suggestions: all.data?.suggestions ?? [],
     events,
     eventMessages,

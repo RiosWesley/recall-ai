@@ -8,6 +8,7 @@ import { MessageExcerpt } from '../../components/MessageExcerpt/MessageExcerpt'
 import { Icon } from '../../components/Icon/Icon'
 import { flight, panelIn, panelOut, takeMorphOrigin } from '../../lib/flip'
 import { formatDate } from '../../lib/format'
+import { useSidePanel } from '../../lib/sidePanel'
 import { momentFamily, type Moment } from './moments'
 import { MomentPeople } from './MomentPeople'
 import './MomentSheet.css'
@@ -26,6 +27,7 @@ const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
 
 /** What happened, in the words it was said: the moment's people and its source messages. */
 export function MomentSheet({ moment, messages, prev, next, onGo, onClosed }: Props) {
+  useSidePanel()
   const family = momentFamily(moment)
   const panel = useRef<HTMLElement>(null)
   const orb = useRef<HTMLSpanElement>(null)
@@ -76,7 +78,7 @@ export function MomentSheet({ moment, messages, prev, next, onGo, onClosed }: Pr
 
   const day = weekday.format(new Date(`${moment.date}T12:00:00`))
   return (
-    <aside className="msheet" ref={panel} aria-label={moment.title} style={{ '--line-color': tone(family, 3) } as CSSProperties}>
+    <aside className="msheet sheet-scroll" ref={panel} aria-label={moment.title} style={{ '--line-color': tone(family, 3) } as CSSProperties}>
       <button type="button" className="msheet__close" aria-label="Fechar" onClick={close}>
         <Icon name="close" />
       </button>
