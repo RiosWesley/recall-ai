@@ -38,5 +38,5 @@ export function minutesRange(r: Range): string {
 /** The estimate in one line: "cerca de US$ 0,40 a 0,80, uns 30 a 60 min". */
 export const estimateLine = (e: Estimate) => `${usdRange(e.usd)}, ${minutesRange(e.minutes)}`
 
-/** For a table cell: "US$ 0,40 a 0,80 · 30 a 60 min". */
-export const estimateCell = (e: Estimate) => `${usdRange(e.usd).replace(/^cerca de /, '')} · ${minutesRange(e.minutes).replace(/^(uns|umas) /, '')}`
+/** For a table cell, cost and time apart: "US$ 0,40 a 0,80" and "30 a 60 min". */
+export const estimateCell = (e: Estimate) => ({ usd: usdRange(e.usd).replace(/^cerca de /, ''), time: minutesRange(e.minutes).replace(/^(uns|umas) /, '') })

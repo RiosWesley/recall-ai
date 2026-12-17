@@ -8,6 +8,7 @@ import { StateMark } from './StateMark'
 import { MatrixEstimate } from './MatrixEstimate'
 import { useMatrixEstimates } from './useMatrixEstimates'
 import { estimateCell } from '../../../lib/estimateText'
+import type { Estimate } from '../../../../../shared/estimate.ts'
 import './ChatMatrix.css'
 
 /**
@@ -35,6 +36,17 @@ function Redo({ chatId }: { chatId: string }) {
 }
 
 const nf = new Intl.NumberFormat('pt-BR')
+
+/** What finishing this chat should cost, with the time under it. */
+function LeftCell({ e }: { e: Estimate }) {
+  const c = estimateCell(e)
+  return (
+    <>
+      <span>{c.usd}</span>
+      <span className="prc-matrix__left-time">{c.time}</span>
+    </>
+  )
+}
 
 /** What a finished step left for this chat, when it is something to count. */
 function doneText(kind: string, chat: Chat): string | undefined {
@@ -98,7 +110,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
                     </td>
                   )
                 })}
-                {est.total && <td className="prc-matrix__left rk-num">{est.byChat.has(chat.id) ? estimateCell(est.byChat.get(chat.id)!) : ''}</td>}
+                {est.total && <td className="prc-matrix__left rk-num">{est.byChat.has(chat.id) && <LeftCell e={est.byChat.get(chat.id)!} />}</td>}
                 <td className="prc-matrix__act">{rank(works) === 2 && <Redo chatId={chat.id} />}</td>
               </tr>
             ))}

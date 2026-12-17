@@ -109,6 +109,14 @@
   color: var(--ink-2);
 }
 
+.prc-matrix__left span {
+  display: block;
+}
+
+.prc-matrix__left-time {
+  color: var(--ink-3);
+}
+
 .prc-matrix__est {
   display: grid;
   gap: var(--sp-2);
@@ -127,4 +135,8 @@
 .prc-matrix__est-row strong {
   font-weight: var(--w-semibold);
   color: var(--ink);
+}
+
+.prc-matrix tbody th {
+  min-width: 150px;
 }

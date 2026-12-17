@@ -86,7 +86,7 @@ export function createLocalService(d: { holder: EngineHolder; progress(t: UiLoca
       label: `Motor local (llama.cpp, ${BACKEND_NAME[backend]})`,
       size: runtimeSize(backend),
       installed: !!r,
-      neededBy: ['misto', 'local'],
+      neededBy: ENGINE_MODES.filter((mode) => localModelsFor(mode).length > 0),
       role: 'Roda os modelos neste computador',
       backend: r?.backend ?? null,
       suggested: suggested(),
