@@ -45,6 +45,12 @@ está instalado (`electronDist`), sem baixar de novo. Na primeira vez o electron
 Fusíveis do Electron ligados no executável: não roda como Node (`ELECTRON_RUN_AS_NODE`), ignora
 `NODE_OPTIONS` e `--inspect`, e só carrega o app de dentro do `app.asar`.
 
+As telas do app gerado por `npm run build` têm uma Content-Security-Policy estrita (`electron.vite.config.ts`):
+só scripts do próprio app, nenhuma conexão para fora da página, e fotos e mídia apenas pelos esquemas
+`recall-photo://` e `recall-media://`. O `npm run dev` fica sem ela, porque o recarregamento ao vivo precisa
+de script em linha. Conferido no `dist/win-unpacked`: todas as telas abrem sem erro no console e fotos,
+áudios e vídeos carregam.
+
 ## Instalar e desinstalar
 
 - Por usuário, sem pedir administrador: vai para `%LOCALAPPDATA%\Programs\Recall`. O instalador é de um
