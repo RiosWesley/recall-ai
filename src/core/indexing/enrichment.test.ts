@@ -93,3 +93,14 @@ test('the same happening noted twice on a day becomes one, and different things 
   ]
   assert.deepEqual(twins(events), [{ keep: 1, drop: [2], messageIds: [10, 11, 40] }])
 })
+
+test('a fact written about a list of people belongs to one of them, never to a "person" named after the list', () => {
+  const participants = new Map([['Ana Lima', 1], ['Bruno Reis', 2]])
+  const fact = (about: string) => ({ about, text: 'Combinaram a viagem.', category: 'plano', importance: 2, message_ids: [10] })
+  const out = validateExtraction({ facts: [fact('Bruno Reis, Ana Lima'), fact('Carla e Davi'), fact('Ana Lima')], events: [] }, new Set([10]), participants, { from: '2026-01-01', to: '2026-01-02' })
+  assert.deepEqual(out.facts.map((f) => [f.participantId, f.subject]), [
+    [2, null],
+    [null, 'Carla'],
+    [1, null],
+  ])
+})

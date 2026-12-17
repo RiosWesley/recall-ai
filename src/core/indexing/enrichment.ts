@@ -114,12 +114,22 @@ export interface EventDraft {
   messageIds: number[]
 }
 
+/**
+ * A fact has one owner: a list of people in "about" ("Ana, Bruno", "Ana e Bruno"), as a small model
+ * sometimes writes, becomes its first participant, else its first name, so no "person" is a list.
+ */
+function onePerson(about: string, participants: Map<string, number>): string {
+  const parts = about.split(/\s*(?:,|;|\/|&|\be\b)\s*/).filter(Boolean)
+  if (parts.length < 2 || participants.has(about)) return about
+  return parts.find((p) => matchParticipant(p, participants) !== undefined) ?? parts[0]
+}
+
 /** `span` is the first and last day ('YYYY-MM-DD') of the messages read. */
 export function validateExtraction(out: unknown, allowed: Set<number>, participants: Map<string, number>, span: { from: string; to: string }) {
   if (!isObj(out)) throw new EngineError('Extração em formato inválido.', 'bad-output')
   const facts = (Array.isArray(out.facts) ? out.facts : []).filter(isObj).flatMap((f): FactDraft[] => {
     const text = str(f.text)
-    const about = str(f.about)
+    const about = onePerson(str(f.about), participants)
     const messageIds = validIds(f.message_ids, allowed)
     if (!clean(text) || !about || !messageIds.length) return []
     const participantId = matchParticipant(about, participants) ?? null
