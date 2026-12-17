@@ -58,13 +58,9 @@
   transform: scale(1.1, 1.18);
 }
 
-/* the glass keeps one look: the pointer neither moves its reflections nor swells it */
+/* the reflections stay where they are: they do not follow the pointer */
 .cluster .orb__gloss {
   opacity: 0.78;
-}
-
-.cluster .cluster__orb:not(.is-selected) .orb--interactive:hover:not(:active) .orb__body {
-  transform: none;
 }
 
 /* Selection is the material, not an outline: the chosen memory swells toward
@@ -81,6 +77,12 @@
 .cluster .cluster__orb.is-selected:active .orb__body {
   transform: scale(1.035);
   transition-duration: var(--dur-press);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cluster__orb:hover .orb__gloss {
+    opacity: 1;
+  }
 }
 
 /* keyboard focus keeps a visible ring, clear of the swollen glass */
