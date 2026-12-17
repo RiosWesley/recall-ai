@@ -93,3 +93,5 @@ A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, pergunt
 - **Fatos e bios mais uniformes.** Reprocessar com um prompt que padronize tamanho e tom (gasta chamadas do Gemini).
 - **Fotos nos orbes**, quando houver de onde tirá-las.
 - **Busca do topo com digitação direta**, em vez de abrir a paleta.
+- **Sincronizar pelo WhatsApp.** Conectar a conta por uma API do WhatsApp Web (como a Baileys) para trazer as mensagens novas todo dia. O import por arquivo passa a servir para puxar o histórico antigo; a conexão mantém as conversas em dia. A mesma conexão dá as fotos de perfil para os orbes.
+- **Motor misto, local e nuvem.** Levar a parte da importação que mais gasta tokens (resumos, e a triagem ou o rascunho dos fatos) para um modelo local, em lotes e em segundo plano, deixando a API para o que pede mais qualidade. Objetivo: tornar viável importar um grupo de anos. Os modelos são escolhidos medindo com `eval/score.ts` contra a linha de base do Gemini.
