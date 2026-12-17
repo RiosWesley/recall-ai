@@ -10,22 +10,30 @@ import { join } from 'node:path'
 import { GoogleGenAI } from '@google/genai'
 import { openDb } from '../src/core/db/open.ts'
 import { promptLine } from '../src/core/indexing/messages.ts'
+import { interactionTokens } from '../src/core/ai/gemini.ts'
+import { costUsd } from '../src/core/ai/prices.ts'
+import { chat, type Reasoning } from '../src/core/ai/openrouter/client.ts'
+import { OPENROUTER_MODEL, PRIVATE_ROUTING } from '../src/core/ai/openrouter/engine.ts'
 
 const rest = process.argv.slice(2)
 const arg = (name: string) => (rest.includes(`--${name}`) ? rest[rest.indexOf(`--${name}`) + 1] : undefined)
 const must = (name: string) => arg(name) ?? (console.error(`missing --${name}`), process.exit(1))
-const JUDGE = arg('judge') ?? 'gemini-3.8-flash'
+// --judge-engine openrouter: the judge is an OpenRouter model (--judge, default DeepSeek V4.1 Flash;
+// --judge-reasoning off|low|medium|high, default low), with OPENROUTER_API_KEY instead of GEMINI_API_KEY
+const viaOpenRouter = arg('judge-engine') === 'openrouter'
+const JUDGE = arg('judge') ?? (viaOpenRouter ? OPENROUTER_MODEL : 'gemini-3.8-flash')
 const NEAR = 8
 const PRECISION_SAMPLE = Number(arg('sample') ?? 150)
 
 const db = openDb(join(must('data'), 'recall.db'))
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? (console.error('GEMINI_API_KEY is not set'), process.exit(1)) })
+const ai = viaOpenRouter ? null : new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? (console.error('GEMINI_API_KEY is not set'), process.exit(1)) })
+const routerKey = viaOpenRouter ? (process.env.OPENROUTER_API_KEY ?? (console.error('OPENROUTER_API_KEY is not set'), process.exit(1))) : ''
 // the newest version present, so an older data folder can be scored as a baseline
 const INDEX_VERSION = {
   extract: db.prepare('SELECT max(version) FROM facts').pluck().get() as number,
   summaries: db.prepare('SELECT max(version) FROM summaries').pluck().get() as number,
 }
-let spent = { input: 0, output: 0, calls: 0 }
+let spent = { input: 0, output: 0, calls: 0, usd: 0, providers: {} as Record<string, number> }
 // the app writes to its reader; the gold files use the name
 const selfName = db.prepare('SELECT name FROM people WHERE is_self = 1').pluck().get() as string | undefined
 const READER = selfName ? `
@@ -34,14 +42,24 @@ Nos textos do sistema, "você" é ${selfName}, a pessoa que exportou as conversa
 async function judge<T>(system: string, prompt: string, schema: Record<string, unknown>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
+      if (!ai) return await routerJudge<T>(system + READER, prompt, schema)
       const r = await ai.interactions.create({ model: JUDGE, system_instruction: system + READER, input: prompt, response_format: { type: 'text', mime_type: 'application/json', schema }, store: false })
-      spent = { input: spent.input + (r.usage?.total_input_tokens ?? 0), output: spent.output + (r.usage?.total_output_tokens ?? 0) + (r.usage?.total_thought_tokens ?? 0), calls: spent.calls + 1 }
+      const tokens = interactionTokens(r.usage) ?? { input: 0, output: 0 }
+      spent = { ...spent, input: spent.input + tokens.input, output: spent.output + tokens.output, calls: spent.calls + 1, usd: spent.usd + (costUsd(JUDGE, new Date().toISOString(), tokens.input, tokens.output) ?? 0) }
       return JSON.parse(r.output_text ?? '') as T
     } catch (err) {
       if (attempt >= 3) throw err
       await new Promise((ok) => setTimeout(ok, 3000 * (attempt + 1)))
     }
   }
+}
+async function routerJudge<T>(system: string, prompt: string, schema: Record<string, unknown>): Promise<T> {
+  const reasoning = (arg('judge-reasoning') ?? 'low') as Reasoning
+  const r = await chat(routerKey, { model: JUDGE, system, prompt, schema, reasoning, provider: PRIVATE_ROUTING, maxTokens: 16_000 })
+  const u = r.usage
+  const who = u?.provider ?? '?'
+  spent = { input: spent.input + (u?.input ?? 0), output: spent.output + (u?.output ?? 0), calls: spent.calls + 1, usd: spent.usd + (u?.costUsd ?? 0), providers: { ...spent.providers, [who]: (spent.providers[who] ?? 0) + 1 } }
+  return JSON.parse(r.text) as T
 }
 async function inBatches<T, R>(items: T[], size: number, parallel: number, fn: (batch: T[]) => Promise<R[]>): Promise<R[]> {
   const batches = Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size))
@@ -258,6 +276,7 @@ if (arg('answers')) {
   console.log(`sem resposta no gabarito            ${String(none.length).padStart(4)}  recusou ${pct(none.filter((r) => r.verdict === 'recusou').length, none.length)}`)
   report.answers = arg('verbose') ? ans : ans.map(({ why, ...a }) => a)
 }
-console.log(`\njuiz: ${spent.calls} chamadas, ${spent.input} tokens de entrada, ${spent.output} de saída`)
+console.log(`\njuiz: ${spent.calls} chamadas, ${spent.input} tokens de entrada, ${spent.output} de saída, US$ ${spent.usd.toFixed(4)} (${viaOpenRouter ? 'custo informado pelo OpenRouter' : 'estimado pelo preço de tabela'})${viaOpenRouter ? ` provedores ${JSON.stringify(spent.providers)}` : ''}`)
+report.judgeSpend = spent
 if (arg('out')) writeFileSync(arg('out')!, JSON.stringify(report, null, 1))
 db.close()

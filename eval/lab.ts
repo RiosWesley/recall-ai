@@ -6,6 +6,7 @@
 // Needs GEMINI_API_KEY for build and ask, unless --mode local. The output holds private text: keep it out of the repo.
 // Engine choice (build and ask): --mode nuvem|misto|local (default nuvem), --local-model <id> (every local
 // chat call), --local-answer <id>, --local-embed <id>, --route resumo=local,extracao=nuvem,... (misto only), --tier flex (cloud background calls).
+// --engine openrouter: every chat call to OpenRouter (OPENROUTER_API_KEY), embeddings local; options in eval/openrouter.ts.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { openDb } from '../src/core/db/open.ts'
@@ -25,6 +26,7 @@ import { mixedEngine, type Route, type Routing } from '../src/core/ai/mixed.ts'
 import { createLocalEngine } from '../src/core/ai/local/engine.ts'
 import { LocalHost } from '../src/core/ai/local/host.ts'
 import { usageRecorder, usageSummary } from '../src/core/ai/usage.ts'
+import { openRouterBench } from './openrouter.ts'
 import { ask, type Answer } from '../src/core/search/ask.ts'
 import { listPeople } from '../src/core/people/identity.ts'
 import { aboutOf, listMentioned, mentionedFacts, personFacts, type StoredFact } from '../src/core/people/derived.ts'
@@ -56,13 +58,14 @@ const cloud = (tier?: 'flex') => createGemini(process.env.GEMINI_API_KEY ?? fail
 const local = () => createLocalEngine((host ??= new LocalHost()), localChoice, usageRecorder(db))
 /** The same engines the app builds for a mode (src/core/ai/mode.ts), with the overrides above. */
 function engine(): AiEngine {
+  if (arg('engine') === 'openrouter') return openRouterBench(db, must('data'), arg, local)
   if (mode === 'nuvem') return cloud(arg('tier') === 'flex' ? 'flex' : undefined)
   if (mode === 'local') return local()
   const background = cloud(arg('tier') === 'standard' ? undefined : 'flex')
   const answers = cloud()
   return mixedEngine({ nuvem: { ...background, embed: answers.embed, answerStream: answers.answerStream }, local: local() }, routing)
 }
-console.log(`engine: ${mode}${mode === 'misto' ? ` ${JSON.stringify(routing)}` : ''}${mode !== 'nuvem' ? ` local ${JSON.stringify(localChoice)}` : ''}`)
+console.log(`engine: ${arg('engine') === 'openrouter' ? 'openrouter ' : ''}${mode}${mode === 'misto' ? ` ${JSON.stringify(routing)}` : ''}${mode !== 'nuvem' ? ` local ${JSON.stringify(localChoice)}` : ''}`)
 const printSpend = () => console.log('spend', JSON.stringify(usageSummary(db, null)))
 
 async function build() {
@@ -163,7 +166,11 @@ async function runAsk() {
   for (const question of questions) {
     let answer: Answer | null = null
     let sources: number[] = []
+    // speed as the reader sees it: question asked to first text shown, and to the end
+    const t0 = Date.now()
+    let firstTextMs: number | null = null
     for await (const ev of ask(db, e, question, {}, today())) {
+      if (ev.type === 'delta') firstTextMs ??= Date.now() - t0
       if (ev.type === 'sources') sources = ev.messageIds
       if (ev.type === 'done') answer = ev.answer
     }
@@ -174,6 +181,8 @@ async function runAsk() {
       answer: a.kind === 'resposta' ? a.segments.map((s) => `${s.text.trim()} ${s.cites.map((c) => `[m${c}]`).join('')}`).join(' ') : a.kind === 'contagem' ? `${a.messageIds.length} mensagens com "${a.term}"` : '(não encontrou resposta)',
       cited: a.kind === 'resposta' ? lines([...new Set(a.segments.flatMap((s) => s.cites))]) : [],
       contextMessageIds: sources,
+      firstTextMs,
+      totalMs: Date.now() - t0,
       // why nothing was answered: a refusal, or an error (no text of the answer)
       ...(a.kind === 'proximas' ? { reason: a.reason, detail: a.detail?.slice(0, 160) } : {}),
     })
