@@ -18,6 +18,10 @@ export const PRICES: Record<string, Price[]> = {
   'gemini-3.5-flash-lite': [{ from: '2000-01-01', input: 0.3, output: 2.5 }],
   // text input; embeddings produce no output tokens
   'gemini-embedding-2': [{ from: '2000-01-01', input: 0.2, output: 0 }],
+  // OpenRouter reports each call's real cost, which is what gets recorded; this is only the fallback
+  // for a response without it: the official DeepSeek provider's off-peak price on openrouter.ai,
+  // checked 2026-12-17 (other providers charge from about a quarter of it to twice it).
+  'openrouter/deepseek/deepseek-v4.1-flash-1214': [{ from: '2000-01-01', input: 0.15, output: 0.6 }],
 }
 
 /** The Flex tier (and the Batch API) cost half of Standard for every model listed above, input and output. */

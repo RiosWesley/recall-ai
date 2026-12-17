@@ -10,15 +10,17 @@ export interface UsageEntry {
   tokens: { input: number; output: number } | null
   /** 'flex': billed at the Flex tier's price (half the standard one) */
   tier?: 'flex'
+  /** dollars the provider reported for this call (OpenRouter); wins over the list price */
+  costUsd?: number
 }
 
 export type Recorder = (entry: UsageEntry) => void
 
 export function usageRecorder(db: Db, now = () => new Date().toISOString()): Recorder {
   const insert = db.prepare('INSERT INTO engine_usage (at, purpose, model, input_tokens, output_tokens, cost_usd) VALUES (?, ?, ?, ?, ?, ?)')
-  return ({ purpose, model, tokens, tier }) => {
+  return ({ purpose, model, tokens, tier, costUsd: reported }) => {
     const at = now()
-    insert.run(at, purpose, model, tokens?.input ?? null, tokens?.output ?? null, costUsd(model, at, tokens?.input ?? null, tokens?.output ?? null, tier))
+    insert.run(at, purpose, model, tokens?.input ?? null, tokens?.output ?? null, reported ?? costUsd(model, at, tokens?.input ?? null, tokens?.output ?? null, tier))
   }
 }
 
