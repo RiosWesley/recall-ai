@@ -19,10 +19,12 @@ const HOW: Record<KeyProvider, { url: string; steps: string[] }> = {
   },
 }
 
+const refused = (message: string) => /recusad|401|403|invalid|not valid/i.test(message)
+
 /** A test result in words a person can act on. */
 export function keyProblem(message: string, provider: KeyProvider): string {
   const name = KEY_PROVIDERS[provider].name
-  if (/recusad|401|403|invalid|not valid/i.test(message)) return `O ${name} não aceitou a chave. Confira se copiou ela inteira, sem espaços, e se ela não foi apagada no site.`
+  if (refused(message)) return `O ${name} não aceitou a chave. Confira se copiou ela inteira, sem espaços, e se ela não foi apagada no site.`
   if (/cr[eé]dito|402|insufficient/i.test(message)) return `A chave vale, mas a conta do ${name} está sem crédito. Ponha crédito no site e teste de novo.`
   if (/conex|fetch failed|network|ENOTFOUND|ECONN|ETIMEDOUT|EAI_AGAIN|timeout/i.test(message)) return `Sem conexão com o ${name}. Confira a internet e teste de novo.`
   if (/limite|429/i.test(message)) return `O ${name} recusou por limite de uso agora. Espere um minuto e teste de novo.`
@@ -55,7 +57,9 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
       if (save) await recall.invoke('engine:setKey', provider, key)
       const r = await recall.invoke('engine:test', provider)
       setResult({ ok: r.ok, text: r.ok ? `Chave do ${p.name} funcionando. ${r.message}` : keyProblem(r.message, provider) })
-      if (save) setKey('')
+      // a key the provider refuses is not kept: the next start would only wait on it
+      if (save && !r.ok && refused(r.message)) await recall.invoke('engine:clearKey', provider)
+      else if (save) setKey('')
     } catch (err) {
       setResult({ ok: false, text: keyProblem(errorText(err), provider) })
     } finally {
@@ -63,6 +67,7 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
     }
   }
 
+  // a refused key is removed right after its test, so a saved one is worth continuing with
   const ready = !!saved?.has
   return (
     <div className="ob-step">

@@ -1,7 +1,13 @@
 /* Ajustes > Dados: the folder part by part, then the two ways of erasing (DESIGN.md: inside a card, group with hairlines) */
 .aj-places {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
+}
+
+/* a long folder path never widens the card: it is cut with an ellipsis (the full path is its title) */
+.aj-places > * {
+  min-width: 0;
 }
 
 .aj-places__list {

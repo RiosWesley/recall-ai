@@ -213,9 +213,13 @@
   color: var(--ink-3);
 }
 
+.ob-mode__lines > span {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
 .ob-mode__lines b {
-  display: inline-block;
-  min-width: 84px;
   font-weight: var(--w-medium);
   color: var(--ink-2);
 }
