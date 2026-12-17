@@ -17,9 +17,7 @@ export function DadosSection() {
   return (
     <>
       <SectionHero id="dados" title={title} note={note}>
-        <p className="aj-hero__body">
-          Conversas, pessoas, fatos, respostas e mídia ficam numa pasta só deste computador. O motor local e os modelos baixados ficam em outra pasta e não entram nessa conta.
-        </p>
+        <p className="aj-hero__body">Numa pasta deste computador; os modelos baixados ficam à parte.</p>
       </SectionHero>
       {u && <DataPlaces usage={u} />}
       {u && <WipeDerived counts={u.derived} onDone={(text) => (flash(text), usage.reload())} />}

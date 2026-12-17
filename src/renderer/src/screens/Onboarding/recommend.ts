@@ -13,12 +13,10 @@ export interface ModeFit {
   info: ModeInfo
   /** recomendado: the one to pick; bom: works well here; fraco: would struggle or does not fit */
   fit: 'recomendado' | 'bom' | 'fraco'
-  /** why, about this computer; null when there is nothing to say */
+  /** why, about this computer, as a short label; null when there is nothing to say */
   why: string | null
 }
 
-const gb = (n: number) => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: n < 10e9 ? 1 : 0 }).format(n / 1e9)} GB`
-const vramGb = (n: number) => `${Math.round(n / 2 ** 30)} GB`
 
 /**
  * The modes in the order to show them: the recommended one first, then what works here, then what
@@ -26,15 +24,14 @@ const vramGb = (n: number) => `${Math.round(n / 2 ** 30)} GB`
  */
 export function rankModes(modes: ModeInfo[], m: UiMachine, need: Record<EngineMode, number>): ModeFit[] {
   const fits = (mode: EngineMode) => need[mode] === 0 || m.freeBytes - need[mode] >= RESERVE
-  const space = (mode: EngineMode) => `Falta espaço no disco: os downloads precisam de ${gb(need[mode] + RESERVE)} livres e há ${gb(m.freeBytes)}.`
 
   const judge = (info: ModeInfo): Omit<ModeFit, 'fit'> & { ok: boolean } => {
-    if (!fits(info.mode)) return { info, ok: false, why: space(info.mode) }
+    if (!fits(info.mode)) return { info, ok: false, why: 'Falta espaço no disco' }
     if (info.needs.downloads !== 'tudo') return { info, ok: true, why: null }
-    if (!m.gpu) return { info, ok: false, why: 'Sem placa de vídeo NVIDIA, o modelo local ficaria lento demais neste computador.' }
+    if (!m.gpu) return { info, ok: false, why: 'Lento sem placa NVIDIA' }
     if (m.vramBytes !== null && m.vramBytes < LOCAL_VRAM)
-      return { info, ok: false, why: `A placa ${m.gpu} tem ${vramGb(m.vramBytes)} de memória; o modelo local precisa de 8 GB para rodar bem.` }
-    return { info, ok: true, why: `A placa ${m.gpu} roda o modelo local.` }
+      return { info, ok: false, why: 'Pouca memória de vídeo' }
+    return { info, ok: true, why: 'Roda bem nesta placa' }
   }
 
   const judged = modes.map(judge)

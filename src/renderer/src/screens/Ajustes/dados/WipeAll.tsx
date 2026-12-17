@@ -5,15 +5,6 @@ import { errorText, useIpc } from '../../../data/useIpc'
 import { Block } from '../parts/SettingsGroup'
 import { WipeDialog } from './WipeDialog'
 
-const GOES = [
-  'todas as conversas e mensagens',
-  'pessoas, nomes e junções',
-  'fatos, acontecimentos, resumos, perfis e respostas',
-  'a busca por palavras e por significado e a fila de tarefas',
-  'áudios, fotos, vídeos e fotos de perfil',
-  'a conexão com o WhatsApp e o que ela sabe das conversas',
-  'o histórico de gastos e as respostas marcadas',
-]
 
 /** "Apagar tudo e começar do zero": asks what optional parts to keep and for a typed word, then the app restarts in its first run. */
 export function WipeAll() {
@@ -37,16 +28,7 @@ export function WipeAll() {
   return (
     <Block title="Apagar tudo">
       <section className="aj-card aj-wipe aj-wipe--all" aria-label="Apagar tudo e começar do zero">
-        <p className="aj-wipe__body">O Recall volta a ser como no primeiro dia. Some de vez:</p>
-        <ul className="aj-wipe__goes">
-          {GOES.map((g) => (
-            <li key={g}>{g}</li>
-          ))}
-        </ul>
-        <p className="aj-card__hint">
-          Os arquivos exportados do WhatsApp que você importou continuam onde estavam. Antes de apagar, você escolhe se mantém as chaves de API, a aparência e os modelos
-          baixados.
-        </p>
+        <p className="aj-wipe__body">O Recall volta ao primeiro dia. Os arquivos exportados que você importou não são tocados.</p>
         <div className="aj-wipe__actions">
           <button type="button" className="btn aj-wipe__danger" disabled={state === 'apagando'} onClick={() => setAsking(true)}>
             {state === 'apagando' ? 'Apagando; o Recall fecha e abre de novo…' : 'Apagar tudo e começar do zero'}

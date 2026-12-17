@@ -7,16 +7,10 @@ import { creditText } from './credit'
 import { StepFoot } from './StepFoot'
 import '../Ajustes/kit/Input.css'
 
-/** Where each key is made, in three short steps. */
-const HOW: Record<KeyProvider, { url: string; steps: string[] }> = {
-  openrouter: {
-    url: 'https://openrouter.ai/settings/keys',
-    steps: ['Entre no OpenRouter com uma conta Google ou um e-mail.', 'Em Credits, ponha alguns dólares de crédito (cartão).', 'Em Keys, crie uma chave e copie.'],
-  },
-  gemini: {
-    url: 'https://aistudio.google.com/apikey',
-    steps: ['Entre no Google AI Studio com sua conta Google.', 'Clique em "Create API key" e copie a chave.', 'Para conversas grandes, ative o faturamento do projeto; o uso grátis tem limites baixos.'],
-  },
+/** Where each key is made, in one line. */
+const HOW: Record<KeyProvider, { url: string; line: string }> = {
+  openrouter: { url: 'https://openrouter.ai/settings/keys', line: 'Ponha crédito na conta, crie uma chave e cole aqui.' },
+  gemini: { url: 'https://aistudio.google.com/apikey', line: 'Crie uma chave no Google AI Studio e cole aqui.' },
 }
 
 const refused = (message: string) => /recusad|401|403|invalid|not valid/i.test(message)
@@ -56,7 +50,7 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
     try {
       if (save) await recall.invoke('engine:setKey', provider, key)
       const r = await recall.invoke('engine:test', provider)
-      setResult({ ok: r.ok, text: r.ok ? `Chave do ${p.name} funcionando. ${r.message}` : keyProblem(r.message, provider) })
+      setResult({ ok: r.ok, text: r.ok ? 'Chave funcionando.' : keyProblem(r.message, provider) })
       // a key the provider refuses is not kept: the next start would only wait on it
       if (save && !r.ok && refused(r.message)) await recall.invoke('engine:clearKey', provider)
       else if (save) setKey('')
@@ -71,17 +65,14 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
   const ready = !!saved?.has
   return (
     <div className="ob-step">
-      <h2 className="ob-title">A chave do {p.name}</h2>
-      <p className="ob-lead">É como o Recall se identifica no {p.name}. Fica guardada só neste computador, criptografada pelo Windows.</p>
-      <section className="ob-card" aria-label={`Como criar a chave do ${p.name}`}>
-        <ol className="ob-how">
-          {how.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <a className="btn ob-how__open" href={how.url} target="_blank" rel="noreferrer">
-          Abrir {how.url.replace('https://', '')}
+      <h2 className="ob-title">Chave do {p.name}</h2>
+      <p className="ob-lead">
+        {how.line}{' '}
+        <a className="rk-link rk-link--inline" href={how.url} target="_blank" rel="noreferrer">
+          Abrir {how.url.replace('https://', '').split('/')[0]}
         </a>
+      </p>
+      <section className="ob-card" aria-label={`Chave do ${p.name}`}>
         {saved?.source === 'ambiente' ? (
           <p className="ob-key__saved">A chave vem da variável {p.env} deste computador.</p>
         ) : (
@@ -96,7 +87,7 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
               className="rk-input"
               type="password"
               aria-label={`Chave do ${p.name}`}
-              placeholder={ready ? 'Chave guardada; cole outra para trocar' : 'Cole a chave aqui'}
+              placeholder={ready ? 'Chave guardada; cole outra para trocar' : 'Cole a chave'}
               autoComplete="off"
               spellCheck={false}
               value={key}
@@ -113,7 +104,7 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
             )}
           </form>
         )}
-        {!engine.canStoreKey && <p className="ob-error">Este computador não oferece armazenamento seguro para a chave; use a variável {p.env}.</p>}
+        {!engine.canStoreKey && <p className="ob-error">Sem armazenamento seguro aqui; use a variável {p.env}.</p>}
         {result && (
           <p className={`ob-test ${result.ok ? 'is-ok' : 'is-bad'}`} role="status">
             {result.text}
@@ -126,7 +117,7 @@ export function KeyStep({ provider, mode, engine, today, onBack, onNext }: Props
         onNext={onNext}
         primary={ready}
         nextLabel={ready ? 'Continuar' : 'Continuar sem chave'}
-        note={ready ? undefined : 'Sem a chave, a busca por palavras funciona e o resto espera.'}
+        note={ready ? undefined : 'Sem chave, só a busca por palavras funciona.'}
       />
     </div>
   )

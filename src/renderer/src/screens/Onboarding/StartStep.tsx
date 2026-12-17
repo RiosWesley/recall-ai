@@ -8,14 +8,13 @@ interface Props {
 export function StartStep({ onBack, onFinish }: Props) {
   return (
     <div className="ob-step">
-      <h2 className="ob-title">Agora, a primeira conversa</h2>
-      <p className="ob-lead">Comece por uma conversa exportada. A conexão com o WhatsApp pode vir depois, e as duas se juntam sem repetir mensagens.</p>
+      <h2 className="ob-title">A primeira conversa</h2>
       <div className="ob-starts">
         <section className="ob-card ob-start" aria-labelledby="ob-import">
           <h3 id="ob-import" className="ob-card__title">
             Importar uma conversa
           </h3>
-          <p>No celular, abra a conversa e toque em ⋮ › Mais › Exportar conversa (no iPhone, toque no nome da conversa). Escolha com ou sem mídia e mande o arquivo para este computador.</p>
+          <p>No celular: conversa › ⋮ › Mais › Exportar conversa.</p>
           <button type="button" className="btn btn--primary" onClick={() => onFinish('/importar')}>
             Importar uma conversa
           </button>
@@ -24,7 +23,7 @@ export function StartStep({ onBack, onFinish }: Props) {
           <h3 id="ob-sync" className="ob-card__title">
             Conectar o WhatsApp
           </h3>
-          <p>Mantém as conversas escolhidas em dia, só lendo. Usa uma conexão não oficial: a tela seguinte explica o risco antes de conectar.</p>
+          <p>Mantém as conversas em dia. Conexão não oficial.</p>
           <button type="button" className="btn" onClick={() => onFinish('/ajustes/whatsapp')}>
             Ver como conectar
           </button>

@@ -26,7 +26,7 @@ export function creditText(mode: EngineMode, day: string): string | null {
   const m = messagesFor(mode, day)
   if (!m) return null
   const range = m.lo === m.hi ? `${k(m.lo)} mil` : `${k(m.lo)} a ${k(m.hi)} mil`
-  const base = `US$ ${START_USD} de crédito dão para cerca de ${range} mensagens processadas; cada pergunta custa uma fração de centavo.`
+  const base = `US$ ${START_USD} de crédito dão para cerca de ${range} mensagens`
   const rise = mode === 'nuvem' || mode === 'misto' ? geminiRiseAfter(day) : null
-  return rise ? `${base} A partir de ${rise.slice(8, 10)}/${rise.slice(5, 7)}/${rise.slice(0, 4)}, o Google cobra o dobro e a conta cai pela metade.` : base
+  return rise ? `${base}; o preço dobra em ${rise.slice(8, 10)}/${rise.slice(5, 7)}/${rise.slice(0, 4)}.` : `${base}.`
 }

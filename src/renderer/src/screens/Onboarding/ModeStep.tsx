@@ -20,8 +20,8 @@ interface Props {
 }
 
 function machineLine(m: UiMachine) {
-  const card = m.gpu ? `${m.gpu}${m.vramBytes ? ` com ${Math.round(m.vramBytes / 2 ** 30)} GB` : ''}` : 'sem placa de vídeo NVIDIA'
-  return `Este computador: ${card}, ${Math.round(m.ramBytes / 2 ** 30)} GB de memória e ${bytes(m.freeBytes)} livres no disco.`
+  const card = m.gpu ? `${m.gpu.replace(/^NVIDIA (GeForce )?/, '')}${m.vramBytes ? ` com ${Math.round(m.vramBytes / 2 ** 30)} GB` : ''}` : 'sem placa NVIDIA'
+  return `Este computador: ${card}, ${bytes(m.freeBytes)} livres. Dá para trocar depois em Ajustes.`
 }
 
 /** The modes, recommended first, as plain choices; continuing switches the engine to the one chosen. */
@@ -46,9 +46,7 @@ export function ModeStep({ ranked, machine, engine, chosen, hasChats, onChoose, 
   return (
     <div className="ob-step">
       <h2 className="ob-title">Como a IA vai rodar</h2>
-      <p className="ob-lead">
-        A IA lê as conversas para anotar fatos e resumos e escreve as respostas. Dá para trocar depois em Ajustes › Motor de IA. {machineLine(machine)}
-      </p>
+      <p className="ob-lead">{machineLine(machine)}</p>
       <fieldset className="ob-modes" disabled={busy}>
         <legend className="visually-hidden">Onde a IA roda</legend>
         {ranked.map((f) => (
@@ -65,7 +63,7 @@ export function ModeStep({ ranked, machine, engine, chosen, hasChats, onChoose, 
         onNext={() => void next()}
         busy={busy}
         nextLabel={`Usar ${ranked.find((f) => f.info.mode === chosen)?.info.name ?? chosen}`}
-        note={hasChats && engine.mode !== chosen ? 'Trocar de modo refaz a busca por significado das conversas já guardadas.' : undefined}
+        note={hasChats && engine.mode !== chosen ? 'A busca das conversas guardadas é refeita.' : undefined}
       />
     </div>
   )

@@ -31,12 +31,8 @@ export function DownloadsStep({ mode, modeName, local, onBack, onNext }: Props) 
 
   return (
     <div className="ob-step">
-      <h2 className="ob-title">{done ? 'Tudo pronto neste computador' : `O que o modo ${modeName} baixa`}</h2>
-      <p className="ob-lead">
-        {done
-          ? 'O que este modo precisa já está aqui.'
-          : `Um download só, de ${bytes(need)}, numa pasta à parte dos seus dados. Pode continuar enquanto ele baixa; as tarefas de IA esperam até terminar.`}
-      </p>
+      <h2 className="ob-title">{done ? 'Tudo baixado' : `Downloads do modo ${modeName}`}</h2>
+      {!done && <p className="ob-lead">{bytes(need)} no total. Dá para continuar enquanto baixa.</p>}
       <section className="ob-card" aria-label="Downloads">
         <p className="aj-local-engine__facts">
           <span>
@@ -56,10 +52,9 @@ export function DownloadsStep({ mode, modeName, local, onBack, onNext }: Props) 
               <Glyph name="download" size={16} />
               Baixar tudo ({bytes(need)})
             </button>
-            {short && <p className="ob-error">Falta espaço: o download precisa de {bytes(need)} e o disco precisa ficar com pelo menos {bytes(RESERVE)} livres.</p>}
+            {short && <p className="ob-error">Falta espaço: libere {bytes(need + RESERVE - s.freeBytes)} no disco.</p>}
           </div>
         )}
-        {optional.length > 0 && <p className="ob-card__hint">Os opcionais leem áudios, fotos e vídeos neste computador; sem eles, o texto funciona igual.</p>}
         {error && (
           <p className="ob-error" role="alert">
             {error}

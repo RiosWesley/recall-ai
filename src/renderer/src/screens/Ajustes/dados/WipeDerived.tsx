@@ -42,11 +42,8 @@ export function WipeDerived({ counts, onDone }: { counts: DerivedCounts; onDone:
   return (
     <Block title="Refazer o que a IA gerou">
       <section className="aj-card aj-wipe" aria-label="Apagar só o que a IA gerou">
-        <p className="aj-wipe__body">
-          {items.length ? `Agora há ${items.join(', ')}.` : 'A IA ainda não gerou nada a partir das conversas.'} Apagar isso não toca nas mensagens, nas pessoas, nos nomes que
-          você deu, nas respostas de "Quem é quem" nem nas perguntas feitas.
-        </p>
-        <p className="aj-card__hint">Tudo volta para a fila e é feito de novo pelo motor em uso. Nos modos pagos, isso custa de novo.</p>
+        <p className="aj-wipe__body">{items.length ? items.join(' · ') : 'A IA ainda não gerou nada.'}</p>
+        <p className="aj-card__hint">As mensagens ficam; a IA refaz tudo, e nos modos pagos isso custa de novo.</p>
         <div className="aj-wipe__actions">
           <button type="button" className="btn" disabled={!items.length || busy} onClick={() => setAsking(true)}>
             {busy ? 'Parando o trabalho em andamento…' : 'Apagar só o que a IA gerou'}
@@ -60,8 +57,13 @@ export function WipeDerived({ counts, onDone }: { counts: DerivedCounts; onDone:
       </section>
       {asking && (
         <ConfirmDialog title="Apagar o que a IA gerou?" confirmLabel="Apagar e refazer" danger onConfirm={() => void run()} onClose={() => setAsking(false)}>
-          <p>Somem {items.join(', ')}. As mensagens ficam.</p>
-          <p>Até a fila terminar, Pessoas, Linha do tempo e Perguntar ficam com menos informação. Não dá para desfazer.</p>
+          <p>Some:</p>
+          <ul className="aj-wipe__goes">
+            {items.map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+          <p>Ficam as mensagens, as pessoas, os nomes e as perguntas feitas. Não dá para desfazer.</p>
         </ConfirmDialog>
       )}
     </Block>

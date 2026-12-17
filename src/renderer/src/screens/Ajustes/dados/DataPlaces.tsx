@@ -8,10 +8,10 @@ const size = (n: number) => (n === 0 ? 'vazio' : n < 1e6 ? 'menos de 1 MB' : byt
 /** The data folder part by part, and the local engine's folder apart, each with a way to open it. */
 export function DataPlaces({ usage: u }: { usage: UiDataUsage }) {
   const parts = [
-    { name: 'Banco de dados', what: 'Conversas, pessoas, fatos, resumos, respostas e ajustes', n: u.db },
-    { name: 'Áudios, fotos e vídeos', what: 'Os arquivos das conversas, um por conteúdo', n: u.media },
-    { name: 'Fotos de perfil', what: 'Salvas pela conexão com o WhatsApp', n: u.photos },
-    { name: 'Sessão do WhatsApp', what: 'O que mantém este computador conectado à conta', n: u.whatsapp },
+    { name: 'Conversas, pessoas e fatos', n: u.db },
+    { name: 'Áudios, fotos e vídeos', n: u.media },
+    { name: 'Fotos de perfil', n: u.photos },
+    { name: 'Sessão do WhatsApp', n: u.whatsapp },
   ]
   return (
     <Block title="Onde ficam">
@@ -19,10 +19,7 @@ export function DataPlaces({ usage: u }: { usage: UiDataUsage }) {
         <ul className="aj-places__list">
           {parts.map((p) => (
             <li key={p.name}>
-              <span className="aj-places__text">
-                <span className="aj-places__name">{p.name}</span>
-                <span className="aj-places__what">{p.what}</span>
-              </span>
+              <span className="aj-places__name">{p.name}</span>
               <span className="aj-places__size rk-num">{size(p.n)}</span>
             </li>
           ))}
@@ -34,10 +31,7 @@ export function DataPlaces({ usage: u }: { usage: UiDataUsage }) {
           </button>
         </div>
         <div className="aj-places__apart">
-          <span className="aj-places__text">
-            <span className="aj-places__name">Motor local e modelos</span>
-            <span className="aj-places__what">Numa pasta à parte, para não baixar de novo se os dados forem apagados</span>
-          </span>
+          <span className="aj-places__name">Motor local e modelos</span>
           <span className="aj-places__size rk-num">{u.models.bytes ? bytes(u.models.bytes) : 'nada baixado'}</span>
         </div>
         <div className="aj-places__folder">

@@ -37,7 +37,6 @@ export function OnboardingTrail({ steps, step, onStep, onSkip }: Props) {
       <button type="button" className="rk-link imp-trail__cancel" onClick={onSkip}>
         Pular e ir para o início
       </button>
-      <p className="ob-trail__hint">Dá para voltar aqui por Ajustes › Sobre.</p>
     </nav>
   )
 }

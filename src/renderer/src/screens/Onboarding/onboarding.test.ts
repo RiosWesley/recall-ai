@@ -18,7 +18,7 @@ test('a card with 8 GB makes local a good choice; one with 4 GB does not', () =>
   assert.deepEqual(order(machine({ gpu: 'NVIDIA GeForce RTX 3070', vramBytes: 8 * 2 ** 30 })), ['economico:recomendado', 'nuvem:bom', 'misto:bom', 'local:bom'])
   const small = rankModes(MODES, machine({ gpu: 'NVIDIA GeForce GTX 1650', vramBytes: 4 * 2 ** 30 }), need).find((f) => f.info.mode === 'local')!
   assert.equal(small.fit, 'fraco')
-  assert.match(small.why!, /4 GB/)
+  assert.equal(small.why, 'Pouca memória de vídeo')
 })
 
 test('with no room for the downloads the cloud mode is recommended instead', () => {
@@ -33,6 +33,6 @@ test('US$ 5 buys the measured range of messages, rounded down, and halves when t
   const now = messagesFor('nuvem', '2026-12-17')!
   const later = messagesFor('nuvem', '2027-02-01')!
   assert.ok(later.hi <= now.hi / 2 + 5000 && later.hi < now.hi)
-  assert.match(creditText('economico', '2026-12-17')!, /cerca de 100 a 200 mil mensagens/)
+  assert.equal(creditText('economico', '2026-12-17'), 'US$ 5 de crédito dão para cerca de 100 a 200 mil mensagens.')
   assert.match(creditText('nuvem', '2026-12-17')!, /01\/01\/2027/)
 })
