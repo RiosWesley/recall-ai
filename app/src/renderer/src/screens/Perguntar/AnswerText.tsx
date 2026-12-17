@@ -1,6 +1,7 @@
 import { senderName } from '../../data/directory'
 import { formatDate } from '../../lib/format'
 import { known, type Segment } from './answers'
+import { CiteGroup } from './CiteGroup'
 import './AnswerText.css'
 
 interface Props {
@@ -53,26 +54,7 @@ export function AnswerText({ segments, numberOf, progress, hot, cited, onHot, on
             <span className="atext__tail">
               {tail.slice(0, tailShown)}
               {tailShown < tail.length && <span className="atext__rest">{tail.slice(tailShown)}</span>}
-              <span className={`atext__cites ${done ? '' : 'is-pending'}`}>
-                {s.cites.map((id) => {
-                  const n = numberOf.get(id)!
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`cite ${n === cited ? 'is-open' : ''}`}
-                      aria-label={describe(id, n)}
-                      aria-controls={`fonte-${n}`}
-                      tabIndex={done ? 0 : -1}
-                      onFocus={() => onHot([n])}
-                      onBlur={() => onHot([])}
-                      onClick={() => onCite(n)}
-                    >
-                      {n}
-                    </button>
-                  )
-                })}
-              </span>
+              <CiteGroup nums={nums} cited={cited} done={done} describe={(n) => describe(s.cites[nums.indexOf(n)], n)} onHot={onHot} onCite={onCite} />
             </span>
           </span>
         )

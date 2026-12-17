@@ -4,10 +4,11 @@
   /* narrow: counted and nearby messages are the answer, so they come before the follow-up field */
   grid-template-areas: 'answer' 'sources' 'follow';
   gap: var(--sp-7);
-  /* grows with the window from the rail; the answer text keeps its own measure */
-  max-width: 1360px;
+  /* answer and sources stay together as one block in the middle of the room beside the rail */
+  max-width: 1160px;
+  margin-inline: auto;
   /* less on top: the first header row is 40px tall (see .aview__when) */
-  padding: calc(var(--sp-7) - var(--sp-3)) var(--sp-7) var(--sp-8) var(--sp-5);
+  padding: calc(var(--sp-7) - var(--sp-3)) var(--sp-6) var(--sp-8);
 }
 
 /* a written answer is read first; its sources follow the field */
@@ -23,7 +24,7 @@
 /* wide: sources sit beside the answer, so a sentence and its message share one glance */
 @container perg (min-width: 880px) {
   .aview--sources {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
     grid-template-rows: auto 1fr;
     grid-template-areas: 'answer sources' 'follow sources';
   }
@@ -32,6 +33,33 @@
     position: sticky;
     top: var(--sp-5);
     align-self: start;
+  }
+}
+
+@container perg (min-width: 1040px) {
+  /* the glass stands in its own margin: question, answer and the next question share one left edge */
+  .aview .aview__answer {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-5);
+  }
+
+  /* (.aview first: these must win over the base rules further down the file) */
+  .aview .aview__head {
+    display: contents;
+  }
+
+  .aview .aview__vessel {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .aview__answer > :not(.aview__head),
+  .aview__head > :not(.aview__vessel) {
+    grid-column: 2;
+  }
+
+  .aview .aview__follow {
+    margin-left: calc(88px + var(--sp-5));
   }
 }
 
@@ -64,8 +92,8 @@
 }
 
 .aview__q {
-  max-width: 24ch;
-  font-size: var(--fs-h1);
+  max-width: 26ch;
+  font-size: 32px;
   font-weight: var(--w-medium);
   line-height: var(--lh-head);
   letter-spacing: var(--track-head);
@@ -110,7 +138,21 @@
 .aview__follow {
   grid-area: follow;
   align-self: start;
-  max-width: 720px;
+  display: grid;
+  gap: var(--sp-4);
   padding-top: var(--sp-5);
   border-top: 1px solid var(--line);
+}
+
+.aview__follow-note {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aview__follow-note strong {
+  font-size: var(--fs-body);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
 }

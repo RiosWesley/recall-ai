@@ -52,14 +52,15 @@ export function AnswerView({ question, cited, onCite, onAsk }: Props) {
   const numberOf = useMemo(() => new Map(ids.map((id, i) => [id, i + 1])), [ids])
   const [hot, setHot] = useState<number[]>([])
   const done = phase === 'pronta'
-  const lead = useMemo(() => {
+  // not memoised: the cited messages of a saved answer arrive after the ids, and the glass must take their colour then
+  const lead = (() => {
     const tally = new Map<string, number>()
     for (const id of ids) {
       const who = known.get(id)?.senderId
       if (who) tally.set(who, (tally.get(who) ?? 0) + 1)
     }
     return [...tally].sort((a, b) => b[1] - a[1])[0]?.[0]
-  }, [ids])
+  })()
   const cite = (n: number) => onCite(n === cited ? undefined : n)
   const kind = answer?.kind ?? 'resposta'
   const sourcesTitle = kind === 'resposta' ? 'Fontes' : kind === 'contagem' ? 'Mensagens contadas' : 'Mensagens mais próximas'
@@ -103,8 +104,13 @@ export function AnswerView({ question, cited, onCite, onAsk }: Props) {
         </aside>
       )}
       <div className="aview__follow">
+        {/* each question is answered from scratch: say so, or the field reads as a reply box */}
+        <p className="aview__follow-note">
+          <strong>Outra pergunta</strong>
+          Cada pergunta começa do zero, sem lembrar desta. Escreva a pergunta inteira.
+        </p>
+        <AskField onAsk={onAsk} label="Outra pergunta" placeholder={kind === 'nao-encontrei' ? 'Pergunte de outro jeito…' : 'Faça uma pergunta nova…'} />
         {done && <OtherWay lead="Quer ler tudo o que foi escrito sobre isso?" action="Buscar as mensagens" icon="search" to={`/buscar?q=${encodeURIComponent(question)}`} />}
-        <AskField onAsk={onAsk} label="Outra pergunta" placeholder={kind === 'nao-encontrei' ? 'Pergunte de outro jeito…' : 'Pergunte mais sobre isso…'} />
       </div>
     </div>
   )

@@ -1,17 +1,15 @@
+/* an answer is read, not announced: reading size and measure, so the question stays the one headline */
 .atext {
-  max-width: 58ch;
-  font-size: var(--fs-h2);
-  line-height: 1.5;
-  letter-spacing: -0.012em;
+  max-width: 62ch;
+  font-size: 18px;
+  line-height: 1.65;
+  letter-spacing: -0.004em;
   color: var(--ink);
   text-wrap: pretty;
 }
 
 .atext--long {
-  max-width: 64ch;
-  font-size: 19px;
-  line-height: 1.6;
-  letter-spacing: -0.006em;
+  font-size: var(--fs-h3);
 }
 
 .atext__seg {
@@ -37,8 +35,8 @@
 .atext__cites {
   display: inline-flex;
   gap: 3px;
-  margin: 0 2px 0 4px;
-  vertical-align: 0.45em;
+  margin: 0 1px 0 3px;
+  vertical-align: 0.5em;
   transition: opacity var(--dur-1) var(--ease-out);
 }
 
@@ -51,13 +49,13 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
   border-radius: var(--r-pill);
   background: var(--accent-wash);
   color: var(--accent);
-  font-size: var(--fs-label);
+  font-size: 11px;
   font-weight: var(--w-semibold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
