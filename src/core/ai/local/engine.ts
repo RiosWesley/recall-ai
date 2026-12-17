@@ -18,6 +18,8 @@ const MAX_TOKENS = { resumo: 1024, extracao: 6144, perfil: 4096 } as const
 /** An embedding input is cut here (EmbeddingGemma reads at most 2048 tokens). */
 const EMBED_CHARS = 6000
 const EMBED_BATCH = 16
+/** extra output room for a model that thinks first */
+const THINKING_TOKENS = 8192
 const RETRY_TEMPERATURES = [0.2, 0.6, 0.9]
 
 /** A busy server (503) or a restart in progress is tried again before the job is told. */
@@ -37,17 +39,24 @@ async function patiently<T>(call: () => Promise<T>, waits = [1000, 4000, 10000])
  * AAAA-MM-DD get that pattern, and lists get a ceiling so a model stuck repeating itself stops.
  * The cloud model gets the schema as written.
  */
+/** a real calendar date: a free four-digit year let a small model write years like 0217 */
+const DATE = '^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+
 export function localSchema(schema: JsonSchema): JsonSchema {
   const s: JsonSchema = { ...schema }
-  if (s.type === 'string' && typeof s.description === 'string' && s.description.startsWith('AAAA-MM-DD')) s.pattern = '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+  if (s.type === 'string' && typeof s.description === 'string' && s.description.startsWith('AAAA-MM-DD')) s.pattern = DATE
   else if (s.type === 'string' && !s.enum) s.maxLength ??= 600
   if (s.type === 'array' && s.items && typeof s.items === 'object') {
     const items = localSchema(s.items as JsonSchema)
     s.items = items
     s.maxItems ??= items.type === 'integer' ? 8 : items.type === 'object' ? 25 : 12
   }
-  if (s.properties && typeof s.properties === 'object')
-    s.properties = Object.fromEntries(Object.entries(s.properties as Record<string, JsonSchema>).map(([k, v]) => [k, localSchema(v)]))
+  if (s.properties && typeof s.properties === 'object') {
+    // the evidence first: a small model that has picked the messages writes a fact they hold up
+    const entries = Object.entries(s.properties as Record<string, JsonSchema>).sort(([a], [b]) => Number(b === 'message_ids') - Number(a === 'message_ids'))
+    s.properties = Object.fromEntries(entries.map(([k, v]) => [k, localSchema(v)]))
+    if (Array.isArray(s.required)) s.required = [...(s.required as string[])].sort((a, b) => Number(b === 'message_ids') - Number(a === 'message_ids'))
+  }
   return s
 }
 
@@ -91,7 +100,7 @@ export function createLocalEngine(host: LocalHost, choice: LocalChoice, record?:
       for (const temperature of RETRY_TEMPERATURES) {
         const r = await patiently(() =>
           host.use(model, (base) =>
-            chat(base, { system, prompt, schema: localSchema(schema), templateKwargs: model.templateKwargs, maxTokens: MAX_TOKENS[purpose], temperature }),
+            chat(base, { system, prompt, schema: localSchema(schema), templateKwargs: model.templateKwargs, maxTokens: MAX_TOKENS[purpose] + (model.thinking ? THINKING_TOKENS : 0), temperature }),
           ),
         )
         note(purpose, model, r.tokens)

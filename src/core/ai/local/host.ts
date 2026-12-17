@@ -14,6 +14,7 @@ export class LocalHost {
   private inFlight = 0
   private drained: (() => void)[] = []
   private swap: Promise<void> | null = null
+  private closed = false
 
   constructor(runtime: InstalledRuntime | null = installedRuntime(), opts: ServerOptions = {}) {
     this.runtime = runtime
@@ -38,6 +39,7 @@ export class LocalHost {
 
   /** For streams, which outlive one call: hold the model until `release`. */
   async lease(model: LocalModel): Promise<{ base: string; release: () => void }> {
+    if (this.closed) throw new EngineError('O motor local foi desligado.', 'other')
     if (model.role === 'embed') {
       if (this.embedServer?.model.id !== model.id) {
         await this.embedServer?.stop()
@@ -76,7 +78,9 @@ export class LocalHost {
     return this.chatServer?.running ? this.chatServer.model.id : null
   }
 
+  /** Stops the servers for good: the app is closing. Calls after this fail instead of starting a server again. */
   async stop() {
+    this.closed = true
     await Promise.all([this.chatServer?.stop(), this.embedServer?.stop()])
     this.chatServer = null
     this.embedServer = null

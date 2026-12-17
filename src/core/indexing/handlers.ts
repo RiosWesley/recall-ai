@@ -5,6 +5,7 @@ import type { Handler, JobContext } from '../jobs/runner.ts'
 import { enqueue, jobKey, type JobKind } from '../jobs/queue.ts'
 import { profile } from '../people/profile.ts'
 import { EngineError, type AiEngine } from '../ai/engine.ts'
+import { isLocalModel } from '../ai/local/catalog.ts'
 import { sha1 } from '../import/identity.ts'
 import { INDEX_VERSION } from './versions.ts'
 import { chatMessages, chatName, type MessageRow } from './messages.ts'
@@ -106,13 +107,25 @@ const need = (engine: AiEngine | null) => {
   return engine
 }
 
-/** Runs `fn` over the items a few at a time; stops taking new ones when the job is paused. */
-async function pool<T>(items: T[], size: number, shouldStop: () => boolean, fn: (item: T) => Promise<void>) {
+/**
+ * Runs `fn` over the items a few at a time; stops taking new ones when the job is paused or one
+ * item failed, and waits for the ones in flight before reporting the first failure (so nothing
+ * keeps calling the engine for a job that already failed).
+ */
+export async function pool<T>(items: T[], size: number, shouldStop: () => boolean, fn: (item: T) => Promise<void>) {
   let next = 0
+  let failure = null as { err: unknown } | null
   const worker = async () => {
-    while (next < items.length && !shouldStop()) await fn(items[next++])
+    while (next < items.length && !shouldStop() && !failure) {
+      try {
+        await fn(items[next++])
+      } catch (err) {
+        failure ??= { err }
+      }
+    }
   }
   await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker))
+  if (failure) throw failure.err
 }
 const PARALLEL = 4
 
@@ -138,7 +151,7 @@ async function summarize(chatId: number, { db, engine, progress, shouldStop }: J
   const v = INDEX_VERSION.summaries
   const name = chatName(db, chatId)
   const reader = selfIn(db, chatId)
-  const system = summarySystem(reader)
+  const system = summarySystem(reader, isLocalModel(e.models.enrich))
   const pieces = windows(textRows(db, chatId), 40_000, 5)
   const existing = db.prepare('SELECT input_sha1 FROM summaries WHERE chat_id = ? AND period = ? AND version = ?').pluck()
   const stored = db.prepare('SELECT text, source_message_ids FROM summaries WHERE chat_id = ? AND period = ? AND version = ?')
@@ -189,7 +202,7 @@ async function extract(chatId: number, { db, engine, progress, shouldStop }: Job
   const people = db.prepare('SELECT display_name, participant_id AS id, is_self FROM participant_person WHERE chat_id = ?').all(chatId) as { display_name: string; id: number; is_self: number }[]
   const participants = new Map(people.map((p) => [p.display_name, p.id]))
   const reader = selfIn(db, chatId)
-  const system = extractSystem(reader)
+  const system = extractSystem(reader, isLocalModel(e.models.extract))
   const ran = db.prepare('SELECT input_sha1 FROM extraction_runs WHERE chat_id = ? AND period = ? AND version = ?').pluck()
   const fact = db.prepare(
     'INSERT INTO facts (chat_id, participant_id, subject, period, version, model, text, category, importance, at, source_message_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

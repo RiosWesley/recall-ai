@@ -143,7 +143,9 @@ function dump() {
 
 async function runAsk() {
   const questions = JSON.parse(readFileSync(must('questions'), 'utf8')) as string[]
-  const e = engine()
+  const real = engine()
+  // --context-only: retrieval alone, nothing generated (free; for eval/retrieval.ts)
+  const e: AiEngine = rest.includes('--context-only') ? { ...real, answerStream: async function* () {} } : real
   const text = db.prepare(
     `SELECT m.id, m.at, m.body, p.display_name sender, c.name chat FROM messages m JOIN chats c ON c.id = m.chat_id
      LEFT JOIN participants p ON p.id = m.participant_id WHERE m.id IN (SELECT value FROM json_each(?)) ORDER BY m.at, m.ord`,
@@ -164,6 +166,8 @@ async function runAsk() {
       answer: a.kind === 'resposta' ? a.segments.map((s) => `${s.text.trim()} ${s.cites.map((c) => `[m${c}]`).join('')}`).join(' ') : a.kind === 'contagem' ? `${a.messageIds.length} mensagens com "${a.term}"` : '(não encontrou resposta)',
       cited: a.kind === 'resposta' ? lines([...new Set(a.segments.flatMap((s) => s.cites))]) : [],
       contextMessageIds: sources,
+      // why nothing was answered: a refusal, or an error (no text of the answer)
+      ...(a.kind === 'proximas' ? { reason: a.reason, detail: a.detail?.slice(0, 160) } : {}),
     })
     console.log(`${a.kind}: ${question}`)
   }

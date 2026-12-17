@@ -143,6 +143,9 @@ const PRECISION_SYSTEM = `Você confere itens que um sistema extraiu de uma conv
 - "sem-apoio": pode até ser verdade, mas as mensagens mostradas não dizem isso.
 - "trivial": é verdade, mas é miudeza que ninguém quer guardar.
 Para acontecimento, a data no início do item deve ser o dia em que a coisa aconteceu ou está marcada; se a data estiver errada, é "errado".`
+// --error-kinds: the judge also names what is wrong, so errors can be counted by kind without reading them
+const ERROR_KINDS = ['pessoa-trocada', 'voce-trocado', 'valor-ou-data', 'sentido', 'piada-levada-a-serio', 'inventado', 'outro', 'nenhum']
+const withKinds = rest.includes('--error-kinds')
 async function precision() {
   // an even spread instead of a random draw, so two runs sample alike
   const step = Math.max(1, Math.ceil(items.length / PRECISION_SAMPLE))
@@ -155,17 +158,26 @@ async function precision() {
         return `ITEM ${i} [${it.kind}]: ${it.text}\nMensagens:\n${rows.slice(0, 40).map((m) => `${cited.has(m.id) ? '*' : ' '} ${promptLine({ ...m, body: m.body.slice(0, 400) })}`).join('\n')}`
       })
       .join('\n\n')
-    const r = await judge<{ results: { item: number; verdict: string; why: string }[] }>(PRECISION_SYSTEM, prompt, {
+    const r = await judge<{ results: { item: number; verdict: string; why: string; erro?: string }[] }>(PRECISION_SYSTEM, prompt, {
       type: 'object',
       properties: {
         results: {
           type: 'array',
-          items: { type: 'object', properties: { item: { type: 'integer' }, verdict: { type: 'string', enum: ['ok', 'errado', 'sem-apoio', 'trivial'] }, why: { type: 'string' } }, required: ['item', 'verdict', 'why'] },
+          items: {
+            type: 'object',
+            properties: {
+              item: { type: 'integer' },
+              verdict: { type: 'string', enum: ['ok', 'errado', 'sem-apoio', 'trivial'] },
+              why: { type: 'string' },
+              ...(withKinds ? { erro: { type: 'string', enum: ERROR_KINDS, description: 'o que está errado: pessoa-trocada (fato atribuído a outra pessoa), voce-trocado ("você" usado para quem não exportou, ou o contrário), valor-ou-data, sentido, piada-levada-a-serio, inventado, outro; nenhum se ok' } } : {}),
+            },
+            required: ['item', 'verdict', 'why', ...(withKinds ? ['erro'] : [])],
+          },
         },
       },
       required: ['results'],
     })
-    return batch.map((it, i) => ({ ref: it.ref, kind: it.kind, verdict: r.results.find((x) => x.item === i)?.verdict ?? 'sem-apoio', why: r.results.find((x) => x.item === i)?.why ?? '' }))
+    return batch.map((it, i) => ({ ref: it.ref, kind: it.kind, verdict: r.results.find((x) => x.item === i)?.verdict ?? 'sem-apoio', why: r.results.find((x) => x.item === i)?.why ?? '', erro: r.results.find((x) => x.item === i)?.erro }))
   })
 }
 
@@ -202,8 +214,9 @@ const report: Record<string, unknown> = { judge: JUDGE, extracted: tally(items, 
 
 // --only answers skips the reading of what was extracted, to try a change in Perguntar quickly
 const everything = arg('only') !== 'answers'
-const rec = !everything ? [] : await recall((g) => items.filter((it) => near(g, it)).slice(0, 25))
-const sumRec = !everything ? [] : await recall((g) => summaries.filter((s) => g.evidence.some((e) => monthOf.get(e) === s.date)))
+const onlyPrecision = arg('only') === 'precision'
+const rec = !everything || onlyPrecision ? [] : await recall((g) => items.filter((it) => near(g, it)).slice(0, 25))
+const sumRec = !everything || onlyPrecision ? [] : await recall((g) => summaries.filter((s) => g.evidence.some((e) => monthOf.get(e) === s.date)))
 const line = (rows: typeof rec, label: string) => {
   const full = rows.filter((r) => r.verdict === 'coberto').length
   const part = rows.filter((r) => r.verdict === 'parcial').length
@@ -229,6 +242,7 @@ for (const kind of ['fato', 'acontecimento']) {
   const rows = prec.filter((p) => p.kind === kind)
   console.log(`${kind.padEnd(34)} ${String(rows.length).padStart(4)}  ${Object.entries(tally(rows, (r) => r.verdict)).map(([k, n]) => `${k} ${pct(n, rows.length)}`).join('  ')}`)
 }
+if (withKinds) console.log(`tipos de erro (errado e sem-apoio): ${JSON.stringify(tally(prec.filter((p) => p.verdict === 'errado' || p.verdict === 'sem-apoio'), (p) => p.erro ?? '?'))}`)
 Object.assign(report, { recall: rec, summaryRecall: sumRec, precision: arg('verbose') ? prec : prec.map(({ why, ...p }) => p), eventDayRight: [rightDay.length, dated.length] })
 
 if (arg('answers')) {

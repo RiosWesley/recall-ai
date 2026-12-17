@@ -37,6 +37,11 @@ test('answer citations outside the retrieved set are dropped', () => {
     { text: ' Ele é alérgico.', cites: [12] },
     { text: '\nNada mais.', cites: [] },
   ])
+  // a small local model writes [12] for [m12]; other brackets stay text
+  assert.deepEqual(toSegments('Pagou R$ 50 [12][99]. Veja [anexo].', new Set([12])), [
+    { text: 'Pagou R$ 50.', cites: [12] },
+    { text: ' Veja [anexo].', cites: [] },
+  ])
 })
 
 test('FTS is accent-insensitive, safe with any typed text, and honours filters', async () => {

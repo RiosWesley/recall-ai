@@ -61,7 +61,9 @@ test('the local schema pins dates to AAAA-MM-DD and caps lists, without touching
   }
   const s = localSchema(schema) as any
   assert.equal(s.properties.events.maxItems, 25)
-  assert.equal(s.properties.events.items.properties.date.pattern, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+  assert.match('2024-03-15', new RegExp(s.properties.events.items.properties.date.pattern))
+  assert.doesNotMatch('0217-03-15', new RegExp(s.properties.events.items.properties.date.pattern))
+  assert.doesNotMatch('2024-15-03', new RegExp(s.properties.events.items.properties.date.pattern))
   assert.equal(s.properties.events.items.properties.title.pattern, undefined)
   assert.equal(s.properties.events.items.properties.ids.maxItems, 8)
   assert.equal((schema.properties.events as any).maxItems, undefined)

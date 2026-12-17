@@ -2,6 +2,7 @@
 // then one streamed answer that must cite message ids it was given or is shown as "not found".
 import type { Db } from '../db/open.ts'
 import type { AiEngine } from '../ai/engine.ts'
+import { isLocalModel } from '../ai/local/catalog.ts'
 import { chatMessagesByIds as chatRows } from '../indexing/messages.ts'
 import { windowText } from '../indexing/windows.ts'
 import { memorySearch } from './memory.ts'
@@ -28,6 +29,8 @@ export type AskEvent =
   | { type: 'done'; answer: Answer }
 
 const REFUSAL = 'SEM_RESPOSTA'
+/** a small local model forgets the citation format at the end of a long prompt: said again where it reads last */
+const CITE_REMINDER = `Responda em frases curtas e termine cada frase com os ids das mensagens que a sustentam, assim: [m123]. Se nada responde, escreva só ${REFUSAL}.`
 const CONTEXT_CHUNKS = 8
 // a note is one line, so many fit: a question about how something changed needs the whole history
 const NOTES = 32
@@ -66,11 +69,12 @@ function nameHints(db: Db): string[] {
 /** Splits the answer into sentences, keeping only citations of messages it was given. */
 export function toSegments(text: string, allowed: Set<number>): Segment[] {
   // a full stop between digits ("R$ 3.500", "16.12") does not end a sentence
-  const parts = text.match(/\n*(?:[^.!?\n]|\.(?=\d))+(?:[.!?]+|\n|$)(?:\s*\[m[^\]]*\])*/g) ?? []
+  // a small local model sometimes drops the "m": [123] counts as [m123] (ids are checked against `allowed` anyway)
+  const parts = text.match(/\n*(?:[^.!?\n]|\.(?=\d))+(?:[.!?]+|\n|$)(?:\s*\[m?\d[^\]]*\])*/g) ?? []
   return parts
     .map((p) => {
-      const cites = [...new Set([...p.matchAll(/\[(m[^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/\d+/g)].map((n) => +n[0])).filter((id) => allowed.has(id)))]
-      return { text: p.replace(/\s*\[m[^\]]*\]/g, ''), cites }
+      const cites = [...new Set([...p.matchAll(/\[(m?\d[^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/\d+/g)].map((n) => +n[0])).filter((id) => allowed.has(id)))]
+      return { text: p.replace(/\s*\[m?\d[^\]]*\]/g, ''), cites }
     })
     .filter((s) => s.text.trim())
 }
@@ -115,7 +119,7 @@ export async function* ask(db: Db, engine: AiEngine | null, question: string, ch
   const prompt =
     (hints.length ? `CONTATOS (quem aparece só pelo número): ${hints.join('; ')}\n\n` : '') +
     (notes.length ? `ANOTAÇÕES:\n${notes.join('\n')}\n\n` : '') +
-    `MENSAGENS:\n${[...Map.groupBy(rows, (m) => m.chat)].map(([chat, list]) => `Conversa "${chat}":\n${windowText(list)}`).join('\n\n')}\n\nPergunta: ${question}`
+    `MENSAGENS:\n${[...Map.groupBy(rows, (m) => m.chat)].map(([chat, list]) => `Conversa "${chat}":\n${windowText(list)}`).join('\n\n')}\n\nPergunta: ${question}${isLocalModel(engine.models.answer) ? `\n\n${CITE_REMINDER}` : ''}`
   const citable = new Set([...context, ...noted.flatMap((n) => n.messageIds)])
   const self = (db.prepare('SELECT name FROM people WHERE is_self = 1').pluck().get() as string | undefined) ?? null
   yield { type: 'sources', messageIds: context }
