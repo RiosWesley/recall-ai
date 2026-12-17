@@ -240,6 +240,16 @@ export interface UiDerived {
 
 export type JobAction = 'pausar' | 'retomar' | 'tentar'
 
+/** Ajustes > Aparência; saved in the data folder and applied at once */
+export interface Appearance {
+  /** 'sistema' follows Windows */
+  tema: 'sistema' | 'claro' | 'escuro'
+  /** 'sistema' follows the Windows animation setting; 'reduzir' turns movement off whatever Windows says */
+  movimento: 'sistema' | 'reduzir'
+  /** profile photos inside the orbs; off shows everyone's colour only */
+  fotos: boolean
+}
+
 export interface Api {
   'app:overview'(): Overview
   'import:pick'(): string[]
@@ -250,7 +260,8 @@ export interface Api {
   'chats:messages'(chatId: string): UiMessage[]
   'chats:derived'(chatId: string): UiDerived
   'messages:get'(ids: string[]): UiMessage[]
-  search(req: { query: string; filters: UiFilters; order: 'relevancia' | 'data' }): UiSearchResult
+  /** `words` skips meaning search: instant and free, for the results shown while typing (top search) */
+  search(req: { query: string; filters: UiFilters; order: 'relevancia' | 'data'; words?: boolean; limit?: number }): UiSearchResult
   'ask:start'(question: string, filters: UiFilters): string
   'jobs:list'(): UiJob[]
   'jobs:act'(id: number | 'todos', action: JobAction): void
@@ -272,6 +283,8 @@ export interface Api {
   /** spend per kind of work: this local calendar month, or everything recorded */
   'engine:usage'(period: 'mes' | 'tudo'): UsageSummary
   'window:act'(action: 'minimize' | 'maximize' | 'close'): void
+  'appearance:get'(): Appearance
+  'appearance:set'(patch: Partial<Appearance>): Appearance
   /** marks messages as right answers to a question, for measuring search (eval/real.ts); returns the case id */
   'evalCases:add'(question: string, messageIds: string[]): number
   'evalCases:list'(): UiEvalCase[]

@@ -12,12 +12,12 @@ import { ReaderContext } from './readerContext'
 import type { SelectOpts } from './selection'
 import { messageText } from '../../../lib/mediaText'
 import './ChatReader.css'
+import { reducedMotion } from '../../../lib/appearance'
 
 interface Props {
   info: ReaderInfo
 }
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const typing = (el: Element | null) => !!el && (el.matches('input, textarea, select, [contenteditable="true"]') || !!el.closest('dialog'))
 
 /** Read one conversation as a record: stream, time navigator, what was derived, search, and the chat's actions. */
@@ -55,7 +55,7 @@ export function ChatReader({ info }: Props) {
     const box = scroller.current
     if (!el || !box) return
     const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
-    box.scrollTo({ top: top - box.clientHeight / 2 + el.offsetHeight / 2, behavior: smooth && !reduced() ? 'smooth' : 'auto' })
+    box.scrollTo({ top: top - box.clientHeight / 2 + el.offsetHeight / 2, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' })
   }, [])
 
   const select = useCallback(
@@ -87,7 +87,7 @@ export function ChatReader({ info }: Props) {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  // a later link into this same chat (e.g. from the palette) re-targets; without ?m it opens clean
+  // a later link into this same chat (e.g. from the top search) re-targets; without ?m it opens clean
   useEffect(() => {
     const id = valid(messageId)
     if (id !== selectedId) select(id, { scroll: 'center-smooth' })
@@ -102,7 +102,8 @@ export function ChatReader({ info }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('.palette')) return
+      // the top search already handled it (Esc closing its results)
+      if (e.defaultPrevented) return
       if (e.key === '/' && !typing(document.activeElement)) {
         e.preventDefault()
         search.current?.focus()

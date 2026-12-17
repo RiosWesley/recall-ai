@@ -6,7 +6,7 @@ import './PerguntarScreen.css'
 
 /**
  * Questions answered only from the conversations, every clause tied to its messages.
- * State: #/perguntar?p=<question>&c=<open citation>. The palette sends ?q=.
+ * State: #/perguntar?p=<question>&c=<open citation>. The top search sends ?q=.
  */
 export function PerguntarScreen() {
   const { params, set } = useHashParams()

@@ -95,15 +95,13 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lq__rise {
-    animation: none;
-    transition: none;
-  }
+:root[data-motion='reduce'] .lq__rise {
+  animation: none;
+  transition: none;
+}
 
-  .lq.is-running .lq__wave {
-    animation: none;
-  }
+:root[data-motion='reduce'] .lq.is-running .lq__wave {
+  animation: none;
 }
 
 /* A person's photo in the glass: the liquid rises over it as a tinted tide, so the fill still reads

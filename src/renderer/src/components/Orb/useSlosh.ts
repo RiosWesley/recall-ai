@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type PointerEvent, type RefObject } from 'react'
+import { reducedMotion } from '../../lib/appearance'
 
 /**
  * Pointer velocity across the host tips the liquid, which then rocks back on an
@@ -22,7 +23,7 @@ export function useSlosh(el: RefObject<HTMLElement | null>) {
 
   return useCallback(
     (e: PointerEvent) => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      if (reducedMotion()) return
       const st = s.current
       const dt = e.timeStamp - st.lastT
       if (dt > 0 && dt < 100) {

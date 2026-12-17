@@ -2,7 +2,7 @@
 // (transform/opacity), and reversible mid-flight with animation.reverse().
 // Use for "this thing becomes that thing" moments (graph orb -> person header).
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+import { reducedMotion } from './appearance'
 
 export const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 export const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)'
@@ -42,7 +42,7 @@ export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 3
     const { dx, dy, s } = delta(r, base)
     return `translate(${dx}px, ${dy}px) scale(${s})`
   }
-  const anim = reduced()
+  const anim = reducedMotion()
     ? clone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'both' })
     : clone.animate([{ transform: at(from) }, { transform: at(to) }], { duration, easing, fill: 'both' })
   const cleanup = () => {
@@ -55,12 +55,12 @@ export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 3
 
 /** Panel enter/exit: slide a few px + fade. Never from scale(0), exit quicker. */
 export function panelIn(el: Element): Animation {
-  const move = reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }]
+  const move = reducedMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }]
   return el.animate(move, { duration: 250, easing: EASE_OUT })
 }
 
 export function panelOut(el: Element): Animation {
-  const move = reduced() ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(16px)' }]
+  const move = reducedMotion() ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(16px)' }]
   return el.animate(move, { duration: 180, easing: EASE_OUT, fill: 'forwards' })
 }
 

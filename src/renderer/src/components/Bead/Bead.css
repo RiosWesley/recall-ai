@@ -20,7 +20,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--ink);
+  /* the pearl is light in both themes, so its mark stays dark */
+  color: var(--fam-noir-4);
   pointer-events: none;
   transition: transform var(--dur-1) var(--ease-out);
 }

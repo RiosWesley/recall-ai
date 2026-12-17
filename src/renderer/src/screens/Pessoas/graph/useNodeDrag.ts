@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import type { Bounds, View } from './usePanZoom'
+import { reducedMotion } from '../../../lib/appearance'
 
 export type Offsets = Record<string, { x: number; y: number }>
 
 /** Movement under this many screen px is still a click. */
 const SLOP = 6
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Drag a person orb: tracks the pointer 1:1 (pointer capture, offset from where
@@ -70,7 +70,7 @@ export function useNodeDrag(
     if (!d.moved) return
     swallowClick.current = true
     setDraggingId(undefined)
-    if (reduced() || e.type === 'pointercancel') return
+    if (reducedMotion() || e.type === 'pointercancel') return
     // project where the throw is heading (Apple's decay projection, snappy rate), keep it on the map
     const proj = (v: number) => (v * 0.99) / (1 - 0.99) // v in px/ms, so (v·1000/1000)·d/(1−d)
     const base = home.get(d.id) ?? { x: 0, y: 0 }

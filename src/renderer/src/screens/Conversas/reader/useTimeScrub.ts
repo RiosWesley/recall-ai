@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject, type WheelEvent } from 'react'
+import { reducedMotion } from '../../../lib/appearance'
 
 interface Anchor {
   /** 0..1 along the navigator (time) */
@@ -7,7 +8,6 @@ interface Anchor {
   s: number
 }
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 /** Piecewise-linear map between two monotonic series. */
@@ -99,7 +99,7 @@ export function useTimeScrub(scroller: RefObject<HTMLDivElement | null>, posOf: 
   const jump = useCallback(
     (v: number, smooth = true) => {
       stop()
-      scroller.current?.scrollTo({ top: lerp(anchors.current, clamp01(v), 'p', 's'), behavior: smooth && !reduced() ? 'smooth' : 'auto' })
+      scroller.current?.scrollTo({ top: lerp(anchors.current, clamp01(v), 'p', 's'), behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' })
     },
     [scroller],
   )
@@ -146,7 +146,7 @@ export function useTimeScrub(scroller: RefObject<HTMLDivElement | null>, posOf: 
         return
       }
       // released mid-motion: carry the velocity, decay with friction
-      if (reduced() || e.timeStamp - d.lastT > 80) return
+      if (reducedMotion() || e.timeStamp - d.lastT > 80) return
       let v = d.v * 16
       const step = () => {
         v *= 0.92

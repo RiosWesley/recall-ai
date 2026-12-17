@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import { reducedMotion } from '../../lib/appearance'
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * One-dimensional direct manipulation for the time axis. Drag moves time 1:1
@@ -49,7 +49,7 @@ export function useScrub(trackW: number, initial: (viewW: number) => number, end
   useEffect(() => {
     const c = clamp(offsetRef.current)
     if (c !== offsetRef.current) {
-      setAnimated(!reduced())
+      setAnimated(!reducedMotion())
       setOffset(c)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,7 +63,7 @@ export function useScrub(trackW: number, initial: (viewW: number) => number, end
   /** Animated jump (year chips, opening a moment, keyboard focus). */
   const scrollTo = useCallback((x: number, smooth = true) => {
     stop()
-    setAnimated(smooth && !reduced())
+    setAnimated(smooth && !reducedMotion())
     setOffset(Math.min(0, Math.max(bounds.current.min, x)))
   }, [])
 
@@ -118,7 +118,7 @@ export function useScrub(trackW: number, initial: (viewW: number) => number, end
     const swallow = (ev: Event) => ev.stopPropagation()
     window.addEventListener('click', swallow, { capture: true, once: true })
     setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
-    if (reduced()) return springBack()
+    if (reducedMotion()) return springBack()
     let v = d.vel * 16
     const step = () => {
       const o = offsetRef.current

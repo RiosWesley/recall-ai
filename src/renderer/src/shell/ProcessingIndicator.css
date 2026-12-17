@@ -32,7 +32,7 @@
       var(--fam-fjord-1) var(--level),
       transparent calc(var(--level) + 1%)
     ),
-    var(--fam-noir-1);
+    var(--quiet-bg);
 }
 
 .proc__text {

@@ -1,23 +1,30 @@
 import { SectionHero } from '../parts/SettingsGroup'
 import './AtalhosSection.css'
 
-// Only shortcuts the app really handles (App.tsx, CommandPalette, PersonSheet).
+// Only shortcuts the app really handles (shell/search, Buscar, ChatReader, the side sheets).
 const groups: { title: string; keys: { keys: string[]; what: string }[] }[] = [
   {
     title: 'Em qualquer tela',
     keys: [
-      { keys: ['Ctrl', 'K'], what: 'Buscar ou perguntar' },
-      { keys: ['Esc'], what: 'Fechar a busca ou a ficha de uma pessoa' },
+      { keys: ['Ctrl', 'K'], what: 'Ir para a busca' },
+      { keys: ['A…Z'], what: 'Começar a digitar fora de um campo já busca' },
+      { keys: ['Esc'], what: 'Fechar a ficha de uma pessoa ou de um momento' },
       { keys: ['Tab'], what: 'Ir para o próximo controle' },
       { keys: ['Shift', 'Tab'], what: 'Voltar para o controle anterior' },
     ],
   },
   {
-    title: 'Na busca (Ctrl K)',
+    title: 'Na busca',
     keys: [
       { keys: ['↑', '↓'], what: 'Andar pelos resultados' },
-      { keys: ['Enter'], what: 'Abrir o resultado escolhido' },
+      { keys: ['Enter'], what: 'Abrir o resultado escolhido, ou todos em Buscar' },
+      { keys: ['Ctrl', 'Enter'], what: 'Perguntar com o mesmo texto' },
+      { keys: ['Esc'], what: 'Fechar a busca' },
     ],
+  },
+  {
+    title: 'Em Buscar e numa conversa',
+    keys: [{ keys: ['/'], what: 'Ir para o campo de busca da tela' }],
   },
 ]
 
@@ -33,8 +40,8 @@ const Keys = ({ keys }: { keys: string[] }) => (
 export function AtalhosSection() {
   return (
     <>
-      <SectionHero id="atalhos" title="Buscar ou perguntar">
-        <p className="aj-hero__body">De qualquer tela, sem tirar a mão do teclado.</p>
+      <SectionHero id="atalhos" title="Buscar de qualquer tela">
+        <p className="aj-hero__body">Comece a digitar ou use o atalho: os resultados aparecem enquanto você escreve, e o mesmo texto vira pergunta com Ctrl Enter.</p>
         <Keys keys={['Ctrl', 'K']} />
       </SectionHero>
       <div className="aj-cards">

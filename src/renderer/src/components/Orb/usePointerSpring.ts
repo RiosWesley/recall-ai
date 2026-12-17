@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react'
+import { useReducedMotion } from '../../lib/appearance'
 
 /**
  * Spring-smoothed pointer position (-0.5..0.5) written to --mx/--my on one
@@ -32,7 +33,8 @@ export function usePointerSpring(enabled: boolean) {
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
-  const active = enabled && typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduce = useReducedMotion()
+  const active = enabled && !reduce
   return {
     ref: (node: HTMLElement | null) => {
       el.current = node

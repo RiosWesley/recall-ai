@@ -73,7 +73,7 @@ export function MomentSheet({ moment, messages, prev, next, onGo, onClosed }: Pr
   }, [moment.id, onClosed])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.palette') && close()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [close])

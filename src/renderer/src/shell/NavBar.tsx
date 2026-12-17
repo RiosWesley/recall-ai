@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon/Icon'
 import { useSidePanelOpen } from '../lib/sidePanel'
 import { Orb } from '../components/Orb/Orb'
 import './NavBar.css'
+import { reducedMotion } from '../lib/appearance'
 
 const left = destinations.slice(0, 4)
 const right = destinations.slice(5)
@@ -30,7 +31,7 @@ export function NavBar({ active }: { active: string }) {
   useLayoutEffect(() => {
     const from = lastX.current
     lastX.current = dropX
-    if (from === undefined || dropX === undefined || from === dropX || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (from === undefined || dropX === undefined || from === dropX || reducedMotion()) return
     const stretch = Math.min(2.6, 1 + Math.abs(dropX - from) / 120)
     drop.current?.firstElementChild?.animate(
       [{ transform: 'none' }, { transform: `scale(${stretch}, ${1 / Math.sqrt(stretch)})`, offset: 0.35 }, { transform: 'none' }],

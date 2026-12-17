@@ -42,7 +42,7 @@
   padding: 0 var(--sp-3);
   border-radius: var(--r-sm);
   background: var(--ctl-bg);
-  box-shadow: var(--ctl-edge), 0 2px 0 rgb(19 20 22 / 0.08);
+  box-shadow: var(--ctl-edge), 0 2px 0 var(--line);
   font: inherit;
   font-size: var(--fs-small);
   font-weight: var(--w-semibold);

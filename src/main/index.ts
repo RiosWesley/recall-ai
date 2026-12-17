@@ -19,6 +19,7 @@ import { previewSync } from './sync/preview.ts'
 import { registerPhotoScheme, servePhotos } from './sync/photoScheme.ts'
 import { seedPreviewPhotos } from './sync/previewPhotos.ts'
 import { serveMedia } from './media/mediaScheme.ts'
+import { createAppearance } from './appearance.ts'
 import { setMediaRoot } from '../core/media/store.ts'
 
 // an isolated data folder for smoke runs and experiments
@@ -101,6 +102,8 @@ app.whenReady().then(async () => {
   servePhotos(join(app.getPath('userData'), 'whatsapp', 'fotos'))
   serveMedia()
 
+  // theme, movement and photos (Ajustes > Aparência); the theme applies before the window opens
+  const appearance = createAppearance(db, () => win)
   const all = {
     ...service,
     ...syncHandlers,
@@ -113,6 +116,7 @@ app.whenReady().then(async () => {
       return r.canceled ? [] : r.filePaths
     },
     ...engineHandlers({ db, holder: engine, keys, local }),
+    ...appearance.handlers,
     'window:act'(action: 'minimize' | 'maximize' | 'close') {
       if (action === 'minimize') win?.minimize()
       else if (action === 'close') win?.close()
@@ -130,7 +134,7 @@ app.whenReady().then(async () => {
     // the same minimum as the screens' CSS (.app in App.css), so the window never cuts them
     minWidth: 1100,
     minHeight: 700,
-    backgroundColor: '#F5F5F3',
+    backgroundColor: appearance.background(),
     title: 'Recall',
     // the title bar is drawn by the app (drag region and window controls)
     frame: false,

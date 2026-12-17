@@ -36,14 +36,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .app__screen {
-    animation: screen-fade var(--dur-fade) var(--ease-out);
-  }
+:root[data-motion='reduce'] .app__screen {
+  animation: screen-fade var(--dur-fade) var(--ease-out);
+}
 
-  @keyframes screen-fade {
-    from {
-      opacity: 0.5;
-    }
+@keyframes screen-fade {
+  from {
+    opacity: 0.5;
   }
 }

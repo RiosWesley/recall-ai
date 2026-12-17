@@ -115,19 +115,17 @@
   animation: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cluster__orb {
-    animation: cluster-fade var(--dur-fade) var(--ease-out) both;
-  }
+:root[data-motion='reduce'] .cluster__orb {
+  animation: cluster-fade var(--dur-fade) var(--ease-out) both;
+}
 
-  @keyframes cluster-fade {
-    from {
-      opacity: 0;
-    }
+@keyframes cluster-fade {
+  from {
+    opacity: 0;
   }
+}
 
-  .cluster .cluster__orb.is-selected .orb__body,
-  .cluster__shadow {
-    transition: opacity var(--dur-1);
-  }
+:root[data-motion='reduce'] .cluster .cluster__orb.is-selected .orb__body,
+:root[data-motion='reduce'] .cluster__shadow {
+  transition: opacity var(--dur-1);
 }

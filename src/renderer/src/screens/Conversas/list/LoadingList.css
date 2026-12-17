@@ -63,8 +63,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cload__row {
-    animation: none;
-  }
+:root[data-motion='reduce'] .cload__row {
+  animation: none;
 }

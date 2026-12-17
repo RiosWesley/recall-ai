@@ -51,7 +51,7 @@ export function MentionReview({ people, decisions, actions, onClosed }: Props) {
     panelOut(panel.current).finished.then(onClosed, onClosed)
   }
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.palette') && close()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })

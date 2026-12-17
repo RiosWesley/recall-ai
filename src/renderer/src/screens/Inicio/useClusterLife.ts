@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { reshapeNeck } from '../../components/Orb/neck'
 import { BOX, joinWidth, slots } from './clusterLayout'
+import { useReducedMotion } from '../../lib/appearance'
 
 /**
  * Rest-state life for the memory cluster: each orb drifts a few units on its own
@@ -10,9 +11,10 @@ import { BOX, joinWidth, slots } from './clusterLayout'
  * loop pauses there by itself. Reduced motion: nothing moves.
  */
 export function useClusterLife(box: RefObject<HTMLElement | null>, pairs: [number, number][]) {
+  const reduce = useReducedMotion()
   useEffect(() => {
     const el = box.current
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!el || reduce) return
     const drifts = [...el.querySelectorAll<HTMLElement>('[data-drift]')]
     const necks = pairs.map(([a, b]) => el.querySelector<SVGGElement>(`[data-join="${a}-${b}"]`))
     const floors = [...el.querySelectorAll<SVGGElement>('[data-floor]')]
@@ -45,5 +47,5 @@ export function useClusterLife(box: RefObject<HTMLElement | null>, pairs: [numbe
     return () => {
       cancelAnimationFrame(frame)
     }
-  }, [box, pairs])
+  }, [box, pairs, reduce])
 }

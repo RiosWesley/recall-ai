@@ -8,7 +8,7 @@
   background: var(--paper-soft-bg);
   box-shadow:
     var(--paper-soft-edge),
-    0 0 0 1px rgb(58 97 126 / 0.28);
+    0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .merge--weak {

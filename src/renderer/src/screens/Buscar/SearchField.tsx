@@ -21,6 +21,7 @@ export function SearchField({ ref, value, onChange, onKeyDown, activeId }: Props
         type="search"
         value={value}
         autoFocus
+        data-direct-typing
         spellCheck={false}
         placeholder="Palavras, um nome ou um trecho da mensagem"
         aria-label="Buscar nas suas conversas"

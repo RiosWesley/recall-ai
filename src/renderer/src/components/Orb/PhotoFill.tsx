@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SignatureFill, type FillKind } from './SignatureFill'
 import type { Family } from './families'
+import { useAppearance } from '../../lib/appearance'
 import './PhotoFill.css'
 
 interface Props {
@@ -20,7 +21,9 @@ const broken = new Set<string>()
  * person keeps their colour with or without a face. The photo fades in once, only when it arrives late.
  */
 export function PhotoFill({ src, seed, family, kind = 'person' }: Props) {
-  const usable = src && !broken.has(src) ? src : null
+  // Ajustes > Aparência can turn faces off: everyone shows their silk
+  const { fotos } = useAppearance()
+  const usable = fotos && src && !broken.has(src) ? src : null
   const [failed, setFailed] = useState<string | null>(null)
   const img = useRef<HTMLImageElement>(null)
   const late = useRef(false)

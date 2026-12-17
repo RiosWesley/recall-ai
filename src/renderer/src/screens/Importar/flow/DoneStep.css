@@ -145,17 +145,15 @@
   color: var(--ink-3);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .imp-cast__who,
-  .imp-cast__necks,
-  .imp-done__text {
-    animation: imp-done-fade var(--dur-fade) var(--ease-out) backwards;
-  }
+:root[data-motion='reduce'] .imp-cast__who,
+:root[data-motion='reduce'] .imp-cast__necks,
+:root[data-motion='reduce'] .imp-done__text {
+  animation: imp-done-fade var(--dur-fade) var(--ease-out) backwards;
+}
 
-  @keyframes imp-done-fade {
-    from {
-      opacity: 0;
-    }
+@keyframes imp-done-fade {
+  from {
+    opacity: 0;
   }
 }
 

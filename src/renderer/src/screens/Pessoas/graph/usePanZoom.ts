@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import { reducedMotion } from '../../../lib/appearance'
 
 export interface View {
   x: number
@@ -23,7 +24,6 @@ const clampK = (k: number) => Math.min(MAX_K, Math.max(MIN_K, k))
 const band = (over: number, dim: number) => (over * dim * 0.55) / (dim + 0.55 * Math.abs(over))
 const soft = (v: number, lo: number, hi: number, dim: number) => (v < lo ? lo - band(lo - v, dim) : v > hi ? hi + band(v - hi, dim) : v)
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Direct manipulation for the graph: drag pans 1:1 with pointer capture,
@@ -183,7 +183,7 @@ export function usePanZoom(bounds: Bounds, padding = 40, rightInset = 0, limits:
     const home = clampView(viewRef.current)
     // released past a limit: spring back instead of carrying momentum further out
     if (home.x !== viewRef.current.x || home.y !== viewRef.current.y) return commit(home, true)
-    if (reduced()) return
+    if (reducedMotion()) return
     // momentum: carry release velocity, decay with friction, stop softly at the limits
     let vx = d.velX * 16
     let vy = d.velY * 16

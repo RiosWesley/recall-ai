@@ -67,8 +67,6 @@
   margin-right: var(--sp-1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rbar__pending {
-    animation: none;
-  }
+:root[data-motion='reduce'] .rbar__pending {
+  animation: none;
 }

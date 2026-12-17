@@ -2,8 +2,9 @@
 // sheet, and back when the sheet closes). The strand is a single SVG curve: a thick head that thins
 // into a long tail, travelling along the path by stroke-dashoffset only.
 
+import { reducedMotion } from './appearance'
+
 const NS = 'http://www.w3.org/2000/svg'
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
 
 /** How long the strand takes to cross, for callers that time something else to it. */
@@ -32,7 +33,7 @@ export function siphon(from: DOMRect, to: DOMRect, tones: [string, string, strin
   svg.setAttribute('aria-hidden', 'true')
   document.body.append(svg)
   const done = () => svg.remove()
-  if (reduced()) {
+  if (reducedMotion()) {
     const wait = svg.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 150 })
     wait.finished.then(done, done)
     return wait
@@ -114,7 +115,7 @@ const FULL = 'saturate(1) brightness(1)'
  * as the strand leaves. Filter and scale only. `hold` keeps the last frame until the caller cancels it.
  */
 export function tint(el: Element, direction: 'fill' | 'drain', duration = SIPHON_MS, hold = direction === 'drain'): Animation {
-  if (reduced()) return el.animate(direction === 'fill' ? [{ filter: EMPTY }, { filter: FULL }] : [{ filter: FULL }, { filter: EMPTY }], { duration: 150, fill: hold ? 'forwards' : 'none' })
+  if (reducedMotion()) return el.animate(direction === 'fill' ? [{ filter: EMPTY }, { filter: FULL }] : [{ filter: FULL }, { filter: EMPTY }], { duration: 150, fill: hold ? 'forwards' : 'none' })
   const frames =
     direction === 'fill'
       ? [

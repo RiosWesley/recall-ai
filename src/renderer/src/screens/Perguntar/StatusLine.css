@@ -49,8 +49,6 @@
   border-radius: var(--r-pill);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sline__dot {
-    animation: none;
-  }
+:root[data-motion='reduce'] .sline__dot {
+  animation: none;
 }

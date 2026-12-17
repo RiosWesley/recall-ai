@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { Orb } from './Orb'
 import { tone, type Family } from './families'
 import { useSlosh } from './useSlosh'
+import { useAppearance } from '../../lib/appearance'
 import './LiquidOrb.css'
 
 interface Props {
@@ -40,7 +41,8 @@ const poured = new Set<string>()
  */
 export function LiquidOrb({ size, level, family, running = false, tracking = false, pour = false, style, photo }: Props) {
   const [failed, setFailed] = useState<string | null>(null)
-  const face = photo && photo !== failed ? photo : null
+  const { fotos } = useAppearance()
+  const face = fotos && photo && photo !== failed ? photo : null
   const tilt = useRef<HTMLSpanElement>(null)
   const slosh = useSlosh(tilt)
   const id = `lq-${family}`

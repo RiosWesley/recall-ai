@@ -80,7 +80,7 @@
   justify-content: space-between;
   gap: var(--sp-4);
   padding-top: var(--sp-4);
-  border-top: 1px solid rgb(19 20 22 / 0.07);
+  border-top: 1px solid var(--line);
 }
 
 .wa-check {
@@ -206,12 +206,12 @@
 }
 
 .wa-row + .wa-row {
-  box-shadow: 0 -1px 0 rgb(19 20 22 / 0.05);
+  box-shadow: 0 -1px 0 var(--line);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .wa-row:hover {
-    background: rgb(19 20 22 / 0.03);
+    background: var(--wash);
   }
 }
 

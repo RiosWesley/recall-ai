@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import { reducedMotion } from '../../lib/appearance'
 
 /**
  * Depth while scrubbing: the drag's velocity (px per frame, smoothed) is written
@@ -14,7 +15,7 @@ export function useScrubDepth(strip: RefObject<HTMLElement | null>, offset: numb
     const st = s.current
     const delta = offset - st.last
     st.last = offset
-    if (animated || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (animated || reducedMotion()) return
     st.push = Math.max(-28, Math.min(28, delta))
     const step = () => {
       st.v += (st.push - st.v) * 0.22

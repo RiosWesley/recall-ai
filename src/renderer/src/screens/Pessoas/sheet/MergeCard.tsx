@@ -3,6 +3,7 @@ import type { UiJoinSuggestion, UiPerson } from '../../../../../shared/api.ts'
 import { PersonOrb } from '../../../components/PersonOrb/PersonOrb'
 import { chatsOf } from '../names'
 import './MergeCard.css'
+import { reducedMotion } from '../../../lib/appearance'
 
 interface Props {
   /** the person whose sheet is open, and the one that may be them */
@@ -25,7 +26,7 @@ export function MergeCard({ a, b, reason, onJoin, onDismiss }: Props) {
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const accept = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onJoin()
+    if (reducedMotion()) return onJoin()
     setMerging(true)
     timer.current = window.setTimeout(onJoin, MERGE_MS)
   }

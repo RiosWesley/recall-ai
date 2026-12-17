@@ -62,7 +62,7 @@
 }
 
 .prc-matrix tbody tr.is-busy {
-  background: var(--fam-noir-1);
+  background: var(--quiet-bg);
 }
 
 .prc-matrix tbody th {

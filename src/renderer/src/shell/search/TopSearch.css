@@ -1,0 +1,214 @@
+/* The title bar's search: a field of glass like the dock; what it finds drops under it on thick glass */
+.tsearch {
+  position: relative;
+  width: var(--topsearch-w);
+  -webkit-app-region: no-drag;
+}
+
+.tsearch__field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--topsearch-h);
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge);
+  color: var(--ink-3);
+  cursor: text;
+  transition: box-shadow var(--dur-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tsearch__field:hover {
+    box-shadow: var(--glass-edge), 0 0 0 1px var(--line-strong);
+  }
+}
+
+.tsearch__field:focus-within {
+  box-shadow: var(--field-edge-focus);
+}
+
+.tsearch__field svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.tsearch__field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.tsearch__field input::placeholder {
+  color: var(--ink-3);
+}
+
+.tsearch__field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.tsearch__field kbd {
+  flex: none;
+}
+
+/* the panel opens wider than the field, centred under it */
+.tsearch__panel {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: var(--topsearch-panel-w);
+  max-height: var(--topsearch-panel-h);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--glass-thick-bg);
+  backdrop-filter: var(--glass-thick-filter);
+  box-shadow: var(--glass-edge), var(--sh-3);
+  translate: -50% 0;
+  -webkit-app-region: no-drag;
+  animation: tsearch-in var(--dur-1) var(--ease-out);
+}
+
+@keyframes tsearch-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.tsearch__list {
+  overflow: auto;
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.tsearch__group {
+  padding: var(--sp-3) var(--sp-3) var(--sp-1);
+}
+
+.tsearch__empty {
+  padding: var(--sp-4) var(--sp-3);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.tsearch__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.tsearch__item.is-active {
+  background: var(--accent-wash);
+}
+
+.tsearch__main {
+  display: grid;
+  min-width: 0;
+}
+
+.tsearch__meta {
+  overflow: hidden;
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tsearch__meta strong {
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+
+.tsearch__text,
+.tsearch__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tsearch__text {
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.tsearch__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.tsearch__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  color: var(--ink-3);
+}
+
+.tsearch__item.is-active .tsearch__icon {
+  color: var(--accent);
+}
+
+/* the two ways on with the same words, always at the foot */
+.tsearch__foot {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.tsearch__go {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  text-align: left;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.tsearch__go svg {
+  flex: none;
+  width: 28px;
+  color: var(--ink-3);
+}
+
+.tsearch__go span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tsearch__go:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
+}
+
+.tsearch__go:active {
+  transform: scale(0.97);
+}
+
+.tsearch__go:focus-visible {
+  border-radius: var(--r-sm);
+}

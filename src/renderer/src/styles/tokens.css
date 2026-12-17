@@ -1,5 +1,6 @@
 /* Recall v2 design tokens. Source of truth: DESIGN.md */
 :root {
+  color-scheme: light;
   /* Palette: near-monochrome UI from Silver Noir; colour lives only inside orbs */
   --canvas: #f5f5f3;
   --paper: #ffffff;
@@ -121,19 +122,132 @@
   /* one soft overshoot; rare delight moments only (merge, import done) */
   --ease-spring: linear(0, 0.25 9%, 0.72 22%, 1.03 36%, 1.06 44%, 1.02 58%, 1);
 
+  /* The page itself: two faint washes of orb colour over the canvas, a fine grain, quiet scrollbars */
+  --canvas-wash:
+    radial-gradient(1100px 720px at 8% -12%, rgb(226 212 183 / 0.5), transparent 62%),
+    radial-gradient(1000px 760px at 104% 112%, rgb(163 190 208 / 0.42), transparent 60%),
+    radial-gradient(900px 600px at 78% 8%, rgb(200 188 214 / 0.26), transparent 65%);
+  --grain-opacity: 0.26;
+  --scroll-thumb: rgb(19 20 22 / 0.18);
+  /* what dims the screen behind a dialog or the search */
+  --scrim: rgb(245 245 243 / 0.72);
+  --scrim-dialog: rgb(19 20 22 / 0.28);
+  /* a quiet fill for a row or zone that is busy or hovered with something */
+  --quiet-bg: var(--fam-noir-1);
+
+  /* The dock: thinner glass than the rest, so the screen shows through it */
+  --dock-bg: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14));
+  --dock-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 1px rgb(19 20 22 / 0.07), 0 2px 6px rgb(20 24 40 / 0.06),
+    0 18px 44px rgb(20 24 40 / 0.14);
+
+  /* Message excerpts lying on the page or in a sheet: a glass tile (a tint of the sender may lie over it) */
+  --tile-bg: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.18));
+  --tile-bg-strong: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.3));
+  --tile-edge: var(--glass-edge), 0 1px 2px rgb(20 24 40 / 0.05), 0 8px 20px rgb(20 24 40 / 0.07);
+  /* the side sheets (person, moment): thick glass that thickens to paper at the foot */
+  --sheet-bg:
+    radial-gradient(120% 50% at 0% 0%, rgb(255 255 255 / 0.45), transparent 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.62) 55%, rgb(255 255 255 / 0.84));
+  /* a small dot set on a surface: the ring that cuts it out of what is behind */
+  --dot-ring: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 0 0 3px rgb(255 255 255 / 0.9);
+
   /* Layout */
   --titlebar-h: 44px;
   --dock-h: 54px;
   /* the dock floats over the screens: what scrolls ends this far above the bottom */
   --dock-clear: 96px;
+  /* the dock's own measures: its gap to the window's foot, the import bead's column and how far it
+     rises out of the pill, and the padding of the pill and of each destination */
+  --dock-gap: var(--sp-4);
+  --dock-bead-w: 68px;
+  --dock-bead-w-compact: 60px;
+  --dock-bead-rise: -14px;
+  --dock-pad: 6px;
+  --dock-item-pad: 10px;
+  --dock-item-pad-tight: 7px;
+  --dock-label-gap: 6px;
+  /* the search in the title bar, and the list that drops under it */
+  --topsearch-w: clamp(240px, 30vw, 420px);
+  --topsearch-h: 32px;
+  --topsearch-panel-w: min(640px, calc(100vw - 48px));
+  --topsearch-panel-h: min(560px, calc(100vh - 120px));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --dur-1: 0ms;
-    --dur-2: 0ms;
-    --dur-3: 0ms;
-    --dur-4: 0ms;
-    --ease-spring: linear;
-  }
+:root[data-motion='reduce'] {
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --dur-3: 0ms;
+  --dur-4: 0ms;
+  --ease-spring: linear;
+}
+
+/* The dark theme (Ajustes > Aparência). Same materials, same rules: the canvas is a deep warm grey,
+   glass and cards are lit from above with a faint white edge instead of a bright one, and the one
+   main action is light ink on dark. Orb families stay as they are: the glass carries its own light. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #111214;
+  --paper: #1c1d20;
+  --ink: #ececea;
+  --ink-2: #b9babd;
+  --ink-3: #95979b; /* >= 4.5:1 on canvas and paper */
+  --line: rgb(236 236 234 / 0.1);
+  --line-strong: rgb(236 236 234 / 0.2);
+  --wash: rgb(236 236 234 / 0.06);
+  --accent: #8fb5d3;
+  --accent-wash: rgb(143 181 211 / 0.16);
+  --ok: #86bcae;
+  --warn: #e39a86;
+
+  --sh-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.2);
+  --sh-2: 0 2px 6px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
+  --sh-3: 0 4px 12px rgb(0 0 0 / 0.35), 0 32px 80px rgb(0 0 0 / 0.5);
+
+  --glass-bg: linear-gradient(180deg, rgb(52 54 59 / 0.55), rgb(30 31 35 / 0.4));
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 0 0 1px rgb(255 255 255 / 0.07);
+  --paper-soft-bg: linear-gradient(165deg, rgb(44 46 50 / 0.92), rgb(33 34 38 / 0.76));
+  --paper-soft-edge: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.25);
+  --card-bg:
+    radial-gradient(130% 90% at 0% 0%, rgb(255 255 255 / 0.06), transparent 58%),
+    linear-gradient(180deg, rgb(40 42 46 / 0.8), rgb(29 30 34 / 0.66));
+  --card-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 2px 4px rgb(0 0 0 / 0.25), 0 16px 40px rgb(0 0 0 / 0.32);
+  --field-bg: linear-gradient(180deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.14));
+  --field-edge: inset 0 1px 2px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 1px 0 rgb(255 255 255 / 0.04);
+  --field-edge-focus: inset 0 1px 2px rgb(0 0 0 / 0.3), inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-wash);
+  --glass-thick-bg: linear-gradient(180deg, rgb(38 39 43 / 0.94), rgb(28 29 33 / 0.88));
+
+  --ctl-bg: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.05));
+  --ctl-bg-hover: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.09));
+  --ctl-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
+  --ctl-ink-bg: linear-gradient(180deg, #f4f4f2, #d6d6d3);
+  --ctl-ink-bg-hover: linear-gradient(180deg, #ffffff, #e4e4e1);
+  --ctl-ink-edge: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
+  --ctl-well-bg: linear-gradient(180deg, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.2));
+  --ctl-well-edge: inset 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.05);
+
+  --canvas-wash:
+    radial-gradient(1100px 720px at 8% -12%, rgb(139 135 128 / 0.16), transparent 62%),
+    radial-gradient(1000px 760px at 104% 112%, rgb(58 97 126 / 0.24), transparent 60%),
+    radial-gradient(900px 600px at 78% 8%, rgb(109 91 126 / 0.14), transparent 65%);
+  --grain-opacity: 0.5;
+  --scroll-thumb: rgb(236 236 234 / 0.2);
+  --scrim: rgb(17 18 20 / 0.72);
+  --scrim-dialog: rgb(0 0 0 / 0.5);
+  --quiet-bg: rgb(236 236 234 / 0.05);
+
+  --dock-bg: linear-gradient(180deg, rgb(52 54 59 / 0.5), rgb(30 31 35 / 0.34));
+  --dock-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 6px rgb(0 0 0 / 0.3),
+    0 18px 44px rgb(0 0 0 / 0.45);
+
+  --tile-bg: linear-gradient(180deg, rgb(50 52 57 / 0.7), rgb(34 35 39 / 0.5));
+  --tile-bg-strong: linear-gradient(180deg, rgb(54 56 61 / 0.8), rgb(38 39 43 / 0.62));
+  --tile-edge: var(--glass-edge), 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.25);
+  --sheet-bg:
+    radial-gradient(120% 50% at 0% 0%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(180deg, rgb(34 35 39 / 0.8), rgb(30 31 35 / 0.88) 55%, rgb(28 29 32 / 0.96));
+  --dot-ring: inset 0 1px 1px rgb(255 255 255 / 0.25), 0 0 0 3px var(--paper);
 }

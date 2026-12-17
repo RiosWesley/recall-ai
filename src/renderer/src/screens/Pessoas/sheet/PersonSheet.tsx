@@ -104,7 +104,7 @@ export function PersonSheet({ personId, people, suggestions, mentioned: names, d
   }, [personId, onClosed])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.palette') && close()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [close])

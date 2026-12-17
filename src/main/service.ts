@@ -38,7 +38,7 @@ export const localToday = () => {
 
 type Handlers = { [C in keyof Api]: (...args: Parameters<Api[C]>) => ReturnType<Api[C]> | Promise<ReturnType<Api[C]>> }
 
-export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'window:act' | SyncChannels | EngineChannels> {
+export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'window:act' | 'appearance:get' | 'appearance:set' | SyncChannels | EngineChannels> {
   const { db } = d
 
   const importRun = (r: Record<string, unknown>): UiImportRun => ({
@@ -182,8 +182,8 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'w
 
     'messages:get': (ids) => messagesByIds(db, ids),
 
-    async search({ query, filters, order }) {
-      const r = await search(db, d.engine(), { query, filters: toCoreFilters(db, filters), order, today: localToday() })
+    async search({ query, filters, order, words, limit }) {
+      const r = await search(db, words ? null : d.engine(), { query, filters: toCoreFilters(db, filters), order, today: localToday(), limit })
       const ids = [...new Set(r.passages.flatMap((p) => p.messageIds))]
       return {
         terms: r.parsed.terms,

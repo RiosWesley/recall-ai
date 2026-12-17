@@ -38,7 +38,7 @@
 }
 
 .imp-drop.is-over {
-  background: var(--fam-noir-1);
+  background: var(--quiet-bg);
   transform: scale(1.005);
 }
 

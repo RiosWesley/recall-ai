@@ -52,15 +52,13 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rk-frame__inner {
-    animation: rk-fade var(--dur-fade) var(--ease-out);
-  }
+:root[data-motion='reduce'] .rk-frame__inner {
+  animation: rk-fade var(--dur-fade) var(--ease-out);
+}
 
-  @keyframes rk-fade {
-    from {
-      opacity: 0.5;
-    }
+@keyframes rk-fade {
+  from {
+    opacity: 0.5;
   }
 }
 

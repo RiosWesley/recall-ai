@@ -13,7 +13,7 @@
 }
 
 .rk-dialog::backdrop {
-  background: rgb(19 20 22 / 0.28);
+  background: var(--scrim-dialog);
   animation: rk-backdrop-in var(--dur-2) var(--ease-out);
 }
 

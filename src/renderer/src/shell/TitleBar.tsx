@@ -1,7 +1,9 @@
 import { Orb } from '../components/Orb/Orb'
 import { Icon, type IconName } from '../components/Icon/Icon'
 import { ProcessingIndicator } from './ProcessingIndicator'
-import { CommandTrigger } from './CommandTrigger'
+import { useRef } from 'react'
+import { TopSearch } from './search/TopSearch'
+import { useDirectTyping } from './search/useDirectTyping'
 import './TitleBar.css'
 
 import { recall } from '../data/bridge'
@@ -12,8 +14,14 @@ const controls: { icon: IconName; label: string; run: () => void; danger?: boole
   { icon: 'winClose', label: 'Fechar', run: () => void recall.invoke('window:act', 'close'), danger: true },
 ]
 
-/** Frameless window chrome: drag region, wordmark, Ctrl+K bead, processing state, window controls. */
-export function TitleBar({ paletteOpen, onOpenPalette }: { paletteOpen: boolean; onOpenPalette: () => void }) {
+/**
+ * Frameless window chrome: drag region, wordmark, the search, processing state, window controls.
+ * Buscar has its own large field, so the title bar leaves the middle empty there.
+ */
+export function TitleBar({ search }: { search: boolean }) {
+  const field = useRef<HTMLInputElement>(null)
+  // typing anywhere lands in the search, also on Buscar, whose own field takes it there
+  useDirectTyping(field)
   return (
     <header className="titlebar">
       <div className="titlebar__brand">
@@ -22,7 +30,7 @@ export function TitleBar({ paletteOpen, onOpenPalette }: { paletteOpen: boolean;
         </Orb>
         <span>Recall</span>
       </div>
-      <CommandTrigger hidden={paletteOpen} onOpen={onOpenPalette} />
+      {search ? <TopSearch ref={field} /> : <span />}
       <div className="titlebar__end">
         <ProcessingIndicator />
         <div className="titlebar__controls">

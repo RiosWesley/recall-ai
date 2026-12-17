@@ -24,11 +24,14 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @keyframes dpanel-in {
-    from {
-      opacity: 0;
-    }
+/* reduced motion: the same entrance without the travel */
+:root[data-motion='reduce'] .dpanel__content {
+  animation-name: dpanel-fade;
+}
+
+@keyframes dpanel-fade {
+  from {
+    opacity: 0;
   }
 }
 
