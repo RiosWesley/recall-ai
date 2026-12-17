@@ -9,6 +9,7 @@ import { ResultsBar } from './ResultsBar'
 import { ResultList } from './ResultList'
 import { SearchStart } from './SearchStart'
 import { NoResults } from './NoResults'
+import { OtherWay } from '../../components/OtherWay/OtherWay'
 import './BuscarScreen.css'
 
 /** Wait for a pause in typing: with a key, each search embeds the query through Gemini. */
@@ -97,6 +98,7 @@ export function BuscarScreen() {
                 </p>
               )}
               {(result.hitCount > 0 || pending) && <ResultsBar result={result} order={order} pending={pending} onChange={(patch) => set(patch)} />}
+              {settled.trim() && <OtherWay lead="Quer a resposta em vez da lista?" action={`Perguntar “${settled.trim()}”`} icon="ask" to={`/perguntar?q=${encodeURIComponent(settled.trim())}`} />}
               {passages.length > 0 ? (
                 <ResultList passages={passages} terms={result.terms} question={settled} order={order} active={active} onHover={setActive} />
               ) : !pending ? (

@@ -17,7 +17,7 @@ interface Props {
 export function DerivedPanel({ info, selectedId, onSelect, onClear }: Props) {
   const message = selectedId ? info.messageById.get(selectedId) : undefined
   return (
-    <aside className="dpanel" aria-label={message ? 'Desta mensagem' : 'Desta conversa'}>
+    <aside className="dpanel sheet-scroll" aria-label={message ? 'Desta mensagem' : 'Desta conversa'}>
       {message ? (
         <div className="dpanel__content">
           <header className="dpanel__head">

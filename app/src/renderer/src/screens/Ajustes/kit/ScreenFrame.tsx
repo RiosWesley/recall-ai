@@ -11,13 +11,15 @@ interface Props {
   /** remount key for the stage so step changes settle like destinations do */
   stageKey?: string
   stageLabel?: string
+  /** a stage that reads in columns (cards, tiles, a table) may grow wider in a wide window */
+  wide?: boolean
 }
 
 /**
  * The Pessoas layout shared by Importar, Processamento and Ajustes: a quiet left
  * column that says where you are, and a stage that scrolls on its own.
  */
-export function ScreenFrame({ label, title, aside, children, stageKey, stageLabel }: Props) {
+export function ScreenFrame({ label, title, aside, children, stageKey, stageLabel, wide }: Props) {
   return (
     <div className="rk-frame">
       <aside className="rk-frame__aside">
@@ -26,7 +28,7 @@ export function ScreenFrame({ label, title, aside, children, stageKey, stageLabe
         {aside}
       </aside>
       <section className="rk-frame__stage" aria-label={stageLabel}>
-        <div className="rk-frame__inner rm-fade" key={stageKey}>
+        <div className={`rk-frame__inner rm-fade ${wide ? 'rk-frame__inner--wide' : ''}`} key={stageKey}>
           {children}
         </div>
       </section>

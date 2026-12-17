@@ -30,6 +30,7 @@ export function SearchRail({ filters, onChange }: Props) {
         {chats.reduce((n, c) => n + c.messageCount, 0)} mensagens em {chats.length} conversas
       </p>
       <h1 className="t-display">Buscar</h1>
+      <p className="t-purpose">Acha as mensagens em que isso foi escrito, para você ler.</p>
 
       <PersonPicker value={filters.pessoa} onChange={(pessoa) => onChange({ pessoa })} />
 

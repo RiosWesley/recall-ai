@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Segmented } from '../kit/Segmented'
 import { useSaved } from '../kit/SavedNote'
-import { Group, Row, SectionHead } from '../parts/SettingsGroup'
+import { SectionHero } from '../parts/SettingsGroup'
+import { SettingCard } from './SettingCard'
+import { OrbPreview } from './OrbPreview'
 
 type Motion = 'sistema' | 'completo' | 'reduzido'
 type Density = 'confortavel' | 'compacta'
@@ -17,9 +19,11 @@ export function AparenciaSection() {
   const [note, flash] = useSaved()
   return (
     <>
-      <SectionHead title="Aparência" note={note} />
-      <Group>
-        <Row label="Movimento" hint={`No Windows: ${systemReduced() ? 'reduzido' : 'completo'}`}>
+      <SectionHero id="aparencia" title="Como o Recall se mostra" note={note}>
+        <p className="aj-hero__body">Movimento, espaço e o que aparece dentro dos orbes das pessoas.</p>
+      </SectionHero>
+      <div className="aj-cards aj-cards--two">
+        <SettingCard title="Movimento" hint={`No Windows está ${systemReduced() ? 'reduzido' : 'completo'}`}>
           <Segmented
             legend="Movimento"
             hideLegend
@@ -34,8 +38,8 @@ export function AparenciaSection() {
               flash(v === 'sistema' ? 'Movimento segue o Windows' : `Movimento ${v}`)
             }}
           />
-        </Row>
-        <Row label="Densidade">
+        </SettingCard>
+        <SettingCard title="Densidade" hint="Espaço entre linhas e cartões">
           <Segmented
             legend="Densidade"
             hideLegend
@@ -49,8 +53,8 @@ export function AparenciaSection() {
               flash(v === 'compacta' ? 'Densidade compacta' : 'Densidade confortável')
             }}
           />
-        </Row>
-        <Row label="Dentro dos orbes">
+        </SettingCard>
+        <SettingCard wide title="Dentro dos orbes" hint="Cada pessoa tem um tom só dela" preview={<OrbPreview />}>
           <Segmented
             legend="Dentro dos orbes"
             hideLegend
@@ -64,8 +68,8 @@ export function AparenciaSection() {
               flash(v === 'fotos' ? 'Orbes mostram fotos quando houver' : 'Orbes mostram tons gerados')
             }}
           />
-        </Row>
-      </Group>
+        </SettingCard>
+      </div>
     </>
   )
 }

@@ -1,0 +1,45 @@
+.ropening {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-5);
+  height: 100%;
+  min-height: 60vh;
+}
+
+.ropening__orb {
+  display: inline-grid;
+}
+
+.ropening__label {
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  animation: ropening-label var(--dur-3) var(--ease-out) 300ms backwards;
+}
+
+@keyframes ropening-label {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The glass leaves the list full, as the orb that was clicked, empties on the way to the middle and
+   fills again there at a steady pace: the rise is the progress. Scoped to the orb itself, not the
+   screen, because the copy that flies is appended to the body and must play the very same tide. */
+.ropening__orb .lq__rise {
+  animation: ropening-tide 1400ms linear backwards;
+}
+
+@keyframes ropening-tide {
+  from {
+    transform: translateY(calc((1 - var(--lq)) * 100% - 3%));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+  }
+
+  /* empty as it arrives (the flight takes 380ms) */
+  27% {
+    transform: translateY(100%);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.35, 1);
+  }
+}

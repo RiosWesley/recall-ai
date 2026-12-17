@@ -1,4 +1,5 @@
-import { Group, Row, SectionHead } from '../parts/SettingsGroup'
+import { SectionHero } from '../parts/SettingsGroup'
+import { LocalData } from './LocalData'
 import './SobreSection.css'
 
 const licences = [
@@ -14,22 +15,27 @@ const licences = [
 export function SobreSection() {
   return (
     <>
-      <SectionHead title="Sobre" />
-      <Group>
-        <Row label="Recall 0.1.0" hint="Versão de desenvolvimento" />
-      </Group>
-      <Group title="Licenças">
-        <ul className="aj-lic">
-          {licences.map((l) => (
-            <li key={l.name}>
-              <span>
-                <strong>{l.name}</strong> {l.what}
-              </span>
-              <span className="aj-lic__l">{l.licence}</span>
-            </li>
-          ))}
-        </ul>
-      </Group>
+      <SectionHero id="sobre" title="Recall 0.1.0">
+        <p className="aj-hero__body">Versão de desenvolvimento. Suas conversas do WhatsApp viram uma memória que dá para buscar, e ficam neste computador.</p>
+      </SectionHero>
+      <div className="aj-cards aj-about">
+        <LocalData />
+        <section className="aj-card" aria-labelledby="aj-lic-title">
+          <h3 id="aj-lic-title" className="aj-card__title">
+            Licenças
+          </h3>
+          <ul className="aj-lic">
+            {licences.map((l) => (
+              <li key={l.name}>
+                <span>
+                  <strong>{l.name}</strong> {l.what}
+                </span>
+                <span className="aj-lic__l">{l.licence}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </>
   )
 }

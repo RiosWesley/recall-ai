@@ -5,6 +5,8 @@ import { NowPanel } from './now/NowPanel'
 import { CaughtUp } from './now/CaughtUp'
 import { FailureList } from './list/FailureList'
 import { ChatMatrix } from './list/ChatMatrix'
+import { ProcessAside } from './aside/ProcessAside'
+import { YieldTiles } from './yield/YieldTiles'
 import './ProcessamentoScreen.css'
 
 /** The persistent work queue: what runs now, what waits, what failed, per conversation. */
@@ -22,11 +24,12 @@ export function ProcessamentoScreen() {
     : failed.length === 0 && !noKey && jobs.length > 0 && 'Tudo em dia'
 
   return (
-    <ScreenFrame label={label || undefined} title="Processamento" stageLabel="Fila de trabalho">
+    <ScreenFrame label={label || undefined} title="Processamento" aside={<ProcessAside />} stageLabel="Fila de trabalho" wide>
       <div className="prc-stage">
         {error && <p role="alert">Não foi possível ler a fila: {error}</p>}
         {focus ? <NowPanel job={focus} next={waiting} /> : failed.length === 0 && <CaughtUp waitingForKey={noKey} />}
         <FailureList failed={failed} />
+        <YieldTiles />
         <ChatMatrix jobs={jobs} />
       </div>
     </ScreenFrame>

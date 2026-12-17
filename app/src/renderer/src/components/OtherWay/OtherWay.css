@@ -1,0 +1,36 @@
+.otherway {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.otherway a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 32px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .otherway a:hover {
+    background: var(--ctl-bg-hover);
+  }
+}
+
+.otherway a:active {
+  transform: scale(0.97);
+}

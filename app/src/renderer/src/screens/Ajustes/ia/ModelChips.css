@@ -1,0 +1,28 @@
+.aj-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* information, not controls: an outline pill, no light */
+.aj-models li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.aj-models span {
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}

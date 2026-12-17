@@ -4,6 +4,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding: var(--sp-6) 0;
+  /* no bar: the time navigator on the left already shows where you are and takes you anywhere */
+  scrollbar-width: none;
   border-radius: var(--r-md);
 }
 

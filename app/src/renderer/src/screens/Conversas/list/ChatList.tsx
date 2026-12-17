@@ -1,6 +1,7 @@
 import { axisMonths, type ChatInfo } from '../model/chats'
 import { today } from '../../../data/directory'
 import { ChatRow } from './ChatRow'
+import { ArchiveBand } from './ArchiveBand'
 import './ChatList.css'
 
 interface Props {
@@ -42,6 +43,7 @@ export function ChatList({ infos, onClear }: Props) {
           <ChatRow key={info.chat.id} info={info} peak={max} axis={AXIS_MONTHS} />
         ))}
       </ol>
+      <ArchiveBand infos={infos} axis={AXIS_MONTHS} />
     </section>
   )
 }

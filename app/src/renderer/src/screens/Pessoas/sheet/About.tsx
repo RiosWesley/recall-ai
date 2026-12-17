@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Message } from '../../../data/directory'
 import { EvidenceToggle } from './EvidenceToggle'
-import { sentences } from './sentences'
+import { sentences } from '../../../lib/sentences'
 import './About.css'
 
 /**

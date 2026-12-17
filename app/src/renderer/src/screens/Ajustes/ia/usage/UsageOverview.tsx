@@ -15,15 +15,17 @@ export function UsageOverview({ usage, period }: { usage: UsageSummary; period: 
 
   return (
     <div className="aj-usage__card">
-      <div className="aj-usage__total rk-num">
-        <p className="aj-usage__amount">{known(usd(t.costUsd), t.unpriced, t.calls)}</p>
-        <p className="aj-usage__sub">
-          {int(t.calls)} {t.calls === 1 ? 'chamada' : 'chamadas'} · {formatDay(days[0])} a {formatDay(days.at(-1)!)}
-        </p>
+      <div className="aj-usage__top">
+        <div className="aj-usage__total rk-num">
+          <p className="aj-usage__amount">{known(usd(t.costUsd), t.unpriced, t.calls)}</p>
+          <p className="aj-usage__sub">
+            {int(t.calls)} {t.calls === 1 ? 'chamada' : 'chamadas'} · {formatDay(days[0])} a {formatDay(days.at(-1)!)}
+          </p>
+        </div>
+        <TokenTotals total={t} />
       </div>
       <DailyCostChart days={days} byDay={usage.byDay} colors={colors} />
       <CostSplit usage={usage} colors={colors} />
-      <TokenTotals total={t} />
     </div>
   )
 }

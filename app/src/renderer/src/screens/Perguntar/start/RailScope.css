@@ -1,0 +1,42 @@
+.rscope {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.rscope__lead {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+.rscope__facts {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+}
+
+.rscope__facts dt {
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+}
+
+.rscope__facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.rscope__link {
+  font-weight: var(--w-semibold);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rscope__link:hover {
+    text-decoration: underline;
+  }
+}

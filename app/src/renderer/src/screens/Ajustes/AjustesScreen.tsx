@@ -23,7 +23,7 @@ export function AjustesScreen() {
   const section = parseSection(useHashRoute().segments[1])
   const Body = bodies[section]
   return (
-    <ScreenFrame title="Ajustes" aside={<SettingsNav active={section} />} stageKey={section} stageLabel="Ajustes da seção">
+    <ScreenFrame title="Ajustes" aside={<SettingsNav active={section} />} stageKey={section} stageLabel="Ajustes da seção" wide>
       <Body />
     </ScreenFrame>
   )

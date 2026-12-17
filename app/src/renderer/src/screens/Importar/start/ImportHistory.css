@@ -87,3 +87,8 @@
   text-align: right;
   color: var(--ink-3);
 }
+
+.imp-hist__times {
+  display: block;
+  font-size: var(--fs-label);
+}

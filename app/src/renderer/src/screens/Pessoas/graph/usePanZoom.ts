@@ -31,7 +31,8 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
  * with rubber-banding at the limits. `animated` tells the view when a CSS
  * transition is welcome (buttons, fit, spring-back) and when it must be off.
  */
-export function usePanZoom(bounds: Bounds, padding = 40, rightInset = 0, limits: Bounds = bounds) {
+/** `topInset`: px at the top of the stage that something else holds; fitting frames the people below it. */
+export function usePanZoom(bounds: Bounds, padding = 40, rightInset = 0, limits: Bounds = bounds, topInset = 0) {
   const ref = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 })
   const [animated, setAnimated] = useState(false)
@@ -92,12 +93,12 @@ export function usePanZoom(bounds: Bounds, padding = 40, rightInset = 0, limits:
     stopInertia()
     const beside = el.clientWidth - inset.current
     const w = smooth && beside >= 520 ? beside : el.clientWidth
-    const h = el.clientHeight
+    const h = el.clientHeight - topInset
     const bw = bounds.maxX - bounds.minX
     const bh = bounds.maxY - bounds.minY
     const k = clampK(Math.min((w - padding * 2) / bw, (h - padding * 2) / bh, 1.15))
-    commit({ k, x: w / 2 - ((bounds.minX + bounds.maxX) / 2) * k, y: h / 2 - ((bounds.minY + bounds.maxY) / 2) * k }, smooth)
-  }, [bounds, padding])
+    commit({ k, x: w / 2 - ((bounds.minX + bounds.maxX) / 2) * k, y: topInset + h / 2 - ((bounds.minY + bounds.maxY) / 2) * k }, smooth)
+  }, [bounds, padding, topInset])
 
   // first layout and container resizes snap (no transition), so FLIP sources stay true
   useLayoutEffect(() => fit(false), [fit])

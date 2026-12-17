@@ -14,14 +14,16 @@ interface Props {
   onSelect: (id: string, orb: Element | null) => void
   /** px covered on the right by the person sheet */
   rightInset: number
+  /** px at the top held by the capsules over the map */
+  topInset?: number
 }
 
 const YIELD_RANGE = 60
 
 /** The people map: liquid bridges, glass orbs, pan and zoom. */
-export function PeopleGraph({ model, selectedId, mergePairs, onSelect, rightInset }: Props) {
+export function PeopleGraph({ model, selectedId, mergePairs, onSelect, rightInset, topInset = 0 }: Props) {
   const [hoverId, setHoverId] = useState<string>()
-  const { ref, view, viewRef, animated, dragging, fit, zoomBy, panBy, handlers } = usePanZoom(model.bounds, 40, rightInset, model.limits)
+  const { ref, view, viewRef, animated, dragging, fit, zoomBy, panBy, handlers } = usePanZoom(model.bounds, 40, rightInset, model.limits, topInset)
   const placedRef = useRef<GraphNodeModel[]>([])
   // a dropped orb never lands on someone: nudge it out of any overlap (label room included)
   const clear = useCallback((id: string, x: number, y: number) => {

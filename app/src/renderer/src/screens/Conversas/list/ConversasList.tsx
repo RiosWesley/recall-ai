@@ -44,7 +44,7 @@ export function ConversasList({ infos, loading, notice }: Props) {
   return (
     <div className="clist">
       <ListIntro
-        label={loading ? undefined : `${total} mensagens de ${people} pessoas`}
+        label={loading ? undefined : `${total.toLocaleString('pt-BR')} mensagens de ${people} pessoas`}
         infos={infos}
         filters={filters}
         onFilters={setFilters}

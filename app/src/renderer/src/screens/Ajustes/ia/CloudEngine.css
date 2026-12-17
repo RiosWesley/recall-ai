@@ -1,23 +1,37 @@
-.aj-provider {
-  width: 220px;
-}
-
 .aj-key {
-  width: 320px;
-  max-width: 100%;
+  display: grid;
+  gap: var(--sp-2);
+  width: 100%;
+  margin-top: var(--sp-3);
 }
 
-.aj-cloud__actions {
+.aj-key__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-5);
+  gap: var(--sp-2);
+}
+
+.aj-key__input {
+  flex: 1 1 260px;
+  max-width: 380px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  padding: 0 var(--sp-4);
+}
+
+.aj-key__row .btn {
+  height: 40px;
+}
+
+.aj-key__hint {
+  max-width: 62ch;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
 }
 
 .aj-cloud__error,
 .aj-cloud__test {
-  margin-top: var(--sp-4);
   font-size: 13px;
   color: var(--ink-2);
 }

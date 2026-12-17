@@ -13,6 +13,7 @@ import { EngineNote } from './EngineNote'
 import { AskField } from './AskField'
 import { LiquidOrb } from '../../components/Orb/LiquidOrb'
 import { familyOf } from '../../components/PersonOrb/PersonOrb'
+import { OtherWay } from '../../components/OtherWay/OtherWay'
 import './AnswerView.css'
 
 interface Props {
@@ -102,6 +103,7 @@ export function AnswerView({ question, cited, onCite, onAsk }: Props) {
         </aside>
       )}
       <div className="aview__follow">
+        {done && <OtherWay lead="Quer ler tudo o que foi escrito sobre isso?" action="Buscar as mensagens" icon="search" to={`/buscar?q=${encodeURIComponent(question)}`} />}
         <AskField onAsk={onAsk} label="Outra pergunta" placeholder={kind === 'nao-encontrei' ? 'Pergunte de outro jeito…' : 'Pergunte mais sobre isso…'} />
       </div>
     </div>

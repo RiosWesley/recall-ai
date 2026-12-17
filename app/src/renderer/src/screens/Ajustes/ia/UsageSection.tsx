@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useIpc } from '../../../data/useIpc'
 import { Segmented } from '../kit/Segmented'
+import { Block } from '../parts/SettingsGroup'
 import { UsageOverview } from './usage/UsageOverview'
-import './UsageSection.css'
 
 type Period = 'mes' | 'tudo'
 const PERIODS = [
@@ -19,11 +19,7 @@ export function UsageSection({ stamp }: { stamp: unknown }) {
   const u = usage.data
 
   return (
-    <section className="aj-group aj-usage">
-      <div className="aj-usage__head">
-        <h3 className="aj-group__title">Gastos</h3>
-        <Segmented legend="Período" hideLegend value={period} options={PERIODS} onChange={setPeriod} />
-      </div>
+    <Block title="Gastos" action={<Segmented legend="Período" hideLegend value={period} options={PERIODS} onChange={setPeriod} />}>
       {u ? (
         u.total.calls ? (
           <UsageOverview usage={u} period={period} />
@@ -33,6 +29,6 @@ export function UsageSection({ stamp }: { stamp: unknown }) {
       ) : (
         <p className="aj-usage__empty">{usage.error ?? 'Lendo…'}</p>
       )}
-    </section>
+    </Block>
   )
 }

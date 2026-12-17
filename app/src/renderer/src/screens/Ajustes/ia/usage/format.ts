@@ -27,10 +27,10 @@ export const axisUsd = (v: number) => axisFmt.format(v)
 export const known = (value: string, missing: number, calls: number) => (missing === calls ? '—' : missing ? `≥ ${value}` : value)
 
 /**
- * One quiet accent for the costliest kind of work, neutral steps of the noir family for the rest.
+ * Colours from the orb families, deepest for the costliest kind of work, soft tones for the rest.
  * Keyed by purpose so the chart, the split bar and the list agree.
  */
-const STEPS = ['var(--accent)', 'var(--fam-noir-3)', 'color-mix(in srgb, var(--fam-noir-3) 62%, var(--paper))', 'var(--fam-noir-2)', 'color-mix(in srgb, var(--fam-noir-2) 55%, var(--paper))', 'color-mix(in srgb, var(--fam-noir-2) 32%, var(--paper))']
+const STEPS = ['var(--fam-fjord-3)', 'var(--fam-iris-2)', 'var(--fam-pine-2)', 'var(--fam-clay-2)', 'var(--fam-amber-2)', 'var(--fam-matcha-2)']
 export function colorsOf(u: UsageSummary): Map<Purpose, string> {
   return new Map(u.byPurpose.map((r, i) => [r.purpose, STEPS[Math.min(i, STEPS.length - 1)]]))
 }

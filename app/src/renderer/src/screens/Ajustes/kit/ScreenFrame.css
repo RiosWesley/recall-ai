@@ -41,6 +41,10 @@
   animation: rk-settle var(--dur-2) var(--ease-out);
 }
 
+.rk-frame__inner--wide {
+  max-width: 1280px;
+}
+
 @keyframes rk-settle {
   from {
     opacity: 0.35;

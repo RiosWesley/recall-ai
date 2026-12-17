@@ -105,6 +105,13 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
       const monthly = db.prepare('SELECT substr(at, 1, 7) month, count(*) count FROM messages WHERE chat_id = ? GROUP BY month ORDER BY month')
       const lastImport = db.prepare('SELECT file_name, imported_at FROM import_runs WHERE chat_id = ? ORDER BY id DESC LIMIT 1')
       const indexed = db.prepare("SELECT status FROM jobs WHERE chat_id = ? AND kind = 'index' ORDER BY id DESC LIMIT 1").pluck()
+      // same filters as chats:derived, so a count always matches the list it stands for
+      const v = INDEX_VERSION
+      const derived = db.prepare(
+        `SELECT (SELECT count(*) FROM facts WHERE chat_id = @id AND version = @extract AND id NOT IN (SELECT fact_id FROM fact_links WHERE kind IN ('repeat', 'doubt'))) facts,
+                (SELECT count(*) FROM events WHERE chat_id = @id AND version = @extract AND coalesce(importance, 2) >= 2) events,
+                (SELECT count(*) FROM summaries WHERE chat_id = @id AND version = @summaries AND length(period) = 7) summaries`,
+      )
       return chats.map((c) => {
         const s = stats.get(c.id) as { n: number; first: string | null; last: string | null }
         const li = lastImport.get(c.id) as { file_name: string; imported_at: string } | undefined
@@ -121,6 +128,7 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
           monthly: monthly.all(c.id) as { month: string; count: number }[],
           lastImport: li ? { fileName: li.file_name, at: li.imported_at } : null,
           indexed: indexed.get(c.id) === 'done',
+          derived: derived.get({ id: c.id, extract: v.extract, summaries: v.summaries }) as UiChat['derived'],
         }
       })
     },

@@ -40,7 +40,10 @@ export function PessoasIntro({ filters, onFilters, visibleCount, drawnCount, tot
         </p>
       )}
       {suggestions.length > 0 && (
-        <section className="pintro__review" aria-label="Para revisar">
+        <section className="pintro__review" aria-labelledby="pintro-review">
+          <h2 id="pintro-review" className="t-label">
+            Pode ser a mesma pessoa
+          </h2>
           {suggestions.map((s) => {
             const a = people.get(s.keep)
             const b = people.get(s.join)

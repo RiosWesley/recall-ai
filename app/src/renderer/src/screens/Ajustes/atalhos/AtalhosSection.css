@@ -1,4 +1,10 @@
 .aj-keys {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+}
+
+.aj-keys dl {
   margin: 0;
 }
 
@@ -7,7 +13,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  min-height: 52px;
+  min-height: 56px;
 }
 
 .aj-keys__row + .aj-keys__row {
@@ -19,22 +25,41 @@
 }
 
 .aj-keys dd {
-  display: flex;
-  gap: 4px;
   margin: 0;
 }
 
-.aj-keys kbd {
+.aj-keys__caps {
+  display: inline-flex;
+  gap: 6px;
+}
+
+/* keycaps: small lit controls, the same light as the app's pills */
+.aj-keys__caps kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 28px;
-  height: 26px;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-xs);
-  background: var(--canvas);
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 0 var(--line-strong);
+  min-width: 34px;
+  height: 32px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge), 0 2px 0 rgb(19 20 22 / 0.08);
   font: inherit;
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   font-weight: var(--w-semibold);
   color: var(--ink-2);
+}
+
+/* the one in the section's opening is large */
+.aj-hero .aj-keys__caps {
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.aj-hero .aj-keys__caps kbd {
+  min-width: 64px;
+  height: 56px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-md);
+  font-size: 20px;
+  color: var(--ink);
 }

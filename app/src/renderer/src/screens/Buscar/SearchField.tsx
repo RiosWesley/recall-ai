@@ -22,7 +22,7 @@ export function SearchField({ ref, value, onChange, onKeyDown, activeId }: Props
         value={value}
         autoFocus
         spellCheck={false}
-        placeholder="Buscar nas suas conversas"
+        placeholder="Palavras, um nome ou um trecho da mensagem"
         aria-label="Buscar nas suas conversas"
         role="combobox"
         aria-expanded={Boolean(activeId)}

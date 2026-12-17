@@ -12,6 +12,8 @@ interface Props {
   /** waves roll only while work is actually happening */
   running?: boolean
   tracking?: boolean
+  /** fill from empty on every mount, not only the first time this family is seen: the fill is the message */
+  pour?: boolean
   /** e.g. a fluid `--s`; `size` still picks the image resolution */
   style?: CSSProperties
 }
@@ -34,11 +36,11 @@ const poured = new Set<string>()
  * it sloshes the surface on an underdamped spring. Plain content (no lens
  * filter), so the moving liquid never re-runs a displacement every frame.
  */
-export function LiquidOrb({ size, level, family, running = false, tracking = false, style }: Props) {
+export function LiquidOrb({ size, level, family, running = false, tracking = false, pour = false, style }: Props) {
   const tilt = useRef<HTMLSpanElement>(null)
   const slosh = useSlosh(tilt)
   const id = `lq-${family}`
-  const [settled] = useState(() => poured.has(family) || !poured.add(family))
+  const [settled] = useState(() => !pour && (poured.has(family) || !poured.add(family)))
   const vars = {
     '--lq': Math.max(0, Math.min(1, level)),
     '--lq-1': tone(family, 1),

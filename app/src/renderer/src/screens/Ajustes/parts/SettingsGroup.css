@@ -1,82 +1,93 @@
-.aj-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-5);
+/* the section's opening: orb in the gutter, state in big type, its controls under it */
+.aj-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-7);
+  margin-bottom: var(--sp-7);
 }
 
-.aj-head__title {
-  font-size: var(--fs-h1);
+.aj-hero__orb {
+  display: grid;
+  margin-left: calc(var(--sp-3) * -1);
+}
+
+.aj-hero__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.aj-hero__title {
+  font-size: 48px;
   font-weight: var(--w-medium);
-  letter-spacing: var(--track-head);
+  letter-spacing: var(--track-display);
   line-height: var(--lh-head);
 }
 
-.aj-group {
+.aj-hero__body {
+  max-width: 56ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.aj-block {
   display: grid;
   gap: var(--sp-3);
 }
 
-.aj-group + .aj-group {
-  margin-top: var(--sp-6);
+.aj-block + .aj-block {
+  margin-top: var(--sp-7);
 }
 
-.aj-group__title {
-  font-size: var(--fs-h3);
-  font-weight: var(--w-semibold);
-  letter-spacing: -0.01em;
+.aj-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 36px;
 }
 
-.aj-group__sheet {
-  padding: var(--sp-1) var(--sp-5);
+.aj-block__title {
+  font-size: var(--fs-h2);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+}
+
+/* a card of content on the page; what is inside lies flat (DESIGN.md rule 1) */
+.aj-card {
+  padding: var(--sp-5);
   border-radius: var(--r-md);
   background: var(--card-bg);
   box-shadow: var(--card-edge);
 }
 
-.aj-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--sp-3) var(--sp-6);
-  min-height: 64px;
-  padding: var(--sp-3) 0;
+.aj-card__title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.01em;
 }
 
-.aj-row + .aj-row {
-  border-top: 1px solid var(--line);
-}
-
-.aj-row__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.aj-row__label {
-  font-size: 14px;
-  font-weight: var(--w-medium);
-}
-
-.aj-row__hint {
-  max-width: 62ch;
+.aj-card__hint {
   font-size: var(--fs-small);
   color: var(--ink-3);
   text-wrap: pretty;
-  overflow-wrap: anywhere;
 }
 
-.aj-row__control {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  min-width: 0;
+.aj-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-4);
 }
 
-/* the Switch already lays out its own label; in a row it is only the control */
-.aj-row .rk-switch {
-  min-height: 40px;
+@media (max-width: 1240px) {
+  .aj-hero {
+    gap: var(--sp-6);
+  }
+
+  .aj-hero__title {
+    font-size: var(--fs-h1);
+  }
 }

@@ -1,0 +1,16 @@
+/* floats over the top of the map, lined up with the title's label; the map fits below it */
+.phigh {
+  position: absolute;
+  top: calc(var(--sp-7) - 6px);
+  left: var(--sp-5);
+  right: var(--sp-5);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  pointer-events: none;
+}
+
+.phigh > * {
+  pointer-events: auto;
+}

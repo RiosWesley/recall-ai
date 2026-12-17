@@ -44,6 +44,8 @@ export interface UiChat {
   lastImport: { fileName: string; at: string } | null
   /** search index state */
   indexed: boolean
+  /** what enrichment stored for this chat, counted as chats:derived returns it */
+  derived: { facts: number; events: number; summaries: number }
 }
 
 export interface UiImportRun {

@@ -12,7 +12,7 @@ const words: Record<Status, string> = {
   esperando: 'Sem chave',
 }
 
-/** Flat state glyph for one cell of the queue. Ready is a quiet tick; exceptions carry words. */
+/** Flat state glyph for one cell of the queue. Ready is a quiet tick, with what it made when that counts; exceptions carry words. */
 export function StateMark({ status, progress = 0, text }: { status: Status; progress?: number; text?: string }) {
   return (
     <span className={`prc-mark is-${status}`}>
@@ -21,7 +21,7 @@ export function StateMark({ status, progress = 0, text }: { status: Status; prog
         {status === 'falhou' && <Glyph name="warn" size={14} />}
         {status === 'pausado' && <Glyph name="pause" size={12} />}
       </span>
-      {status === 'pronto' ? <span className="visually-hidden">{words.pronto}</span> : <span className="prc-mark__text rk-num">{text ?? words[status]}</span>}
+      {status === 'pronto' && !text ? <span className="visually-hidden">{words.pronto}</span> : <span className="prc-mark__text rk-num">{text ?? words[status]}</span>}
     </span>
   )
 }

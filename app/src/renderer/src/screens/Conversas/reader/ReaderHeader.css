@@ -13,7 +13,8 @@
   height: 40px;
   border-radius: 50%;
   color: var(--ink-2);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
   transition:
     background var(--dur-hover) var(--ease-hover),
     color var(--dur-hover) var(--ease-hover),
@@ -22,7 +23,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .rhead__back:hover {
-    background: var(--wash);
+    background: var(--ctl-bg-hover);
     color: var(--ink);
   }
 }

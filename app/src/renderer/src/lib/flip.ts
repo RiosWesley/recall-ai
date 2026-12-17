@@ -21,7 +21,7 @@ function delta(from: DOMRect, to: DOMRect) {
  * hidden. `reverse()` the returned animation to send it back mid-flight.
  * Enter ~350ms, exit ~250ms. Reduced motion: the clone just fades in place.
  */
-export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 350): Animation {
+export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 350, easing = EASE_IN_OUT): Animation {
   // the clone keeps the element's own box (its layers are sized from it); only the transform travels
   const base = el.getBoundingClientRect()
   const clone = el.cloneNode(true) as HTMLElement
@@ -44,7 +44,7 @@ export function flight(el: HTMLElement, from: DOMRect, to: DOMRect, duration = 3
   }
   const anim = reduced()
     ? clone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'both' })
-    : clone.animate([{ transform: at(from) }, { transform: at(to) }], { duration, easing: EASE_IN_OUT, fill: 'both' })
+    : clone.animate([{ transform: at(from) }, { transform: at(to) }], { duration, easing, fill: 'both' })
   const cleanup = () => {
     clone.remove()
     el.style.visibility = ''

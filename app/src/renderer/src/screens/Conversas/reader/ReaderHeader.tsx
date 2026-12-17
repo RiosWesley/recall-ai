@@ -1,9 +1,10 @@
-import type { RefObject } from 'react'
+import { useRef, type RefObject } from 'react'
 import { personById } from '../../../data/directory'
 import type { ChatInfo } from '../model/chats'
 import { ParticipantStack } from '../ParticipantStack'
 import { ConvIcon } from '../ConvIcon'
 import { InChatSearch } from './InChatSearch'
+import { useLandInHeader } from './opening'
 import './ReaderHeader.css'
 
 interface Props {
@@ -27,8 +28,10 @@ const names = (ids: string[]) => {
 /** Who is in it and what you can do with the conversation as a whole. A direct chat's name already says who. */
 export function ReaderHeader({ info, summariesOn, onToggleSummaries, onReimport, searchRef, query, onQuery, matchCount, matchIndex, onStep }: Props) {
   const { chat } = info
+  const header = useRef<HTMLElement>(null)
+  useLandInHeader(chat.id, header)
   return (
-    <header className="rhead">
+    <header className="rhead" ref={header}>
       <a className="rhead__back" href="#/conversas" aria-label="Voltar para todas as conversas" title="Todas as conversas (Esc)">
         <ConvIcon name="back" />
       </a>

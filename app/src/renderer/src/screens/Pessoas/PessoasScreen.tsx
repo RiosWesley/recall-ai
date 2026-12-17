@@ -5,12 +5,15 @@ import { setMorphOrigin } from '../../lib/flip'
 import { PeopleGraph } from './graph/PeopleGraph'
 import { GraphState } from './graph/GraphState'
 import { PessoasIntro } from './PessoasIntro'
+import { PeopleHighlights } from './PeopleHighlights'
 import { PersonSheet } from './sheet/PersonSheet'
 import { usePeopleModel, periodLabels, type Filters } from './model'
 import { usePeopleActions } from './actions'
 import './PessoasScreen.css'
 
 const ALL: Filters = { period: 'tudo', chatId: 'todas' }
+/** Height the capsules over the map hold: their 56px, the top margin and some air. */
+const HIGHLIGHTS_INSET = 104
 /** Width the person sheet covers: its clamp(380px, 32vw, 480px) plus the 12px gap. */
 const sheetInset = () => Math.min(480, Math.max(380, window.innerWidth * 0.32)) + 12
 
@@ -64,7 +67,8 @@ export function PessoasScreen() {
         error={actionError}
       />
       <div className="pessoas__stage">
-        <PeopleGraph model={model} selectedId={selected?.id} mergePairs={mergePairs} onSelect={select} rightInset={selected ? sheetInset() : 0} />
+        <PeopleGraph model={model} selectedId={selected?.id} mergePairs={mergePairs} onSelect={select} rightInset={selected ? sheetInset() : 0} topInset={HIGHLIGHTS_INSET} />
+        <PeopleHighlights />
         {visible === 0 && model.total > 0 && (
           <div className="pessoas__empty" role="status">
             <p>Ninguém escreveu {filters.period !== 'tudo' ? `nos ${periodLabels[filters.period].toLowerCase()}` : 'nessa conversa'}.</p>

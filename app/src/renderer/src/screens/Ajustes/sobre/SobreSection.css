@@ -1,5 +1,45 @@
-.aj-lic {
+.aj-about {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr);
+  align-items: start;
+}
+
+@media (max-width: 1240px) {
+  .aj-about {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aj-local {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.aj-local__nums {
+  display: grid;
+  gap: var(--sp-3);
   margin: 0;
+}
+
+.aj-local__nums div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.aj-local__nums dt {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-local__nums dd {
+  margin: 0;
+  font-size: var(--fs-h1);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-head);
+  line-height: 1.1;
+}
+
+.aj-lic {
+  margin: var(--sp-2) 0 0;
   padding: 0;
   list-style: none;
 }

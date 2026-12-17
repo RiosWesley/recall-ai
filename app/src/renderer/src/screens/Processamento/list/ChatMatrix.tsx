@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { UiJob } from '../../../../../shared/api.ts'
 import { recall } from '../../../data/bridge'
-import { chats } from '../../../data/directory'
+import { chats, type Chat } from '../../../data/directory'
 import { formatDate } from '../../../lib/format'
 import { CHAT_KINDS, kinds, statusOf } from '../queue'
 import { StateMark } from './StateMark'
@@ -29,6 +29,16 @@ function Redo({ chatId }: { chatId: string }) {
       </button>
     </span>
   )
+}
+
+const nf = new Intl.NumberFormat('pt-BR')
+
+/** What a finished step left for this chat, when it is something to count. */
+function doneText(kind: string, chat: Chat): string | undefined {
+  if (kind === 'index') return `${nf.format(chat.messageCount)} mensagens`
+  if (kind === 'extract') return `${nf.format(chat.derived.facts)} fatos`
+  if (kind === 'summarize') return `${chat.derived.summaries} de ${chat.monthly.length} meses`
+  return undefined
 }
 
 const rank = (ws: UiJob[]) => (ws.some((w) => w.status === 'running' || w.status === 'queued') ? 0 : ws.some((w) => w.status !== 'done') ? 1 : 2)
@@ -75,7 +85,7 @@ export function ChatMatrix({ jobs }: { jobs: UiJob[] }) {
                   const w = works.find((x) => x.kind === k)
                   if (!w) return <td key={k} />
                   const status = statusOf(w)
-                  const text = status === 'rodando' || status === 'pausado' ? `${Math.round(w.progress * 100)}%` : undefined
+                  const text = status === 'rodando' || status === 'pausado' ? `${Math.round(w.progress * 100)}%` : status === 'pronto' ? doneText(k, chat) : undefined
                   return (
                     <td key={k} title={w.error ?? undefined}>
                       <StateMark status={status} progress={w.progress} text={text} />

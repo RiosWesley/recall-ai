@@ -69,6 +69,17 @@
   text-wrap: pretty;
 }
 
+.period__rest {
+  grid-column: 1;
+  margin-top: var(--sp-1);
+  max-width: 64ch;
+  font-size: var(--fs-body);
+  font-weight: var(--w-regular);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
 .period__summary.is-pending {
   font-weight: var(--w-medium);
   color: var(--ink-3);
@@ -76,8 +87,9 @@
 
 .period__head svg {
   grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 3px;
   justify-self: center;
   color: var(--ink-3);
   transition: transform var(--dur-2) var(--ease-out);

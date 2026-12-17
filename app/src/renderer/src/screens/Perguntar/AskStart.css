@@ -10,7 +10,19 @@
   display: grid;
   grid-template-columns: minmax(280px, 1fr) auto;
   align-items: start;
-  gap: var(--sp-5);
+  gap: var(--sp-5) var(--sp-6);
+  margin-top: var(--sp-3);
+}
+
+/* the glass, and under it the phrasings the reader understands */
+.astart__side {
+  display: grid;
+  justify-items: center;
+}
+
+/* the glass's box leaves room for its slosh; the phrasings tuck under the orb itself */
+.astart__side .avessel {
+  margin: -84px 0 -64px;
 }
 
 /* narrow: the glass stays beside the questions, smaller */

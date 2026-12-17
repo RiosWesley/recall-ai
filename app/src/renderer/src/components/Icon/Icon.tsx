@@ -4,7 +4,8 @@ const paths = {
   minus: 'M4 10h12',
   close: 'M5 5l10 10M15 5L5 15',
   search: 'M8.8 15a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4zM13.4 13.4l3.8 3.8',
-  ask: 'M3.5 9.5c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6-2.9 6-6.5 6c-.9 0-1.7-.2-2.5-.5L4 16l.9-3c-.9-1-1.4-2.2-1.4-3.5z',
+  // a spark, not a speech bubble: asking is the app answering, and the bubble already means a conversation
+  ask: 'M8.5 3.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',
   chevronDown: 'M5.5 8l4.5 4.5L14.5 8',
   chevronRight: 'M8 5.5l4.5 4.5L8 14.5',
   fit: 'M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4',

@@ -1,3 +1,4 @@
+import { sentences } from '../../../lib/sentences'
 import { Fragment } from 'react'
 import { Icon } from '../../../components/Icon/Icon'
 import { plural } from '../../../lib/format'
@@ -38,6 +39,8 @@ export function SessionBlock({ session, collapsed, onToggle, selectedId, onSelec
   const multiDay = !sameDay(session.start, session.end)
   const turns = groupTurns(session.messages)
   const bodyId = `periodo-${session.id}`
+  // the first sentence carries the period; the rest reads as text under it, not as one long heading
+  const [lead, ...rest] = session.summary ? sentences(session.summary) : []
   return (
     <section className={`period ${collapsed ? 'is-collapsed' : ''}`}>
       <h2 className="period__head">
@@ -48,8 +51,9 @@ export function SessionBlock({ session, collapsed, onToggle, selectedId, onSelec
             {plural(session.messages.length, 'mensagem', 'mensagens')}
           </span>
           <span className={`period__summary ${session.summary ? '' : 'is-pending'}`}>
-            {session.summary ?? (session.messages.filter((m) => m.kind === 'text').length < 5 ? 'Mês curto, sem resumo' : 'Resumo pendente')}
+            {lead ?? (session.messages.filter((m) => m.kind === 'text').length < 5 ? 'Mês curto, sem resumo' : 'Resumo pendente')}
           </span>
+          {rest.length > 0 && <span className="period__rest">{rest.join(' ')}</span>}
           <Icon name="chevronDown" size={16} />
         </button>
       </h2>
