@@ -32,9 +32,10 @@ export function assertSpace(path: string, need: number, reserve = 2 * GB) {
     throw new Error(`Espaço insuficiente no disco: o download precisa de ${(need / GB).toFixed(1)} GB e há ${(free / GB).toFixed(1)} GB livres.`)
 }
 
+/** The hash of the bytes already on disk, left open for the rest (piping into it would finish it). */
 async function hashOf(path: string): Promise<ReturnType<typeof createHash>> {
   const h = createHash('sha256')
-  await pipeline(createReadStream(path), h)
+  for await (const chunk of createReadStream(path)) h.update(chunk as Buffer)
   return h
 }
 

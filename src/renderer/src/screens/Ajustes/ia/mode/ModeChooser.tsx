@@ -55,7 +55,7 @@ export function ModeChooser({ status, onSwitched }: Props) {
         <ConfirmDialog title={`Trocar para ${modeInfo(asking).name}?`} confirmLabel={`Usar ${modeInfo(asking).name}`} onConfirm={() => void confirm(asking)} onClose={() => setAsking(null)}>
           <p>{modeInfo(asking).line}</p>
           <p>A busca por significado de todas as conversas é refeita com o modelo deste modo. O que estiver sendo processado agora continua no novo motor.</p>
-          {asking !== 'local' && !status.hasKey && <p>Este modo precisa da chave do Gemini, que você cola logo abaixo.</p>}
+          {asking !== 'local' && !status.hasKey && <p>Este modo precisa da chave do Gemini, que você cola no alto desta seção.</p>}
           {asking !== 'nuvem' && <p>Precisa do motor local neste computador. Se faltar algo, o download aparece logo abaixo.</p>}
         </ConfirmDialog>
       )}
