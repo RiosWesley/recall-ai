@@ -11,6 +11,8 @@ interface Props {
   facts: UiFact[]
   messages: Map<string, Message>
   color: string
+  /** whose sheet this is: facts open with this name, which the sheet already shows */
+  person?: string
 }
 
 /** How many facts of one subject show before "mais". */
@@ -19,7 +21,7 @@ const FOLD = 6
 const PAST = 'antes'
 
 /** The facts of one subject, newest first, with the year marked where it changes. */
-function Facts({ facts, color }: { facts: ShownFact[]; color: string }) {
+function Facts({ facts, color, person }: { facts: ShownFact[]; color: string; person?: string }) {
   const [all, setAll] = useState(false)
   const shown = all ? facts : facts.slice(0, FOLD)
   return (
@@ -29,7 +31,7 @@ function Facts({ facts, color }: { facts: ShownFact[]; color: string }) {
           {year && <h4 className="facts__year-label">{year}</h4>}
           <ul className="facts__rows">
             {list.map((f) => (
-              <FactRow key={f.id} fact={f} color={color} />
+              <FactRow key={f.id} fact={f} color={color} person={person} />
             ))}
           </ul>
         </section>
@@ -47,7 +49,7 @@ function Facts({ facts, color }: { facts: ShownFact[]; color: string }) {
  * Stored facts about a person. One subject shows at a time, picked from a row of chips, so the sheet
  * never becomes a wall of text; what a later fact replaced waits under the last chip, "Antes".
  */
-export function FactList({ facts, messages, color }: Props) {
+export function FactList({ facts, messages, color, person }: Props) {
   const { groups, past } = arrange(withEvidence(facts, messages))
   const tabs: [string, ShownFact[]][] = past.length ? [...groups, [PAST, past]] : groups
   const [picked, setPicked] = useState<string>()
@@ -66,7 +68,7 @@ export function FactList({ facts, messages, color }: Props) {
           </div>
         )}
         {category === PAST && <p className="facts__note">O que um fato mais recente substituiu.</p>}
-        <Facts key={category} facts={list} color={color} />
+        <Facts key={category} facts={list} color={color} person={person} />
       </div>
     </SheetSection>
   )

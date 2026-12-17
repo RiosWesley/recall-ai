@@ -1,0 +1,46 @@
+# Fatos e bios: o padrão
+
+Fatos e bios são lidos em listas, lado a lado, e vêm de modelos diferentes (Gemini na nuvem, Gemma no computador). Para que leiam como uma coisa só, todos seguem o mesmo padrão. Os prompts pedem o padrão; o código garante o que dá para garantir sem modelo (`src/core/indexing/standard/`); e `node eval/uniformity.ts --data <pasta>` mede quantos fatos e bios cumprem a parte que se confere por código.
+
+## Fato
+
+- **Voz:** terceira pessoa. A frase começa pelo nome de quem é o fato: "Ana começou o estágio na Tux." Quem exportou as conversas também é chamado pelo nome. Nunca "você", "eu", "ele" ou "ela" no lugar de um nome.
+- **Nome:** o primeiro nome, com inicial maiúscula, sempre com a mesma grafia. O nome completo só quando duas pessoas da conversa têm o mesmo primeiro nome. Quem só é citado vai pelo nome com que aparece ("Carla", "a mãe de Bruno"). Contato salvo só pelo número fica com o número.
+- **Tempo:** presente para o que vale naquele momento ("Ana trabalha na Tux como designer."), pretérito perfeito para o que aconteceu ("Ana saiu da Tux e passou a trabalhar como PJ."). Plano começa pelo verbo do plano logo depois do nome ("Ana planeja...", "Ana pensa em...", "Ana quer...") e é da categoria plano.
+- **Tamanho:** uma frase, de 4 a 30 palavras e no máximo 200 caracteres, terminada em ponto. Duas informações independentes são dois fatos.
+- **Datas:** dia conhecido em "12/03/2025"; só o mês em "março de 2025". Nunca "ontem", "amanhã", "hoje", "sexta", "semana que vem": o leitor lê meses depois.
+- **Valores:** com unidade e espaço depois do símbolo: "R$ 750 por mês".
+- **Categorias:** trabalho (emprego, função, salário, horário), estudo (curso, matérias, notas, provas, concursos), dinheiro (valores recebidos, pagos, devidos, fora do salário), projeto (algo que a pessoa constrói, com nome), saude, relacionamento (namoro, casamento, amizades marcantes), familia, moradia (onde mora, mudança), posse (bens relevantes), plano (intenção ainda não cumprida), contato (e-mail, usuário, endereço), gosto (gosto duradouro), outro.
+- **Não se guarda:** piada, ironia, provocação, meme, exagero, conversa fiada, o que só vale por um dia (o que comeu, que está com sono, que vai se atrasar), palpite de uma pessoa sobre outra, e nunca senhas, chaves, códigos ou números de documento.
+- **Repetição:** o mesmo fato da mesma pessoa dito em partes diferentes da conversa fica uma vez só, com o texto mais completo e as mensagens de todas as vezes em que foi dito.
+
+## Bio
+
+- **Voz e nome:** terceira pessoa, primeiro nome, como nos fatos. A primeira frase começa pelo nome; as seguintes começam pelo verbo ou pelo nome, nunca por "ele" ou "ela".
+- **Ordem fixa,** de 2 a 3 frases e no máximo 70 palavras:
+  1. quem a pessoa é para quem exportou as conversas, olhando a relação inteira (colega de faculdade, chefe, amiga de infância; de onde se conhecem, o que fazem juntos);
+  2. o que faz hoje (trabalho, estudo, projeto principal);
+  3. o que mais pesa agora, se houver (relacionamento, mudança, plano sério).
+  Na bio de quem exportou as conversas a primeira frase é o que a pessoa faz hoje, e as outras seguem a mesma ordem.
+- **Tempo:** presente para o que vale hoje; passado só para contar de onde vem a relação.
+- **Fica de fora:** elogio, miudeza, comentário sobre o que falta nos registros. Só o que os fatos dizem.
+
+## O que o código garante
+
+Depois de cada geração, sem chamar modelo:
+
+- espaços, aspas soltas, marcadores e travessões viram texto limpo; a frase começa com maiúscula e termina em ponto;
+- "você" que sobrou vira o nome de quem exportou; "Ele"/"Ela" no começo de um fato vira o nome de quem é o fato;
+- datas "2025-03-12", "12/3/25" viram "12/03/2025"; "R$750" vira "R$ 750";
+- um fato que começa por "planeja", "pensa em", "pretende" ou "quer" depois do nome fica na categoria plano;
+- fatos repetidos da mesma pessoa na mesma conversa (mesmo texto, ou quase as mesmas palavras com os mesmos números e sem uma negação de diferença) viram um só: fica o texto mais completo, a maior importância, a data mais antiga e as mensagens de todos.
+
+O que pede leitura (repetições com palavras diferentes, fato que substitui outro) continua com o modelo, na passagem dos perfis.
+
+## Dados que já existem
+
+Mudar o padrão sobe a versão da extração. Na versão nova, cada parte da conversa cujas mensagens não mudaram não é lida de novo: os fatos e acontecimentos já guardados passam por um prompt de padronização (só o texto, sem as mensagens), que reescreve cada item sem acrescentar nem tirar informação. Uma reescrita que muda um número ou traz um nome que não estava no texto é recusada, e o item fica com o texto antigo, arrumado pelo código. Isso roda na fila de processamento como a extração (retoma de onde parou, gasto registrado em Motor de IA) e custa uma fração de extrair de novo. "Refazer análise", em Processamento, continua lendo a conversa inteira de novo. As bios são escritas de novo pela passagem dos perfis que vem depois.
+
+## Medida
+
+`node eval/uniformity.ts --data <pasta>` (de graça) conta a parte de fatos e bios que cumpre as regras conferíveis por código (forma, pessoa, nome, tamanho, uma frase, datas, categoria). Números da mudança para este padrão: ver o fim deste arquivo.

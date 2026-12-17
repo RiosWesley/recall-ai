@@ -10,6 +10,9 @@ import { INDEX_VERSION } from '../indexing/versions.ts'
 import { nameKey } from './joins.ts'
 import { mentionResolver } from './mentions.ts'
 import { identityOf } from './identity.ts'
+import { bioSystem } from '../indexing/standardPrompts.ts'
+import { callName } from '../indexing/standard/text.ts'
+import { tidyBio } from '../indexing/standard/facts.ts'
 
 export interface FactRow {
   id: number
@@ -95,20 +98,8 @@ Percorra assunto por assunto (emprego, salário, onde estuda, namoro, onde mora,
 - "doubt": ids de fatos que destoam de todos os outros e parecem brincadeira, ironia ou engano de quem anotou: por exemplo um único fato dizendo outra faculdade ou outra cidade, cercado antes e depois por fatos que dizem a de sempre. Um fato assim nunca substitui os outros.
 Na dúvida, não ligue. Use só os ids da lista.`
 
-const ABOUT_RULES = `Regras:
-- Português do Brasil com acentuação correta. Fale com a pessoa ("você"), em frases corridas.
-- Fique no que pesa na vida: trabalho, estudo, projetos, relacionamento, onde mora, planos sérios. Deixe de fora miudezas (compras pequenas, um comentário solto, o que foi dito por último só por ser recente).
-- Quando fatos de datas diferentes se contradizem, vale o mais recente.
-- O que vier em "Já mudou" não vale mais: use só para contar, no passado, de onde vem a relação.
-- Use só os fatos da lista. Não invente, não elogie, e não comente o que falta ("os registros não mostram...").
-- Em "fact_ids", os ids dos fatos usados.`
-
-const NAME_RULE = `\n- Essa pessoa está salva só pelo número. Se os fatos dizem com clareza como ela se chama, escreva o texto usando o nome e ponha o nome em "name"; se não dizem, deixe "name" vazio e chame de "essa pessoa".`
-
-const aboutSystem = (e: Entity, self: string | null) =>
-  e.role === 'self'
-    ? `Você recebe fatos anotados sobre ${e.name}, que exportou as conversas e aparece neles como "você", em ordem de tempo. Escreva de 2 a 4 frases sobre como está a vida dela hoje.\n${ABOUT_RULES}`
-    : `Você recebe fatos anotados sobre ${e.name}, em ordem de tempo, tirados das conversas de WhatsApp de ${self ?? 'outra pessoa'}, com quem você fala (nos fatos essa pessoa já aparece como "você"). Escreva de 2 a 3 frases: primeiro quem é ${e.name} para a pessoa, olhando a relação inteira e não só o assunto mais recente (amigo, colega de faculdade, chefe, professor; de onde se conhecem, o que fazem ou fizeram juntos), depois como ${e.name} está hoje.\n${ABOUT_RULES}${isNumber(e.name) ? NAME_RULE : ''}`
+/** The bio prompt of docs/fatos-e-bios.md (src/core/indexing/standardPrompts.ts), with how it calls each person. */
+const aboutSystem = (e: Entity, self: string | null) => bioSystem({ name: callName(e.name), role: e.role, self: self ? callName(self) : null, numberOnly: isNumber(e.name) })
 
 const line = (f: FactRow) => `${f.id} | ${f.at} | ${f.category} | ${f.text}`
 const GROUP_MAX = 90
@@ -184,7 +175,7 @@ async function profileOf(e: Entity, engine: AiEngine, self: string | null) {
     const allowed = new Set(chosen.map((f) => f.id))
     const factIds = Array.isArray(out?.fact_ids) ? [...new Set(out.fact_ids.filter((n): n is number => allowed.has(n as number)))] : []
     // a text with nothing under it is not shown
-    if (typeof out?.text === 'string' && out.text.trim() && factIds.length) about = { text: out.text.trim(), factIds, nameHint: isNumber(e.name) ? validName(out.name) : null }
+    if (typeof out?.text === 'string' && out.text.trim() && factIds.length) about = { text: tidyBio(out.text, self ? callName(self) : null), factIds, nameHint: isNumber(e.name) ? validName(out.name) : null }
   }
   return { links, about }
 }

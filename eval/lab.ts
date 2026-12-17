@@ -1,6 +1,6 @@
 // A headless bench for real conversations: builds a data folder with the real engine, writes what
 // the app derived as plain files a reviewer can check against the messages, and runs questions.
-//   node eval/lab.ts build --data <dir> --exports <dir with .txt/.zip> --self "<your name in the exports>"   (no --exports: just run waiting jobs)
+//   node eval/lab.ts build --data <dir> --exports <dir with .txt/.zip> --self "<your name in the exports>"   (no --exports: just run waiting jobs; --sync: first queue what the current index versions need)
 //   node eval/lab.ts dump  --data <dir> --out <dir>
 //   node eval/lab.ts ask   --data <dir> --questions <file.json: string[]> --out <file.json>
 // Needs GEMINI_API_KEY for build and ask, unless --mode local. The output holds private text: keep it out of the repo.
@@ -14,7 +14,7 @@ import { storeExportMedia } from '../src/core/media/fromExport.ts'
 import { setMediaRoot } from '../src/core/media/store.ts'
 import { listJobs, recover, retry } from '../src/core/jobs/queue.ts'
 import { JobRunner } from '../src/core/jobs/runner.ts'
-import { enqueueForChat, ensureEmbeddings, handlers } from '../src/core/indexing/handlers.ts'
+import { enqueueForChat, ensureEmbeddings, handlers, syncJobs } from '../src/core/indexing/handlers.ts'
 import { INDEX_VERSION } from '../src/core/indexing/versions.ts'
 import { chatMessages, promptLine } from '../src/core/indexing/messages.ts'
 import { createGemini } from '../src/core/ai/gemini.ts'
@@ -77,6 +77,8 @@ async function build() {
     console.log(`import ${f}: +${r.added} (${r.alreadyPresent} já existiam, ${r.unparsed.length} linhas não lidas, ${media.stored} arquivos de mídia)`)
     enqueueForChat(db, r.chatId)
   }
+  // --sync, as the app does on start: an older data folder gets the jobs of the current versions
+  if (rest.includes('--sync')) syncJobs(db)
   recover(db)
   for (const j of listJobs(db)) if (j.status === 'failed') retry(db, j.id)
   const t0 = Date.now()

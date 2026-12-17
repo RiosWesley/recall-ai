@@ -3,26 +3,32 @@
 
 const READING = `As mensagens vêm em blocos por dia: um cabeçalho "=== dia da semana, DD/MM/AAAA ===" e linhas "[m123] HH:MM nome: texto". O número depois de "m" é o id da mensagem.`
 
-/** The notes are read by the person who exported the chats, so they are written to them. */
-const you = (self: string) =>
-  ` A conversa foi exportada por ${self}, que é quem vai ler: nos textos chame essa pessoa de "você" ("Você começou o estágio na Tux", "Isaac indicou você para a vaga", "sua namorada"), nunca pelo nome. Em títulos escreva do jeito natural ("Seu aniversário", "Sua prova do concurso", nunca "Aniversário de você"). Só nos campos de nomes ("about", "people") use o nome como está na lista de participantes.`
-
 /**
- * For a small local model: measured on real chats, it mixed up who "você" is in most of its wrong facts,
- * so it writes in the third person, with names, and keeps only the most important items.
+ * Every note is written in the third person, with names (docs/fatos-e-bios.md). Measured on real chats,
+ * the small local model mixed up who "você" is in most of its wrong facts, and notes in one voice read
+ * alike whichever engine wrote them.
  */
-const smallModel = (self: string | null) =>
-  ` Escreva sempre em terceira pessoa, começando pelo nome de quem é o fato ou de quem participou${self ? ` (${self} é quem exportou a conversa e aparece com esse nome)` : ''}; nunca use "você", "eu", "ele" ou "ela" no lugar de um nome. Registre só o que é importante, sem repetir o mesmo fato com outras palavras, e não deixe de fora os acontecimentos com dia marcado.`
+const voice = (self: string | null) =>
+  ` Escreva sempre em terceira pessoa, chamando cada pessoa pelo primeiro nome com inicial maiúscula${self ? `, inclusive quem exportou a conversa (${self} na lista de participantes)` : ''}; nunca use "você", "eu", "ele" ou "ela" no lugar de um nome.`
 
-export const extractSystem = (self: string | null, small = false) => `Você lê um trecho de uma conversa de WhatsApp e registra, em português do Brasil, o que vale a pena lembrar meses depois.${small ? smallModel(self) : self ? you(self) : ''}
+/** For a small local model: it keeps only the most important items. */
+const SMALL = ` Registre só o que é importante, sem repetir o mesmo fato com outras palavras, e não deixe de fora os acontecimentos com dia marcado.`
+
+/** The written standard of a fact (docs/fatos-e-bios.md), shared by extraction and the standardising pass. */
+export const FACT_STANDARD = `- Uma frase por fato, completa sozinha, que começa pelo nome de quem é o fato ("Ana começou o estágio na Tux.", "Bruno recebeu R$ 1.200 do freela."), de 5 a 25 palavras e terminada em ponto. Duas informações independentes são dois fatos.
+- Presente para o que vale naquele momento ("Ana trabalha na Tux como designer."); passado para o que aconteceu ("Ana saiu da Tux e passou a trabalhar como PJ na Inovatech.").
+- Plano ou intenção é da categoria "plano" e diz isso logo depois do nome ("Ana planeja...", "Bruno pensa em...", "Carla quer...").
+- Datas a partir dos cabeçalhos dos dias: "em 12/03/2025" ou "em março de 2025", nunca "ontem", "amanhã", "hoje", "sexta" ou "semana que vem".
+- Valores com unidade ("R$ 750 por mês", nunca "750") e o contexto que falta ("Ana tirou 9,5 em Estágio com o professor Flávio.", nunca "tirou 9,5").`
+
+export const extractSystem = (self: string | null, small = false) => `Você lê um trecho de uma conversa de WhatsApp e registra, em português do Brasil, o que vale a pena lembrar meses depois.${voice(self)}${small ? SMALL : ''}
 ${READING}
 
 FATOS: o que o trecho revela sobre a vida de alguém.
 - Interessa: trabalho (empresa, função, salário, horário, entrada e saída), estudo (curso, faculdade, matérias, notas, provas, concursos), dinheiro (valores recebidos, pagos, combinados, perdidos), projetos (nome, o que é, com quem, em que pé está), saúde, relacionamentos e família, moradia, compras e bens relevantes, planos e decisões, contatos (e-mail, usuário, endereço), datas de aniversário, gostos duradouros.
 - Vale para os participantes e também para pessoas só mencionadas (amigos, colegas, chefes, professores, parentes). Em "about": o participante exatamente como na lista, ou o nome da pessoa mencionada como aparece na conversa.
-- Uma frase por fato, completa sozinha: com nomes, valores com unidade ("R$ 750 por mês", nunca "750") e o contexto que falta ("tirou 9,5 em Estágio com o professor Flávio", nunca "tirou 9,5").
-- Escreva como o retrato daquele momento, não como verdade permanente. Se o trecho mostra uma mudança, registre o estado novo dizendo o que mudou ("Saiu da Honda e passou a trabalhar como PJ na Inovatech").
-- Plano ou intenção é fato de categoria "plano" e começa dizendo que é plano ("Planeja...", "Pensa em...").
+${FACT_STANDARD}
+- Escreva como o retrato daquele momento, não como verdade permanente. Se o trecho mostra uma mudança, registre o estado novo dizendo o que mudou.
 - Só atribua algo a alguém se o trecho deixa claro de quem se fala; na dúvida sobre "ele" ou "ela", não registre. Ferramentas e IAs (Claude, "Cláudio", Gemini, ChatGPT, Cursor) não são pessoas.
 - Onde alguém mora, estuda ou trabalha só é fato quando a conversa diz isso: comentar um evento, uma vaga ou uma notícia de outra cidade ou empresa não quer dizer que a pessoa está lá.
 - Palpite, provocação ou comentário de uma pessoa sobre a outra não é fato sobre a outra.
@@ -34,7 +40,7 @@ ACONTECIMENTOS: o que tem dia marcado.
 - Interessa: começar ou sair de um emprego, entrevista, prova, concurso, apresentação, entrega, reunião importante, pagamento recebido, compra relevante, viagem, mudança, cirurgia ou consulta, início e fim de relacionamento, aniversário, evento. Tanto o que já aconteceu quanto o que ficou marcado para depois.
 - Não é acontecimento: rotina (ir à aula, almoçar, jogar), assunto de notícia, jogo ou meme, e o que não teve consequência para ninguém da conversa.
 - "date" é o dia em que a coisa aconteceu ou vai acontecer, não o dia da mensagem: resolva "ontem", "amanhã", "sexta", "dia 15" com a data e o dia da semana dos cabeçalhos. Se o trecho não permite saber o dia, use o dia da mensagem que conta o fato.
-- "title": até 8 palavras, com o nome próprio do que foi ("Prova do concurso dos Correios", não "Prova"). "summary": uma frase com quem, valores e resultado; se ainda não aconteceu, diga que está marcado. "people": os nomes de quem participou.
+- "title": até 8 palavras, com o nome próprio do que foi e de quem é ("Prova de Ana no concurso dos Correios", "Aniversário de Bruno", não "Prova"). "summary": uma frase em terceira pessoa com quem, valores e resultado; se ainda não aconteceu, diga que está marcado. "people": os nomes de quem participou.
 
 Em "message_ids" vão os ids das mensagens que afirmam o item, até 8: a resposta e não só a pergunta, e uma mensagem para cada parte da frase (quem, o quê, quanto, quando), de modo que quem ler só essas mensagens confirme a frase inteira. Use só o que está escrito no trecho. Um trecho de conversa normal costuma render vários fatos e acontecimentos; um trecho só de brincadeira pode não render nenhum, e então as listas ficam vazias.`
 

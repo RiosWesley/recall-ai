@@ -138,7 +138,7 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
           <MergeCard key={`${s.keep}|${s.join}`} a={person} b={other} reason={s.reason} onJoin={() => actions.join(person, other)} onDismiss={() => actions.dismiss(person, other, s.pair)} />
         ))}
         {factCount < 2 && recent.length > 0 && <RecentMessages messages={recent} />}
-        <FactList facts={facts} messages={messages} color={lineColor} />
+        <FactList facts={facts} messages={messages} color={lineColor} person={person.name} />
         {events.length > 0 && <MemoryList events={events} family={family} />}
         {!mentioned && <SharedChats participants={participants} onSeparate={participants.length > 1 && !person.isSelf ? (id) => actions.separate(person, id) : undefined} />}
         {!person.isSelf && !mentioned && <JoinPicker person={person} people={[...people.values()]} onJoin={(other) => actions.join(person, other)} />}

@@ -18,6 +18,7 @@ import { windows, windowText } from './windows.ts'
 import { extractPrompt, extractSystem, mergeSummarySystem, summarySystem } from './prompts.ts'
 import { chunkMessages } from './chunks.ts'
 import { summarySchema, extractSchema, twins, validateSummary, validateExtraction } from './enrichment.ts'
+import { carryPiece, carrySource, chatVoices, mergeFactTwins, tidyExtraction } from './carry.ts'
 
 const BATCH = 1000
 const EMBED_BATCH = 32
@@ -190,6 +191,7 @@ async function extract(chatId: number, { db, engine, progress, shouldStop }: Job
   const participants = new Map(people.map((p) => [p.display_name, p.id]))
   const reader = selfIn(db, chatId)
   const system = extractSystem(reader, isLocalModel(e.models.extract))
+  const voices = chatVoices(db, chatId)
   const ran = db.prepare('SELECT input_sha1 FROM extraction_runs WHERE chat_id = ? AND period = ? AND version = ?').pluck()
   const fact = db.prepare(
     'INSERT INTO facts (chat_id, participant_id, subject, period, version, model, text, category, importance, at, source_message_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -199,10 +201,14 @@ async function extract(chatId: number, { db, engine, progress, shouldStop }: Job
 
   await pool(pieces, e.parallel?.('extracao') ?? PARALLEL, shouldStop, async (w) => {
     const input = inputOf(w.rows, reader)
-    if (ran.get(chatId, w.key, v) !== input) {
+    const from = ran.get(chatId, w.key, v) !== input ? carrySource(db, chatId, w.key, input, v) : null
+    if (from !== null) {
+      // the same messages were read by an older prompt: its notes are rewritten in the standard instead
+      await carryPiece(db, e, chatId, name, w.key, input, from, v, voices)
+    } else if (ran.get(chatId, w.key, v) !== input) {
       const out = await e.generateStructured({ system, prompt: extractPrompt(name, [...participants.keys()], windowText(w.rows)), schema: extractSchema, purpose: 'extracao' })
       const dayOf = new Map(w.rows.map((r) => [r.id, r.at.slice(0, 10)]))
-      const x = validateExtraction(out, new Set(dayOf.keys()), participants, { from: w.rows[0].at.slice(0, 10), to: w.rows.at(-1)!.at.slice(0, 10) })
+      const x = tidyExtraction(validateExtraction(out, new Set(dayOf.keys()), participants, { from: w.rows[0].at.slice(0, 10), to: w.rows.at(-1)!.at.slice(0, 10) }), voices)
       db.transaction(() => {
         db.prepare('DELETE FROM facts WHERE chat_id = ? AND period = ? AND version = ?').run(chatId, w.key, v)
         db.prepare('DELETE FROM events WHERE chat_id = ? AND period = ? AND version = ?').run(chatId, w.key, v)
@@ -221,6 +227,7 @@ async function extract(chatId: number, { db, engine, progress, shouldStop }: Job
   const keep = pieces.map((w) => w.key)
   db.transaction(() => (['facts', 'events', 'extraction_runs'] as const).forEach((t) => prune(db, t, chatId, v, keep)))()
   mergeTwins(db, chatId, v)
+  mergeFactTwins(db, chatId, v)
   await embedMemory(db, e, chatId, shouldStop)
 }
 

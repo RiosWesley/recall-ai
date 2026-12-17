@@ -1,6 +1,7 @@
 import { personById } from '../../../data/directory'
 import { PersonOrb } from '../../../components/PersonOrb/PersonOrb'
 import { formatDate } from '../../../lib/format'
+import { factText } from '../../../lib/factText'
 import type { Fact, TimelineEvent } from '../model/chats'
 import { PanelSection } from './PanelSection'
 import './DerivedFacts.css'
@@ -28,7 +29,7 @@ export function DerivedFacts({ facts, events, factsQueued }: Props) {
                 <li key={f.id} className="dfact">
                   {person && <PersonOrb personId={person.id} size={28} highlight={0.85} />}
                   <div>
-                    <p className="dfact__text">{f.text}</p>
+                    <p className="dfact__text">{factText(f.text, person?.name)}</p>
                     <p className="dfact__meta">
                       <span>{person?.name ?? 'Sobre a conversa'}</span>
                       {others > 0 && <span>+{others === 1 ? '1 fonte' : `${others} fontes`}</span>}
