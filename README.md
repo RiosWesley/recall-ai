@@ -39,7 +39,17 @@ npm run eval:real -- --data <pasta> --json                   # a mesma coisa em 
 - Datas na pergunta ("ano passado") são lidas a partir do dia em que o caso foi marcado; nenhum filtro é aplicado.
 
 Chave do Gemini: variável `GEMINI_API_KEY` ou Ajustes › Motor de IA (guardada com `safeStorage`).
-Sem chave, a busca por palavras funciona e as tarefas de IA ficam esperando.
+Sem chave, a busca por palavras funciona e as tarefas de IA ficam esperando; o modo local não precisa de chave.
+
+### Motor de IA: nuvem, misto ou local
+
+Ajustes › Motor de IA › "Onde o Recall trabalha" escolhe o modo (pede confirmação; vale na hora):
+
+- **Nuvem** (padrão): tudo no Gemini. Melhor qualidade e mais rápido; é o que custa.
+- **Misto**: fatos, resumos e perfis no Gemini Flex (metade do preço, mais lento), respostas no Gemini, busca por significado neste computador. Precisa da chave e do motor local (servidor e EmbeddingGemma, cerca de 1,1 GB de download).
+- **Local**: tudo neste computador, sem chave e sem custo; lê pior e acerta bem menos respostas (45% contra 85% nas medições).
+
+A mesma tela baixa o motor local e os modelos (com progresso, cancelar, espaço livre e a placa de vídeo encontrada), remove modelos e mostra qual modelo faz cada trabalho e onde. Trocar de modo refaz a busca por significado de todas as conversas com o modelo do novo modo; o que estava sendo processado volta para a fila e continua no motor novo. Processamento diz onde a tarefa em andamento roda. Medidas, escolhas e limites: `docs/motor-local.md`.
 
 `RECALL_USER_DATA=<pasta>` troca a pasta de dados; `RECALL_SMOKE_DIR=<pasta com exports>` roda o smoke
 (importa, busca, percorre as telas e sai). `RECALL_SYNC_PREVIEW=<estado>` troca a conexão com o WhatsApp por uma falsa, só para fotografar as telas (`docs/sincronizacao.md`).
@@ -87,6 +97,7 @@ A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, pergunt
 
 Já feito na v2:
 
+- **Motor misto, local e nuvem.** Os três modos funcionam no app e se trocam em Ajustes › Motor de IA (acima, "Motor de IA: nuvem, misto ou local"); o motor local é baixado e removido pela mesma tela. Os modelos foram escolhidos medindo com `eval/score.ts` contra a linha de base do Gemini (`docs/motor-local.md`).
 - **Indexar mídia.** Áudios são transcritos e fotos e vídeos descritos (com o texto que aparece), pelo Gemini nos modos nuvem e misto e pelo Gemma 4 E4B com projetor no local. Os arquivos vêm do export com mídia ou da sincronização, ficam na pasta de dados um por conteúdo, e o texto lido entra na busca, nos fatos, nos resumos e nas respostas, marcado como automático. A conversa mostra a foto, o player e a leitura. Como funciona, medidas e limites: `docs/midia.md`.
 
 ## Fica para a v2
@@ -98,6 +109,5 @@ Já feito na v2:
 - **Fotos nos orbes.** A sincronização já salva as fotos e as entrega em `UiChat.photo`, `UiParticipant.photo` e `UiPerson.photo` (endereços `recall-photo://`); falta mostrá-las nos orbes.
 - **Busca do topo com digitação direta**, em vez de abrir a paleta.
 - **Sincronizar pelo WhatsApp.** Feito, falta parear uma conta de verdade. Ajustes › WhatsApp conecta a conta pela Baileys (não oficial), depois de um aviso de risco com aceite explícito; a pessoa escolhe quais conversas manter em dia, e elas se juntam às conversas importadas sem repetir mensagens. Sincroniza ao abrir e a cada 6 horas, só lendo. As fotos de perfil ficam salvas e chegam pelo IPC (campo `photo`); mostrá-las nos orbes é o item "Fotos nos orbes". Como funciona, o risco e os limites: `docs/sincronizacao.md`. Código em `src/core/sync`.
-- **Motor misto, local e nuvem.** Levar a parte da importação que mais gasta tokens (resumos, e a triagem ou o rascunho dos fatos) para um modelo local, em lotes e em segundo plano, deixando a API para o que pede mais qualidade. Objetivo: tornar viável importar um grupo de anos. Os modelos são escolhidos medindo com `eval/score.ts` contra a linha de base do Gemini.
 
 Ordem combinada: motor misto, sincronização pelo WhatsApp, mídia, pessoa citada, fatos e bios uniformes, instalador, e por fim o acabamento (Aparência, busca do topo).

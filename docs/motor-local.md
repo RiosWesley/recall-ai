@@ -1,6 +1,6 @@
 # Motor local e motor misto
 
-O Recall pode trabalhar de três jeitos, guardados na configuração `engine.mode` (tabela `settings`):
+O Recall pode trabalhar de três jeitos, escolhidos em Ajustes › Motor de IA e guardados na configuração `engine.mode` (tabela `settings`):
 
 | Modo | O que roda onde |
 |---|---|
@@ -79,6 +79,21 @@ Medido nos registros de gasto (`engine_usage`) da linha de base e da rodada do m
 | Local | US$ 0 | US$ 0 | US$ 0 |
 
 A faixa vem dos perfis, cujo custo variou entre as passadas medidas (US$ 0,35 a 0,62 no padrão). A extração é a maior parte: US$ 1,02 a 1,11 no padrão, US$ 0,51 no Flex.
+
+## Trocar de modo no app
+
+Ajustes › Motor de IA › "Onde o Recall trabalha" lista os três modos com qualidade, velocidade e custo medidos, e pede confirmação antes de trocar. A troca vale na hora:
+
+- o que está sendo processado volta para a fila, termina a parte em andamento e continua no motor novo (as tarefas retomam de onde pararam);
+- os servidores locais do modo anterior são desligados (liberam a placa de vídeo) e o motor novo abre o que precisa na primeira chamada;
+- a busca por significado é refeita para o modelo de embeddings do novo modo (`ensureEmbeddings`), também ao abrir o app;
+- tarefas que esperavam (sem chave, sem motor local) voltam a tentar.
+
+O modo local funciona sem chave do Gemini. O misto precisa da chave e do motor local; enquanto faltar algo, o título da seção diz o quê, as tarefas de IA esperam com o motivo e a busca por palavras continua.
+
+A mesma seção mostra a placa encontrada (`nvidia-smi`; sem NVIDIA o motor usa Vulkan), o espaço livre, cada peça com tamanho (servidor, Gemma 4 E4B, EmbeddingGemma), baixa uma de cada vez com progresso e cancelar (o que já veio fica e o próximo download continua dali), e remove modelos. Os gastos contam as chamadas locais com custo zero e as do Flex pela metade do preço. Processamento mostra se a tarefa em andamento roda neste computador ou no Gemini, e com qual modelo.
+
+Código: `src/main/engineHolder.ts` (o motor do app, um `LocalHost` só, desligado ao fechar), `engineRoutes.ts` (o que cada modo roda onde e o que falta), `engineLocal.ts` (estado e downloads), `engineIpc.ts` (canais `engine:setMode`, `local:*`); a tela em `src/renderer/src/screens/Ajustes/ia/` (`mode/`, `local/`).
 
 ## Onde fica cada coisa
 
