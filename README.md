@@ -42,7 +42,7 @@ Chave do Gemini: variável `GEMINI_API_KEY` ou Ajustes › Motor de IA (guardada
 Sem chave, a busca por palavras funciona e as tarefas de IA ficam esperando.
 
 `RECALL_USER_DATA=<pasta>` troca a pasta de dados; `RECALL_SMOKE_DIR=<pasta com exports>` roda o smoke
-(importa, busca, percorre as telas e sai).
+(importa, busca, percorre as telas e sai). `RECALL_SYNC_PREVIEW=<estado>` troca a conexão com o WhatsApp por uma falsa, só para fotografar as telas (`docs/sincronizacao.md`).
 
 ## O que o app tira das conversas
 
@@ -75,7 +75,7 @@ npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas
 
 ## Onde está cada coisa
 
-- `src/core`: importação, banco e migrações, fila de tarefas, indexação, busca e perguntas (sem Electron)
+- `src/core`: importação, banco e migrações, fila de tarefas, indexação, busca e perguntas (sem Electron); `src/core/sync`, a conexão com o WhatsApp
 - `src/main`: processo principal, IPC, chave do motor
 - `src/shared`: contrato tipado do IPC
 - `src/renderer`: as telas, ligadas ao IPC
@@ -91,9 +91,9 @@ A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, pergunt
 - **Aparência em Ajustes.** A seção (movimento, densidade, fotos nos orbes) saiu da v1 porque as opções não eram salvas nem aplicadas. Para voltar: guardar a escolha, fazer "movimento reduzido" valer no app todo (hoje CSS e código leem só a preferência do Windows) e só oferecer densidade e fotos quando existirem de fato.
 - **Instalador.** Hoje o app só roda por `npm run dev` ou `npm start`; não há empacotamento para outra pessoa instalar.
 - **Fatos e bios mais uniformes.** Reprocessar com um prompt que padronize tamanho e tom (gasta chamadas do Gemini).
-- **Fotos nos orbes**, quando houver de onde tirá-las.
+- **Fotos nos orbes.** A sincronização já salva as fotos e as entrega em `UiChat.photo`, `UiParticipant.photo` e `UiPerson.photo` (endereços `recall-photo://`); falta mostrá-las nos orbes.
 - **Busca do topo com digitação direta**, em vez de abrir a paleta.
-- **Sincronizar pelo WhatsApp.** Conectar a conta por uma API do WhatsApp Web (como a Baileys) para trazer as mensagens novas todo dia. O import por arquivo passa a servir para puxar o histórico antigo; a conexão mantém as conversas em dia. A mesma conexão dá as fotos de perfil para os orbes. A Baileys não é oficial e o WhatsApp pode bloquear contas que usam clientes assim: o risco foi aceito, com a condição de avisar a pessoa na tela em que ela conecta a conta.
+- **Sincronizar pelo WhatsApp.** Feito, falta parear uma conta de verdade. Ajustes › WhatsApp conecta a conta pela Baileys (não oficial), depois de um aviso de risco com aceite explícito; a pessoa escolhe quais conversas manter em dia, e elas se juntam às conversas importadas sem repetir mensagens. Sincroniza ao abrir e a cada 6 horas, só lendo. As fotos de perfil ficam salvas e chegam pelo IPC (campo `photo`); mostrá-las nos orbes é o item "Fotos nos orbes". Como funciona, o risco e os limites: `docs/sincronizacao.md`. Código em `src/core/sync`.
 - **Motor misto, local e nuvem.** Levar a parte da importação que mais gasta tokens (resumos, e a triagem ou o rascunho dos fatos) para um modelo local, em lotes e em segundo plano, deixando a API para o que pede mais qualidade. Objetivo: tornar viável importar um grupo de anos. Os modelos são escolhidos medindo com `eval/score.ts` contra a linha de base do Gemini.
 - **Indexar mídia.** Hoje só o texto é guardado. Falta ler áudios (transcrição), imagens e vídeos (descrição do que aparece e do que é dito), para que entrem na busca, nos fatos e nas respostas. Pede modelos que entendam áudio e imagem; vídeo pede um modelo omni. Depende do motor misto: é o tipo de trabalho pesado que precisa rodar local e em segundo plano.
 

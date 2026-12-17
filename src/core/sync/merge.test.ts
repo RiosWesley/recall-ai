@@ -148,3 +148,21 @@ test('in a group, senders map to the names the export used, and new ones get a p
   assert.deepEqual(bodies(db, group.chatId).slice(3), ['Lia Prado: domingo de novo?', '+55 11 91111-2222: sim', '+55 11 95555-6666: posso ir?', 'Marina: claro'])
   assert.equal(db.prepare('SELECT count(*) FROM participants WHERE chat_id = ?').pluck().get(group.chatId), 4)
 })
+
+test('a conversation first seen by its privacy id moves to the phone number once WhatsApp reveals it', () => {
+  const { contacts, chats, ingest, run } = setup()
+  const lid = '4455667788@lid'
+  const phone = '5511977776666@s.whatsapp.net'
+  contacts.upsert({ id: lid, notify: 'Bia' })
+  chats.record([{ jid: lid }])
+  chats.choose(lid, true)
+  const chatId = chats.ensureChat(lid)
+  assert.deepEqual(ingest(chatId, [msg(lid, 'm1', ts(4, 9, 0), 'oi', lid)], run), { added: 1, merged: 0 })
+
+  contacts.learn(lid, phone)
+  assert.equal(contacts.canonical(lid), phone)
+  assert.deepEqual([chats.get(phone)?.chatId, chats.get(phone)?.selected, chats.get(lid)], [chatId, true, null])
+  assert.equal(contacts.get(lid).notify, 'Bia')
+  // the same message delivered again under the phone jid is recognised
+  assert.deepEqual(ingest(chatId, [msg(phone, 'm1', ts(4, 9, 0), 'oi', phone)], run), { added: 0, merged: 0 })
+})

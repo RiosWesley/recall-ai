@@ -7,6 +7,8 @@ const licences = [
   { name: 'SQLite e FTS5', what: 'guarda as mensagens e a busca por palavras', licence: 'Domínio público' },
   { name: 'better-sqlite3', what: 'acesso ao SQLite', licence: 'MIT' },
   { name: 'Google Gen AI SDK', what: 'conexão com a API do Gemini', licence: 'Apache 2.0' },
+  { name: 'Baileys', what: 'conexão com o WhatsApp Web (não oficial)', licence: 'MIT' },
+  { name: 'uqr', what: 'desenha o código para conectar', licence: 'MIT' },
   { name: 'React', what: 'interface', licence: 'MIT' },
   { name: 'Electron', what: 'aplicativo de desktop', licence: 'MIT' },
 ]
