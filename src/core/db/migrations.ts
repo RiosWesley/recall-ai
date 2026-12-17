@@ -4,7 +4,7 @@
 // facts, events) are rebuildable from messages and carry a version column.
 
 // engine_usage is spend history and eval_cases are answers the user marked: neither can be rebuilt
-export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets', 'person_dismissed', 'asked', 'media_files']
+export const USER_TABLES = ['chats', 'participants', 'people', 'messages', 'import_runs', 'engine_usage', 'eval_cases', 'eval_case_targets', 'person_dismissed', 'asked', 'media_files', 'mention_links']
 
 export const migrations: string[] = [
   /* 1: source of truth */ `
@@ -282,6 +282,21 @@ export const migrations: string[] = [
     error TEXT,
     attempts INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now'))
+  );
+  `,
+  /* 10: who a name mentioned in one chat is, as the user answered (src/core/people/mentions.ts) */ `
+  -- One answer per (chat, normalised mentioned name). Facts are rebuilt, names stay: the answer
+  -- survives reprocessing and re-importing. People are kept by participant, which joins never replace.
+  -- answer 'mesma': the mention is the person of participant_id; 'outra': none of rejected (JSON
+  -- participant ids) is it; 'nao-sei': asked and left open, so it is not asked again on its own.
+  CREATE TABLE mention_links (
+    chat_id INTEGER NOT NULL REFERENCES chats(id),
+    name_key TEXT NOT NULL,
+    answer TEXT NOT NULL CHECK (answer IN ('mesma', 'outra', 'nao-sei')),
+    participant_id INTEGER REFERENCES participants(id),
+    rejected TEXT NOT NULL DEFAULT '[]',
+    decided_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now')),
+    PRIMARY KEY (chat_id, name_key)
   );
   `,
 ]

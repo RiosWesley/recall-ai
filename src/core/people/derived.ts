@@ -6,7 +6,7 @@ import { INDEX_VERSION } from '../indexing/versions.ts'
 import { identityOf } from './identity.ts'
 import { nameKey } from './joins.ts'
 import { matchParticipant } from '../indexing/enrichment.ts'
-import { mentionOwners } from './mentions.ts'
+import { mentionResolver } from './mentions.ts'
 
 const ids = (json: string) => JSON.parse(json) as number[]
 
@@ -62,9 +62,9 @@ export function personFacts(db: Db, key: string): StoredFact[] {
   const p = identityOf(db, key)
   if (!p) return []
   const own = db.prepare(`${FACT} AND f.participant_id IN (SELECT value FROM json_each(?))`).all(INDEX_VERSION.extract, JSON.stringify(p.participantIds)) as FactRow[]
-  // what other chats say about this person by name
-  const owners = mentionOwners(db)
-  const said = mentionRows(db).filter((r) => owners.get(nameKey(r.subject)) === key)
+  // what other chats say about this person by name, as decided per chat (mentions.ts)
+  const owner = mentionResolver(db)
+  const said = mentionRows(db).filter((r) => owner(r.chat_id, r.subject) === p.key)
   return toFacts(db, [...own, ...said].sort((a, b) => b.at.localeCompare(a.at) || b.id - a.id))
 }
 
@@ -89,10 +89,10 @@ const mentionedRows = (db: Db) =>
 
 export function listMentioned(db: Db): Mentioned[] {
   const out = new Map<string, Mentioned & { spellings: Map<string, number> }>()
-  const owners = mentionOwners(db)
+  const owner = mentionResolver(db)
   for (const r of mentionedRows(db)) {
     // a name that is someone from your chats shows on that person's sheet instead
-    if (owners.has(nameKey(r.subject))) continue
+    if (owner(r.chat_id, r.subject)) continue
     const key = `n:${nameKey(r.subject)}`
     const m = out.get(key) ?? { key, name: r.subject, facts: 0, chatIds: [] as number[], last: '', spellings: new Map<string, number>() }
     m.facts++
@@ -105,7 +105,8 @@ export function listMentioned(db: Db): Mentioned[] {
 }
 
 export function mentionedFacts(db: Db, key: string): StoredFact[] {
-  return toFacts(db, mentionRows(db).filter((r) => `n:${nameKey(r.subject)}` === key))
+  const owner = mentionResolver(db)
+  return toFacts(db, mentionRows(db).filter((r) => `n:${nameKey(r.subject)}` === key && !owner(r.chat_id, r.subject)))
 }
 
 /** The stored text about who someone is, with the messages under the facts it was written from. */
@@ -131,15 +132,21 @@ export interface StoredEvent {
   importance: number
 }
 
-/** Turns the names an event lists into the people of that chat (never you). */
+/** Turns the names an event lists into people (never you): the chat's own, else who the name is as a mention there. */
 function namedPeople(db: Db) {
   const rows = db.prepare('SELECT chat_id, participant_id, display_name, person_key, is_self FROM participant_person').all() as { chat_id: number; participant_id: number; display_name: string; person_key: string; is_self: number }[]
   const byChat = Map.groupBy(rows, (r) => r.chat_id)
+  const owner = mentionResolver(db)
   return (chatId: number, names: string[]) => {
     const list = byChat.get(chatId) ?? []
     const ids = new Map(list.map((r) => [r.display_name, r.participant_id]))
     return names.flatMap((n) => {
-      const p = list.find((r) => r.participant_id === matchParticipant(n, ids))
+      const id = matchParticipant(n, ids)
+      if (id === undefined) {
+        const mentioned = owner(chatId, n)
+        return mentioned ? [mentioned] : []
+      }
+      const p = list.find((r) => r.participant_id === id)
       return p && !p.is_self ? [p.person_key] : []
     })
   }

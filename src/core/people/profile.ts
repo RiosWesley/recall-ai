@@ -8,7 +8,8 @@ import { EngineError } from '../ai/engine.ts'
 import { sha1 } from '../import/identity.ts'
 import { INDEX_VERSION } from '../indexing/versions.ts'
 import { nameKey } from './joins.ts'
-import { mentionOwners } from './mentions.ts'
+import { mentionResolver } from './mentions.ts'
+import { identityOf } from './identity.ts'
 
 export interface FactRow {
   id: number
@@ -42,16 +43,21 @@ export function entities(db: Db): Entity[] {
     if (!out.has(key)) out.set(key, { key, name, role: is_self ? 'self' : 'participant', facts: [] })
     out.get(key)!.facts.push(fact)
   }
-  const mentioned = db.prepare(`SELECT ${FACT_COLUMNS}, f.subject FROM facts f WHERE f.version = ? AND f.participant_id IS NULL AND f.subject IS NOT NULL ORDER BY f.at, f.id`).all(v) as (FactRow & {
+  const mentioned = db.prepare(`SELECT ${FACT_COLUMNS}, f.subject, f.chat_id FROM facts f WHERE f.version = ? AND f.participant_id IS NULL AND f.subject IS NOT NULL ORDER BY f.at, f.id`).all(v) as (FactRow & {
     subject: string
+    chat_id: number
   })[]
   const spellings = new Map<string, Map<string, number>>()
-  const owners = mentionOwners(db)
-  for (const { subject, ...fact } of mentioned) {
-    // a name that is exactly one person from the chats adds to that person's facts
-    const owner = owners.get(nameKey(subject))
-    if (owner && out.has(owner)) {
-      out.get(owner)!.facts.push(fact)
+  const ownerOf = mentionResolver(db)
+  for (const { subject, chat_id, ...fact } of mentioned) {
+    // a name that is someone from the chats (decided per chat, mentions.ts) adds to that person's facts
+    const owner = ownerOf(chat_id, subject)
+    if (owner) {
+      if (!out.has(owner)) {
+        const who = identityOf(db, owner)
+        if (who) out.set(owner, { key: owner, name: who.name, role: who.isSelf ? 'self' : 'participant', facts: [] })
+      }
+      out.get(owner)?.facts.push(fact)
       continue
     }
     const key = `n:${nameKey(subject)}`
