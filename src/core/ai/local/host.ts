@@ -39,7 +39,8 @@ export class LocalHost {
 
   /** For streams, which outlive one call: hold the model until `release`. */
   async lease(model: LocalModel): Promise<{ base: string; release: () => void }> {
-    if (this.closed) throw new EngineError('O motor local foi desligado.', 'other')
+    // engine-wide, not the item's fault: a media file in flight when the mode changed must not count a failed reading
+    if (this.closed) throw new EngineError('O motor local foi desligado.', 'network')
     if (model.role === 'embed') {
       if (this.embedServer?.model.file !== model.file) {
         await this.embedServer?.stop()
