@@ -1,5 +1,95 @@
 # Recall
 
-App de desktop para Windows que transforma exportações do WhatsApp em uma memória particular e pesquisável.
+App desktop (Electron) que transforma exports do WhatsApp numa memória local e pesquisável.
 
-O aplicativo fica em [`app/`](app/README.md): como rodar, como medir e onde está cada coisa.
+## Rodar
+
+```sh
+npm install
+npm run dev          # janela do app (renderer na porta 5174)
+npm run typecheck
+npm test             # parser, merge, fila, fusão, filtros, custos
+npm run eval         # recall@k da busca sobre eval/data (motor falso sem chave)
+npm run eval:generate  # regenera eval/data a partir de eval/fixtures
+npm run eval:real -- --data <pasta de dados>   # recall@k nas conversas reais (abaixo)
+```
+
+### Medir a busca nas conversas reais
+
+Em Buscar (num resultado) e em Perguntar (numa fonte), "É a resposta certa" guarda um caso:
+a pergunta e a mensagem certa, pela identidade estável que a importação usa (sobrevive a
+reimportar a conversa). Os casos aparecem em Ajustes › Motor de IA › Respostas marcadas.
+
+`eval/real.ts` mede Recall@1/5/10 e MRR por modo (palavras, embeddings, fusão) contra esses casos:
+
+```sh
+npm run eval:real -- --data <pasta> --no-engine              # só palavras, de graça
+npm run eval:real -- --data <pasta> --save eval/.data/real-baseline.json
+npm run eval:real -- --data <pasta> --compare eval/.data/real-baseline.json   # quais casos melhoraram ou pioraram
+npm run eval:real -- --data <pasta> --json                   # a mesma coisa em JSON
+```
+
+- Pasta: `--data` ou `RECALL_USER_DATA`. Embeddings só com `GEMINI_API_KEY` no ambiente (a chave guardada no app não é legível fora dele).
+- Saída: só números, ids de caso e posições; nunca texto de mensagem, nomes ou a pergunta.
+- `recall.db` é aberto só para leitura. As únicas escritas: o cache dos vetores das perguntas
+  (`recall-eval-cache.db`, ao lado) e uma linha em `engine_usage` por chamada, tipo `avaliacao`.
+- Custo: zero chamadas de geração (o motor do eval recusa). A única chamada é embedding das
+  perguntas, em lote e em cache por hash do texto; repetir custa zero. O fim da saída diz quantas
+  chamadas houve e quanto custaram.
+- Datas na pergunta ("ano passado") são lidas a partir do dia em que o caso foi marcado; nenhum filtro é aplicado.
+
+Chave do Gemini: variável `GEMINI_API_KEY` ou Ajustes › Motor de IA (guardada com `safeStorage`).
+Sem chave, a busca por palavras funciona e as tarefas de IA ficam esperando.
+
+`RECALL_USER_DATA=<pasta>` troca a pasta de dados; `RECALL_SMOKE_DIR=<pasta com exports>` roda o smoke
+(importa, busca, percorre as telas e sai).
+
+## O que o app tira das conversas
+
+As mensagens importadas nunca mudam. Tudo o que vem delas é refeito por tarefas na fila, com versão (`src/core/indexing/versions.ts`):
+
+1. `index` e `embed`: busca por palavras e por significado nas mensagens.
+2. `extract`: a conversa é lida em janelas presas ao calendário (mês, senão dias, senão partes do dia; `windows.ts`), todas as mensagens passam por uma janela. De cada janela saem fatos (sobre quem, categoria, importância, quando foi dito) e acontecimentos (com o dia em que ocorreram, não o da mensagem), sempre com as mensagens de origem. Vale para quem está na conversa e para quem só é citado.
+3. `summarize`: um resumo por mês.
+4. `profile` (uma tarefa para todas as conversas): lê os fatos de cada pessoa em ordem de tempo e marca os que um fato mais novo substituiu e os que só repetem outro; escreve um texto curto sobre quem é a pessoa hoje; sugere o nome de um contato salvo só pelo número. Fatos nunca são apagados: os substituídos aparecem em "Antes".
+5. Perguntar usa as anotações (fatos e acontecimentos mais próximos da pergunta, com data) junto com trechos das mensagens, e só mostra frases que citam mensagens.
+
+Os textos são escritos para quem exportou as conversas ("você"). Prompts em `src/core/indexing/prompts.ts` e `src/core/people/profile.ts`. Mudou um prompt: suba a versão e meça.
+
+Modelos (`src/core/ai/models.ts`): extração e perfis no `gemini-3.8-flash`, resumos no `gemini-3.5-flash-lite`. Medido em 3 conversas reais (17,7 mil mensagens): a extração no flash-lite achava cerca de metade do que o 3.8-flash acha.
+
+### Medir a extração e as respostas em conversas reais
+
+```sh
+export GEMINI_API_KEY=...
+node eval/lab.ts build --data <pasta nova> --exports <pasta com .zip/.txt> --self "<seu nome no export>"
+node eval/lab.ts dump  --data <pasta> --out <pasta>          # mensagens e o que foi tirado delas, em texto, para conferir
+node eval/lab.ts ask   --data <pasta> --questions perguntas.json --out respostas.json
+node eval/score.ts --data <pasta> --golden <pasta com golden-*.json> --answers respostas.json [--only answers] [--verbose 1]
+npm run build && node eval/shots.mjs --data <pasta> --out <pasta> inicio pessoas pessoas/p1   # fotos das telas
+```
+
+- O gabarito (`golden-*.json`: fatos, acontecimentos e perguntas com resposta, cada um com as mensagens que o provam) é escrito por quem leu a conversa. `score.ts` usa um modelo como juiz para dizer quanto do gabarito o app registrou, se uma amostra do que ele registrou se sustenta nas mensagens citadas, e se as respostas batem.
+- Conversas, gabarito e saídas são privados: ficam fora do repositório.
+- `build` gasta de verdade (cerca de US$ 1,30 para 17,7 mil mensagens) e imprime o gasto no fim.
+
+## Onde está cada coisa
+
+- `src/core`: importação, banco e migrações, fila de tarefas, indexação, busca e perguntas (sem Electron)
+- `src/main`: processo principal, IPC, chave do motor
+- `src/shared`: contrato tipado do IPC
+- `src/renderer`: as telas, ligadas ao IPC
+- `eval`: gerador de dados, perguntas e medição; `lab.ts`, `score.ts` e `shots.mjs` para conversas reais
+
+## Estado
+
+A v1 foi dada como completa em 16 de dezembro de 2026: importar, buscar, perguntar, pessoas, conversas, linha do tempo, processamento e ajustes funcionam e passaram pela revisão visual. O que não entrou está na lista abaixo.
+
+## Fica para a v2
+
+- **Confirmar quem é a pessoa citada.** Hoje uma pessoa citada numa conversa ("o Rafael", dito na conversa com outra pessoa) é ligada sozinha a alguém das suas conversas quando o nome é exatamente o de uma única pessoa (`src/core/people/mentions.ts`), sem perguntar. Se duas pessoas têm o mesmo nome, a citação fica solta em "Citadas nas conversas" e não há como dizer de quem ela é. Falta: perguntar na importação ou em Pessoas ("o Rafael citado aqui é o Rafael desta conversa?"), guardar a resposta, permitir desfazer, e deixar ligar à mão uma pessoa citada a uma pessoa das conversas.
+- **Aparência em Ajustes.** A seção (movimento, densidade, fotos nos orbes) saiu da v1 porque as opções não eram salvas nem aplicadas. Para voltar: guardar a escolha, fazer "movimento reduzido" valer no app todo (hoje CSS e código leem só a preferência do Windows) e só oferecer densidade e fotos quando existirem de fato.
+- **Instalador.** Hoje o app só roda por `npm run dev` ou `npm start`; não há empacotamento para outra pessoa instalar.
+- **Fatos e bios mais uniformes.** Reprocessar com um prompt que padronize tamanho e tom (gasta chamadas do Gemini).
+- **Fotos nos orbes**, quando houver de onde tirá-las.
+- **Busca do topo com digitação direta**, em vez de abrir a paleta.
