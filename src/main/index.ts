@@ -127,8 +127,9 @@ app.whenReady().then(async () => {
   win = new BrowserWindow({
     width: 1280,
     height: 820,
-    minWidth: 1000,
-    minHeight: 640,
+    // the same minimum as the screens' CSS (.app in App.css), so the window never cuts them
+    minWidth: 1100,
+    minHeight: 700,
     backgroundColor: '#F5F5F3',
     title: 'Recall',
     // the title bar is drawn by the app (drag region and window controls)
