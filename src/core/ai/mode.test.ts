@@ -88,6 +88,10 @@ test('a data folder used before the economical mode existed stays in the cloud; 
   const fresh = openDb(':memory:')
   settleEngineMode(fresh, false)
   assert.equal(readEngineMode(fresh), 'economico')
+  // the next start, with chats imported since, keeps it
+  commitImport(fresh, fromSource({ fileName: 'Ana.txt', chatName: 'Ana', text: '02/03/2024 09:00 - Bia: oi', mediaCount: 0 }), { selfName: 'Bia' })
+  settleEngineMode(fresh, false)
+  assert.equal(readEngineMode(fresh), 'economico')
 
   const withKey = openDb(':memory:')
   settleEngineMode(withKey, true)

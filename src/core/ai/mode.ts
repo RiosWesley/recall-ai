@@ -28,14 +28,14 @@ export function saveEngineMode(db: Db, mode: EngineMode) {
 }
 
 /**
- * Before the economical mode existed, a data folder without a saved mode ran in the cloud. Such a
- * folder (it has chats or a Gemini key) is pinned to 'nuvem' so an update never switches it; an
- * empty one keeps no setting and gets the default.
+ * Run at every start. Before the economical mode existed, a data folder without a saved mode ran in
+ * the cloud: such a folder (it has chats or a Gemini key) is pinned to 'nuvem' so an update never
+ * switches it. An empty one is pinned to the default, so its later chats never read as an old folder.
  */
 export function settleEngineMode(db: Db, hasGeminiKey: boolean) {
   if (stored(db) !== undefined) return
   const used = hasGeminiKey || (db.prepare('SELECT EXISTS (SELECT 1 FROM chats)').pluck().get() as number) === 1
-  if (used) saveEngineMode(db, 'nuvem')
+  saveEngineMode(db, used ? 'nuvem' : DEFAULT_MODE)
 }
 
 /** The local models of the 'local' mode. */
