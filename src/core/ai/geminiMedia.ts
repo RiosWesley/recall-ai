@@ -17,8 +17,10 @@ const MAX_OUTPUT = 4096
 
 type Note = (tokens: UsageEntry['tokens']) => void
 
-async function uploaded(ai: GoogleGenAI, req: MediaRequest) {
+/** `sent` gets the name of every file that reached Google, so each one is deleted even when a later step fails. */
+async function uploaded(ai: GoogleGenAI, req: MediaRequest, sent: string[]) {
   const file = await ai.files.upload({ file: req.path, config: { mimeType: req.mime } })
+  if (file.name) sent.push(file.name)
   // videos are processed before they can be used
   const until = Date.now() + PROCESSING_MAX_MS
   let f = file
@@ -32,13 +34,12 @@ async function uploaded(ai: GoogleGenAI, req: MediaRequest) {
 
 export async function readMediaWithGemini(ai: GoogleGenAI, model: string, req: MediaRequest, flex: boolean, note: Note): Promise<MediaReading> {
   const inline = statSync(req.path).size <= INLINE_MAX
-  let fileName: string | undefined
+  const sent: string[] = []
   try {
     let part: { data: string } | { uri: string }
     if (inline) part = { data: readFileSync(req.path).toString('base64') }
     else {
-      const f = await patiently(() => uploaded(ai, req))
-      fileName = f.name
+      const f = await patiently(() => uploaded(ai, req, sent))
       part = { uri: f.uri! }
     }
     const interaction = await patiently(
@@ -63,6 +64,6 @@ export async function readMediaWithGemini(ai: GoogleGenAI, model: string, req: M
   } catch (err) {
     throw classify(err)
   } finally {
-    if (fileName) await ai.files.delete({ name: fileName }).catch(() => {})
+    for (const name of sent) await ai.files.delete({ name }).catch(() => {})
   }
 }
