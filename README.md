@@ -55,6 +55,11 @@ A mesma tela baixa o motor local e os modelos (com progresso, cancelar, espaço 
 `RECALL_USER_DATA=<pasta>` troca a pasta de dados; `RECALL_SMOKE_DIR=<pasta com exports>` roda o smoke
 (importa, busca, percorre as telas e sai). `RECALL_SYNC_PREVIEW=<estado>` troca a conexão com o WhatsApp por uma falsa, só para fotografar as telas (`docs/sincronizacao.md`).
 
+### Primeiro uso e Dados
+
+- **Primeiro uso** (`src/renderer/src/screens/Onboarding`): aparece quando não há conversas nem motor configurado, depois de apagar tudo, ou por Ajustes › Sobre › "Ver a apresentação do começo". Até cinco passos (o que é, como a IA roda, chave, downloads, primeira conversa), sempre com "Pular"; o passo fica guardado no banco e retoma se o app fechar. A recomendação (`recommend.ts`) põe o modo sugerido em `src/shared/engineModes.ts` primeiro se os downloads cabem no disco, senão a nuvem; o local só é marcado como bom com placa NVIDIA de 8 GB ou mais.
+- **Ajustes › Dados**: tamanho de cada parte da pasta de dados e do motor local (à parte), "Apagar só o que a IA gerou" (fatos, acontecimentos, resumos, perfis, vetores e leituras de mídia; as mensagens ficam e tudo volta para a fila) e "Apagar tudo e começar do zero", que pede a palavra APAGAR e pergunta se mantém chaves e modo, aparência e modelos baixados (o padrão é manter). O app desconecta o WhatsApp, para fila, downloads e servidores locais, grava o pedido e reinicia; a abertura seguinte apaga banco, mídia e sessão antes de abrir qualquer arquivo e cria um banco novo só com o que foi mantido (`src/core/wipe`, com testes). Só apaga nomes conhecidos dentro da pasta de dados e, se pedido, `engine`, `models` e `tools` da pasta do motor local; uma pasta que seja raiz do disco ou contenha a pasta do usuário é recusada. Apagar uma conversa só não existe.
+
 ## O que o app tira das conversas
 
 As mensagens importadas nunca mudam. Tudo o que vem delas é refeito por tarefas na fila, com versão (`src/core/indexing/versions.ts`):
