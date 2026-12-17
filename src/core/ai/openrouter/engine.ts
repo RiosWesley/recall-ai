@@ -58,6 +58,16 @@ export const routing = (order: string[], extra: Record<string, unknown> = {}) =>
   ...extra,
 })
 
+/**
+ * Appended to the system prompt of every call (structured output and answers). The owner saw a
+ * benchmark elsewhere where this alone cut thinking tokens to about a third at near-equal accuracy;
+ * it was not measured on this app's benchmark (docs/motor-openrouter.md). Gemini and local prompts
+ * do not get it.
+ */
+export const DO_NOT_OVERTHINK = 'Do not overthink. Reason only as much as the task needs, then answer.'
+
+export const withBrevity = (system: string) => (system ? `${system}\n\n${DO_NOT_OVERTHINK}` : DO_NOT_OVERTHINK)
+
 /** Room for one structured output (an extraction of a busy window lists many facts) plus thinking. */
 const MAX_TOKENS = 16_000
 const WAITS = [2000, 8000, 20000]
@@ -95,7 +105,7 @@ export function createOpenRouterEngine(apiKey: string, embedder: AiEngine, recor
       // a bench's bookkeeping never fails a call
     }
   }
-  const request = (system: string, prompt: string, reasoning: Reasoning): ChatRequest => ({ model, system, prompt, reasoning, provider, maxTokens: MAX_TOKENS })
+  const request = (system: string, prompt: string, reasoning: Reasoning): ChatRequest => ({ model, system: withBrevity(system), prompt, reasoning, provider, maxTokens: MAX_TOKENS })
 
   return {
     models: { answer: stored, extract: stored, enrich: stored, embed: embedder.models.embed, embedDims: embedder.models.embedDims },
