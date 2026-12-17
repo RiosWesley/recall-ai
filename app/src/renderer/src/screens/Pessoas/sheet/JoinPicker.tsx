@@ -21,14 +21,14 @@ export function JoinPicker({ person, people, onJoin }: Props) {
 
   if (!open) {
     return (
-      <button type="button" className="joinpick__open" onClick={() => setOpen(true)}>
+      <button type="button" className="joinpick__open btn" onClick={() => setOpen(true)}>
         Juntar com outra pessoa
       </button>
     )
   }
   return (
     <form
-      className="joinpick"
+      className="joinpick sheet-card"
       onSubmit={(e) => {
         e.preventDefault()
         if (chosen) onJoin(chosen)

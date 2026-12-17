@@ -4,9 +4,10 @@
   padding: 0;
   border: 0;
   border-radius: var(--r-lg);
-  background: var(--paper);
+  background: var(--glass-thick-bg);
+  backdrop-filter: var(--glass-thick-filter);
   color: var(--ink);
-  box-shadow: var(--sh-3);
+  box-shadow: var(--glass-edge), var(--sh-3);
   overflow-y: auto;
   animation: rk-dialog-in var(--dur-2) var(--ease-out);
 }

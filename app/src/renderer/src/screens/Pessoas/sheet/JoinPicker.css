@@ -1,9 +1,22 @@
 .joinpick {
   display: grid;
   gap: var(--sp-3);
+  padding: var(--sp-4);
 }
 
-.joinpick__input,
+/* the field is cut into the card, like the well a segmented control sits in */
+.joinpick__input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--ctl-well-bg);
+  box-shadow: var(--ctl-well-edge);
+  font: inherit;
+  color: var(--ink);
+}
+
 .namefield__input {
   width: 100%;
   padding: var(--sp-2) var(--sp-3);
@@ -27,13 +40,4 @@
 
 .joinpick__open {
   justify-self: start;
-  font-size: var(--fs-small);
-  color: var(--ink-3);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
-}
-
-.joinpick__open:hover {
-  color: var(--ink);
 }

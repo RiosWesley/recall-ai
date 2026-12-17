@@ -101,7 +101,9 @@
 .period__inner {
   min-height: 0;
   overflow: hidden;
-  padding-top: var(--sp-3);
+  /* the clip box reaches past the column, so your own turns keep their round corners and shadow */
+  margin: 0 calc(var(--sp-4) * -1);
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
   transition: opacity var(--dur-2) var(--ease-out);
 }
 

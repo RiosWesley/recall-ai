@@ -11,6 +11,8 @@ import { formatDate } from '../../lib/format'
 import { useSidePanel } from '../../lib/sidePanel'
 import { momentFamily, type Moment } from './moments'
 import { MomentPeople } from './MomentPeople'
+import { SheetSection } from '../Pessoas/sheet/SheetSection'
+import '../Pessoas/sheet/SheetKit.css'
 import './MomentSheet.css'
 
 interface Props {
@@ -78,7 +80,7 @@ export function MomentSheet({ moment, messages, prev, next, onGo, onClosed }: Pr
 
   const day = weekday.format(new Date(`${moment.date}T12:00:00`))
   return (
-    <aside className="msheet sheet-scroll" ref={panel} aria-label={moment.title} style={{ '--line-color': tone(family, 3) } as CSSProperties}>
+    <aside className="msheet sheet-glass sheet-scroll" ref={panel} aria-label={moment.title} style={{ '--line-color': tone(family, 3) } as CSSProperties}>
       <button type="button" className="msheet__close" aria-label="Fechar" onClick={close}>
         <Icon name="close" />
       </button>
@@ -100,11 +102,13 @@ export function MomentSheet({ moment, messages, prev, next, onGo, onClosed }: Pr
 
       {moment.personIds.length > 0 && <MomentPeople personIds={moment.personIds} />}
 
-      <section className="msheet__evidence" aria-label="O que foi dito">
-        {moment.messageIds.flatMap((id) => messages.get(id) ?? []).map((m) => (
-          <MessageExcerpt key={m.id} message={m} showChat={false} />
-        ))}
-      </section>
+      <SheetSection title="O que foi dito">
+        <div className="msheet__evidence">
+          {moment.messageIds.flatMap((id) => messages.get(id) ?? []).map((m) => (
+            <MessageExcerpt key={m.id} message={m} showChat={false} />
+          ))}
+        </div>
+      </SheetSection>
 
       <footer className="msheet__nav">
         {prev ? (

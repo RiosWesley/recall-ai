@@ -12,7 +12,7 @@
 }
 
 .scard.is-open {
-  background: var(--paper);
+  background: var(--card-bg);
   box-shadow: 0 0 0 1px var(--accent), var(--sh-1);
 }
 

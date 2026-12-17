@@ -1,17 +1,20 @@
+.schat__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
 .schat {
   display: grid;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  padding: 10px var(--sp-3);
   text-align: left;
 }
 
 .schat__name {
   font-weight: var(--w-medium);
-}
-
-.schat:hover .schat__name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
+  line-height: 1.35;
 }
 
 .schat__meta {
@@ -19,21 +22,6 @@
   color: var(--ink-3);
 }
 
-.schat__row {
-  display: flex;
-  align-items: start;
-  gap: var(--sp-3);
-}
-
 .schat__split {
-  flex: none;
-  font-size: var(--fs-small);
-  color: var(--ink-3);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
-}
-
-.schat__split:hover {
-  color: var(--ink);
+  margin-right: var(--sp-2);
 }

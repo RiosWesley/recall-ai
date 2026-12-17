@@ -15,6 +15,7 @@ import { MemoryList } from './MemoryList'
 import { SharedChats } from './SharedChats'
 import { JoinPicker } from './JoinPicker'
 import type { Actions, Decision } from '../actions'
+import './SheetKit.css'
 import './PersonSheet.css'
 
 interface Props {
@@ -83,7 +84,7 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
   const messages = useMemo(() => new Map(detail?.messages.map((m) => [m.id, m])), [detail])
   if (!detail) {
     return (
-      <aside className="psheet sheet-scroll" aria-busy={q.loading} aria-label="Detalhes da pessoa">
+      <aside className="psheet sheet-glass sheet-scroll" aria-busy={q.loading} aria-label="Detalhes da pessoa">
         {q.error && <p className="psheet__body">{q.error}</p>}
       </aside>
     )
@@ -102,7 +103,7 @@ export function PersonSheet({ personId, people, suggestions, decisions, actions,
   const notes = decisions.filter((d) => d.personId === person.id)
 
   return (
-    <aside className="psheet sheet-scroll" ref={panel} aria-label={`Detalhes de ${person.name}`}>
+    <aside className="psheet sheet-glass sheet-scroll" ref={panel} aria-label={`Detalhes de ${person.name}`}>
       <SheetHero person={person} mentioned={mentioned} nameHint={about?.nameHint} onClose={close} onRename={(name) => actions.rename(person, name)} orbRef={hero} headingRef={heading} />
       <div className="psheet__body">
         {!mentioned && <PersonStats person={person} />}

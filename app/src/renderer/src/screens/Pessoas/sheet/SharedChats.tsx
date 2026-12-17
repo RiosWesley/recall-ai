@@ -15,12 +15,12 @@ interface Props {
 export function SharedChats({ participants, onSeparate }: Props) {
   return (
     <SheetSection title="Conversas">
-      <ul className="slist">
+      <ul className="slist slist--links sheet-card">
         {participants.map((p) => {
           const chat = chatById.get(p.chatId)
           return (
             <li key={p.id} className="schat__row">
-              <button type="button" className="schat" onClick={() => navigate(`/conversas/${p.chatId}`)}>
+              <button type="button" className="schat sheet-row" onClick={() => navigate(`/conversas/${p.chatId}`)}>
                 <span className="schat__name">{chat?.name}</span>
                 <span className="schat__meta">
                   {p.name}, {plural(p.messages, 'mensagem', 'mensagens')}
@@ -28,7 +28,7 @@ export function SharedChats({ participants, onSeparate }: Props) {
                 </span>
               </button>
               {onSeparate && (
-                <button type="button" className="schat__split" onClick={() => onSeparate(p.id)}>
+                <button type="button" className="schat__split spill" onClick={() => onSeparate(p.id)}>
                   Separar
                 </button>
               )}

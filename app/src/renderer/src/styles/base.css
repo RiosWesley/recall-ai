@@ -241,3 +241,14 @@ p {
     opacity: 1;
   }
 }
+
+/* Scrollbars: a thin quiet thumb with no track or arrows, instead of the system's */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(19 20 22 / 0.18) transparent;
+}
+
+/* the standard property switches the ::-webkit-scrollbar rules off, so the sheets hide theirs here too */
+.sheet-scroll {
+  scrollbar-width: none;
+}

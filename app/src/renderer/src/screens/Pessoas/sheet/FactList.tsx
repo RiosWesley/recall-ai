@@ -19,15 +19,18 @@ const FOLD = 4
 function Fact({ fact, color }: { fact: ShownFact; color: string }) {
   return (
     <li>
-      <EvidenceToggle messages={fact.evidence} color={color}>
-        <p className="fact__text">
-          {fact.text}
-          {fact.at && (
+      <EvidenceToggle
+        messages={fact.evidence}
+        color={color}
+        meta={
+          fact.at && (
             <time className="fact__when" dateTime={fact.at}>
               {formatMonth(fact.at)}
             </time>
-          )}
-        </p>
+          )
+        }
+      >
+        <p className="fact__text">{fact.text}</p>
       </EvidenceToggle>
     </li>
   )
@@ -37,15 +40,20 @@ function Group({ title, facts, color }: { title: string; facts: ShownFact[]; col
   const [all, setAll] = useState(false)
   const shown = all ? facts : facts.slice(0, FOLD)
   return (
-    <div className="fgroup">
-      <h4 className="fgroup__title">{title}</h4>
+    <div className="fgroup sheet-card">
+      <div className="fgroup__head">
+        <h4 className="fgroup__title">{title}</h4>
+        <span className="fgroup__count" aria-hidden>
+          {facts.length}
+        </span>
+      </div>
       <ul className="slist">
         {shown.map((f) => (
           <Fact key={f.id} fact={f} color={color} />
         ))}
       </ul>
       {facts.length > FOLD && (
-        <button type="button" className="fgroup__more" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+        <button type="button" className="fgroup__more spill" aria-expanded={all} onClick={() => setAll((a) => !a)}>
           {all ? 'Menos' : `Mais ${facts.length - FOLD}`}
         </button>
       )}
@@ -63,23 +71,25 @@ export function FactList({ facts, messages, color }: Props) {
   if (!groups.length && !past.length) return null
   return (
     <SheetSection title="Fatos">
-      {groups.map(([category, list]) => (
-        <Group key={category} title={categoryLabel(category)} facts={list} color={color} />
-      ))}
-      {past.length > 0 && (
-        <div className="fgroup fgroup--past">
-          <button type="button" className="fgroup__more" aria-expanded={pastOpen} onClick={() => setPastOpen((o) => !o)}>
+      <div className="facts">
+        {groups.map(([category, list]) => (
+          <Group key={category} title={categoryLabel(category)} facts={list} color={color} />
+        ))}
+        {past.length > 0 && (
+          <button type="button" className="facts__past spill" aria-expanded={pastOpen} onClick={() => setPastOpen((o) => !o)}>
             {pastOpen ? 'Ocultar o que mudou' : `Antes: ${plural(past.length, 'fato que mudou', 'fatos que mudaram')}`}
           </button>
-          {pastOpen && (
+        )}
+        {past.length > 0 && pastOpen && (
+          <div className="fgroup fgroup--past sheet-card">
             <ul className="slist">
               {past.map((f) => (
                 <Fact key={f.id} fact={f} color={color} />
               ))}
             </ul>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </SheetSection>
   )
 }

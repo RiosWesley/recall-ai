@@ -6,7 +6,7 @@ import { SheetSection } from './SheetSection'
 export function RecentMessages({ messages }: { messages: Message[] }) {
   return (
     <SheetSection title="Últimas mensagens">
-      <div style={{ display: 'grid', gap: 'var(--sp-2)' }}>
+      <div className="recent">
         {messages.map((m) => (
           <MessageExcerpt key={m.id} message={m} />
         ))}

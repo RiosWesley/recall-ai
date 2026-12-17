@@ -4,12 +4,15 @@
   gap: var(--sp-4);
   padding: var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--canvas);
-  box-shadow: inset 0 0 0 1px rgb(58 97 126 / 0.25);
+  /* soft paper like the other cards, with a ring of accent: this one asks for a decision */
+  background: var(--paper-soft-bg);
+  box-shadow:
+    var(--paper-soft-edge),
+    0 0 0 1px rgb(58 97 126 / 0.28);
 }
 
 .merge--weak {
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: var(--paper-soft-edge);
 }
 
 .merge__pair {
@@ -102,12 +105,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
   font-size: var(--fs-small);
   color: var(--ink-2);
-}
-
-.merge__link {
-  font-size: var(--fs-small);
-  font-weight: var(--w-semibold);
-  color: var(--accent);
+  box-shadow: var(--paper-soft-edge);
 }

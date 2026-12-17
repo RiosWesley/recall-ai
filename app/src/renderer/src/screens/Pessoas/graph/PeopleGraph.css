@@ -50,8 +50,9 @@
   bottom: calc(var(--dock-clear) - var(--sp-3));
   display: grid;
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: var(--sh-1), inset 0 0 0 1px var(--line);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge), var(--sh-1);
   overflow: hidden;
 }
 

@@ -66,7 +66,7 @@ export function DecisionNote({ text, onUndo }: { text: string; onUndo: () => voi
   return (
     <div className="merge merge--done" role="status">
       <p>{text}</p>
-      <button type="button" className="merge__link" onClick={onUndo}>
+      <button type="button" className="spill" onClick={onUndo}>
         Desfazer
       </button>
     </div>

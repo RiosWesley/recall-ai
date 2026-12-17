@@ -10,8 +10,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--r-lg);
-  background: var(--paper);
-  box-shadow: var(--sh-3);
 }
 
 .psheet__body {

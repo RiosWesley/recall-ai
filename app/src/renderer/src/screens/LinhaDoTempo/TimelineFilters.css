@@ -31,8 +31,8 @@
   padding: 0 36px 0 var(--sp-3);
   border: 0;
   border-radius: var(--r-pill);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
   font-size: var(--fs-small);
   font-weight: var(--w-medium);
   color: var(--ink);
@@ -51,7 +51,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tlfilters__select select:hover {
-    box-shadow: inset 0 0 0 1px var(--ink-3);
+    background: var(--ctl-bg-hover);
   }
 }
 

@@ -1,4 +1,4 @@
-/* Sticky so the query stays in view while you read results; opaque, never frosted */
+/* Sticky so the query stays in view while you read results: frosted, so what scrolls under it blurs away */
 .sfield {
   position: sticky;
   top: var(--sp-4);
@@ -9,20 +9,20 @@
   height: 56px;
   padding: 0 var(--sp-2) 0 var(--sp-5);
   border-radius: var(--r-md);
-  background: var(--paper);
+  background: var(--glass-thick-bg);
+  backdrop-filter: var(--glass-thick-filter);
   box-shadow:
-    0 0 0 1px var(--line),
-    var(--sh-1),
-    0 -24px 0 var(--canvas);
+    var(--glass-edge),
+    var(--sh-1);
   color: var(--ink-3);
   transition: box-shadow var(--dur-hover) var(--ease-hover);
 }
 
 .sfield:focus-within {
   box-shadow:
-    0 0 0 1px var(--accent),
-    var(--sh-1),
-    0 -24px 0 var(--canvas);
+    0 0 0 1.5px var(--accent),
+    0 0 0 5px var(--accent-wash),
+    var(--sh-1);
 }
 
 .sfield input {

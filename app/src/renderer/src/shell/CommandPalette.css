@@ -7,9 +7,10 @@
   border: 0;
   overflow: hidden;
   border-radius: var(--r-lg);
-  background: var(--paper);
+  background: var(--glass-thick-bg);
+  backdrop-filter: var(--glass-thick-filter);
   color: inherit;
-  box-shadow: var(--sh-3);
+  box-shadow: var(--glass-edge), var(--sh-3);
 }
 
 .palette::backdrop {

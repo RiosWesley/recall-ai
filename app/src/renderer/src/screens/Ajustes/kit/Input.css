@@ -1,0 +1,29 @@
+/* a one-line text field in settings */
+.rk-input {
+  appearance: none;
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  outline: 0;
+  border-radius: var(--r-sm);
+  background: var(--field-bg);
+  box-shadow: var(--field-edge);
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  transition: box-shadow var(--dur-hover) var(--ease-hover);
+}
+
+.rk-input::placeholder {
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}
+
+.rk-input:focus-visible {
+  box-shadow: var(--field-edge-focus);
+}
+
+.rk-input:disabled {
+  opacity: 0.5;
+}

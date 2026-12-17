@@ -3,13 +3,14 @@ import { plural } from '../../lib/format'
 import { PersonOrb } from '../../components/PersonOrb/PersonOrb'
 import { setMorphOrigin } from '../../lib/flip'
 import { navigate } from '../../router/useHashRoute'
+import { SheetSection } from '../Pessoas/sheet/SheetSection'
 import './MomentPeople.css'
 
 /** Who was part of it. Each orb opens the person (and flies into their sheet). */
 export function MomentPeople({ personIds }: { personIds: string[] }) {
   return (
-    <section className="mpeople" aria-label="Quem estava">
-      <ul>
+    <SheetSection title="Quem estava">
+      <ul className="mpeople sheet-card">
         {personIds.map((id) => {
           const p = personById.get(id)
           if (!p) return null
@@ -17,7 +18,7 @@ export function MomentPeople({ personIds }: { personIds: string[] }) {
             <li key={id}>
               <button
                 type="button"
-                className="mpeople__person"
+                className="mpeople__person sheet-row"
                 onClick={(e) => {
                   setMorphOrigin(id, e.currentTarget.querySelector('.orb'))
                   navigate(`/pessoas/${id}`)
@@ -33,6 +34,6 @@ export function MomentPeople({ personIds }: { personIds: string[] }) {
           )
         })}
       </ul>
-    </section>
+    </SheetSection>
   )
 }

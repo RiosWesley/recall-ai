@@ -15,8 +15,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--r-lg);
-  background: var(--paper);
-  box-shadow: var(--sh-3);
 }
 
 .msheet__close {
@@ -99,6 +97,7 @@
 .msheet__evidence {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-2);
   padding-left: var(--sp-4);
 }
@@ -118,17 +117,18 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-2);
-  padding: var(--sp-4) 0 var(--sp-5);
-  border-top: 1px solid var(--line);
+  padding: 0 0 var(--sp-5);
 }
 
 .msheet__step {
   display: grid;
   align-content: start;
   gap: 2px;
-  min-height: 48px;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-sm);
+  min-height: 56px;
+  padding: 10px var(--sp-3);
+  border-radius: calc(var(--r-md) - var(--sp-1));
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
   text-align: left;
   transition:
     background var(--dur-hover) var(--ease-hover),
@@ -141,7 +141,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .msheet__step:hover {
-    background: var(--wash);
+    background: var(--ctl-bg-hover);
   }
 }
 
@@ -150,7 +150,7 @@
 }
 
 .msheet__step:focus-visible {
-  border-radius: var(--r-sm);
+  border-radius: calc(var(--r-md) - var(--sp-1));
 }
 
 .msheet__step-dir {

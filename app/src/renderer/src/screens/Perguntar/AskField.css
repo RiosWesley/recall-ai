@@ -5,14 +5,14 @@
   height: 56px;
   padding: 0 var(--sp-2) 0 var(--sp-5);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line), var(--sh-1);
+  background: var(--glass-thick-bg);
+  box-shadow: var(--glass-edge), var(--sh-1);
   color: var(--ink-3);
   transition: box-shadow var(--dur-hover) var(--ease-hover);
 }
 
 .askfield:focus-within {
-  box-shadow: 0 0 0 1px var(--accent), var(--sh-1);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 5px var(--accent-wash), var(--sh-1);
 }
 
 .askfield input {

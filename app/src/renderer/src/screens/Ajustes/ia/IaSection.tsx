@@ -6,6 +6,7 @@ import { Group, Row, SectionHead } from '../parts/SettingsGroup'
 import { CloudDisclosure } from './CloudDisclosure'
 import { UsageSection } from './UsageSection'
 import { EvalCases } from './EvalCases'
+import '../kit/Input.css'
 import './CloudEngine.css'
 
 /** #/ajustes/ia: the Gemini key (saved encrypted on this computer), a connection test and what the key has spent. */

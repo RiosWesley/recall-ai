@@ -1,5 +1,6 @@
 .ssection {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
 }
 
@@ -16,6 +17,7 @@
   list-style: none;
 }
 
+/* read rows: hairlines between them, inside a card */
 .slist > li {
   padding: var(--sp-3) 0;
   border-top: 1px solid var(--line);
@@ -23,5 +25,21 @@
 
 .slist > li:first-child {
   border-top: 0;
-  padding-top: 0;
+}
+
+/* rows that are links: no lines, each row is its own hover shape (.sheet-row) */
+.slist--links {
+  gap: 2px;
+  padding: var(--sp-1);
+}
+
+.slist--links > li {
+  padding: 0;
+  border-top: 0;
+}
+
+/* a plain stack of excerpts under a section title */
+.recent {
+  display: grid;
+  gap: var(--sp-2);
 }

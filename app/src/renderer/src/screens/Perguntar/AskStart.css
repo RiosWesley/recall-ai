@@ -23,21 +23,19 @@
 .astart__list {
   display: grid;
   align-self: start;
-  margin-top: var(--sp-4);
+  gap: var(--sp-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.astart__list li + li {
-  border-top: 1px solid var(--line);
-}
-
 .astart__item {
   width: 100%;
   min-height: 48px;
-  padding: var(--sp-3);
-  border-radius: var(--r-sm);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
   text-align: left;
   transition:
     background var(--dur-hover) var(--ease-hover),
@@ -46,7 +44,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .astart__item:hover {
-    background: var(--wash);
+    background: var(--ctl-bg-hover);
   }
 }
 
@@ -55,5 +53,5 @@
 }
 
 .astart__item:focus-visible {
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
 }

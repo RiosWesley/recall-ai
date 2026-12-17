@@ -1,55 +1,70 @@
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+/* one subject, one card */
+.fgroup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+
+.fgroup__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-1);
+}
+
+.fgroup__title {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.fgroup__count {
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.fgroup .slist > li:last-child {
+  padding-bottom: 0;
+}
+
+.fgroup__more {
+  justify-self: start;
+  margin-top: var(--sp-3);
+}
+
 .fact__text {
   font-size: var(--fs-body);
   line-height: 1.45;
   color: var(--ink);
-  max-width: 46ch;
+  text-wrap: pretty;
 }
 
 /* when it was said: a fact is a picture of that month, not a permanent truth */
 .fact__when {
-  margin-left: var(--sp-2);
   font-size: var(--fs-label);
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   white-space: nowrap;
 }
 
-.fgroup {
-  display: grid;
-  gap: var(--sp-2);
-}
-
-.fgroup + .fgroup {
-  margin-top: var(--sp-3);
-}
-
-.fgroup__title {
-  font-size: var(--fs-label);
-  font-weight: var(--w-semibold);
-  color: var(--ink-3);
-}
-
-.fgroup__more {
-  justify-self: start;
-  padding: 2px 8px;
-  margin-left: -8px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-label);
-  font-weight: var(--w-semibold);
-  color: var(--accent);
-  transition: background var(--dur-hover) var(--ease-hover);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .fgroup__more:hover {
-    background: var(--accent-wash);
-  }
-}
-
-.fgroup__more:active {
-  transform: scale(0.97);
+/* what a later fact replaced: the same card, stepped back */
+.fgroup--past {
+  padding-top: var(--sp-1);
 }
 
 .fgroup--past .fact__text {
   color: var(--ink-2);
+}
+
+.facts__past {
+  justify-self: start;
 }

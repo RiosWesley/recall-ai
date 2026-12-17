@@ -1,0 +1,105 @@
+/* The side-sheet family (person, moment): one surface and three parts, so both sheets are one piece.
+   Everything here is built from the materials in tokens.css. */
+
+/* The sheet itself: thick glass. Opaque enough to read on, thin enough that the canvas and the orbs
+   behind tint it; it thickens to paper at the foot, where .sheet-scroll's fade washes into paper. */
+.sheet-glass {
+  background:
+    radial-gradient(120% 50% at 0% 0%, rgb(255 255 255 / 0.45), transparent 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.62) 55%, rgb(255 255 255 / 0.84));
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: var(--glass-edge), var(--sh-3);
+}
+
+/* A group of things read together: soft paper lifted off the glass */
+.sheet-card {
+  border-radius: var(--r-md);
+  background: var(--paper-soft-bg);
+  box-shadow: var(--paper-soft-edge);
+}
+
+/* Rows that go somewhere: each lights up inside the card, concentric with its corner */
+.sheet-row {
+  border-radius: calc(var(--r-md) - var(--sp-1));
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sheet-row:hover {
+    background: var(--wash);
+  }
+}
+
+.sheet-row:active {
+  transform: scale(0.97);
+}
+
+.sheet-row:focus-visible {
+  outline-offset: -2px;
+  border-radius: calc(var(--r-md) - var(--sp-1));
+}
+
+/* Small lit pill for the quiet actions (evidence, more, undo) */
+.spill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  white-space: nowrap;
+  background: var(--ctl-bg);
+  box-shadow: var(--ctl-edge);
+  transition:
+    background var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
+    transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spill:hover {
+    background: var(--ctl-bg-hover);
+    color: var(--ink);
+  }
+}
+
+.spill:active {
+  transform: scale(0.97);
+}
+
+.spill:focus-visible {
+  border-radius: var(--r-pill);
+}
+
+/* held down while what it opened is showing */
+.spill[aria-expanded='true'] {
+  background: var(--ctl-well-bg);
+  box-shadow: var(--ctl-well-edge);
+  color: var(--ink);
+}
+
+/* Original messages: glass with a breath of the sender's orb colour from the orb's side (as on the
+   home). No blur of their own: the sheet already blurs, and there can be dozens. */
+.sheet-glass .excerpt {
+  background:
+    linear-gradient(100deg, color-mix(in oklab, var(--excerpt-tint) 26%, transparent), transparent 62%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.3));
+  box-shadow:
+    var(--glass-edge),
+    0 1px 2px rgb(20 24 40 / 0.05),
+    0 6px 16px rgb(20 24 40 / 0.05);
+}
+
+/* inside a card the messages lie flat: a card never holds another card (DESIGN.md) */
+.sheet-glass .sheet-card .excerpt {
+  padding-inline: 0;
+  background: none;
+  box-shadow: none;
+}

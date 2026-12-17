@@ -9,10 +9,10 @@
   border-radius: var(--r-md);
 }
 
-/* yours: on paper, the record's other voice */
+/* yours: on soft paper, the record's other voice */
 .turn--mine {
-  background: var(--paper);
-  box-shadow: var(--sh-1);
+  background: var(--paper-soft-bg);
+  box-shadow: var(--paper-soft-edge);
 }
 
 .turn__orb {

@@ -1,0 +1,28 @@
+.about {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+/* the lead: who this person is, in one sentence, set larger than anything below it */
+.about__lead {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-medium);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* what else is known: one short line per sentence, hung on a thread of the person's colour */
+.about__rest {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 2px 0 2px var(--sp-3);
+  list-style: none;
+  border-left: 2px solid color-mix(in oklab, var(--about-line) 45%, transparent);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
