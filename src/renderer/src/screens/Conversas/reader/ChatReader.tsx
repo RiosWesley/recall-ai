@@ -10,6 +10,7 @@ import { MessageStream } from './MessageStream'
 import { DerivedPanel } from './DerivedPanel'
 import { ReaderContext } from './readerContext'
 import type { SelectOpts } from './selection'
+import { messageText } from '../../../lib/mediaText'
 import './ChatReader.css'
 
 interface Props {
@@ -40,7 +41,7 @@ export function ChatReader({ info }: Props) {
   const matches = useMemo(() => {
     const q = norm(query.trim())
     if (q.length < 2) return []
-    return info.messages.filter((m) => norm(m.text).includes(q) || norm(senderName(m.senderId)).includes(q)).map((m) => m.id)
+    return info.messages.filter((m) => norm(messageText(m)).includes(q) || norm(senderName(m.senderId)).includes(q)).map((m) => m.id)
     // on messages, not info: job progress renews info and must not re-run the jump to the current hit
   }, [query, info.messages])
   const matchSet = useMemo(() => new Set(matches), [matches])

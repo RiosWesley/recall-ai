@@ -3,6 +3,7 @@ import { chatById, senderName, type Message } from '../../data/directory'
 import { familyOf, PersonOrb } from '../PersonOrb/PersonOrb'
 import { tone } from '../Orb/families'
 import { formatDateTime } from '../../lib/format'
+import { messageText } from '../../lib/mediaText'
 import './MessageExcerpt.css'
 
 interface Props {
@@ -19,8 +20,10 @@ const FOLDED = 360
 export function MessageExcerpt({ message, showChat = true }: Props) {
   const chat = chatById.get(message.chatId)
   const [open, setOpen] = useState(false)
-  const long = message.text.length > LONG
-  const text = long && !open ? `${message.text.slice(0, FOLDED).trimEnd()}…` : message.text
+  // a media message stands as its transcription or description, labelled as automatic
+  const full = messageText(message)
+  const long = full.length > LONG
+  const text = long && !open ? `${full.slice(0, FOLDED).trimEnd()}…` : full
   // the sender's orb colour, for surfaces that want to pick it up
   const tint = { '--excerpt-tint': tone(familyOf(message.senderId), 2) } as CSSProperties
   return (

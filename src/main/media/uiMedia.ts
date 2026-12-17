@@ -1,6 +1,6 @@
 // The media of a message as the renderer sees it: the stored file's address, and what was read from it.
 import type { UiMedia } from '../../shared/api.ts'
-import { typeOfExt } from '../../core/media/attachments.ts'
+import { captionOf, typeOfExt } from '../../core/media/attachments.ts'
 
 /** Served by mediaScheme.ts (kept apart: this file must load without Electron, for tests). */
 export const MEDIA_SCHEME = 'recall-media'
@@ -18,7 +18,7 @@ export interface MediaColumns {
 /** A failed reading is retried by the media job this many times (src/core/media/understand.ts). */
 const GIVES_UP_AFTER = 3
 
-export function mediaOf(row: MediaColumns): UiMedia | null {
+export function mediaOf(row: MediaColumns & { body: string }): UiMedia | null {
   if (!row.media_file) return null
   const f = JSON.parse(row.media_file) as { sha: string | null; ext: string; size: number; skipped: string | null }
   const type = typeOfExt(f.ext)
@@ -32,5 +32,6 @@ export function mediaOf(row: MediaColumns): UiMedia | null {
     size: f.size,
     status,
     reading: t?.text ? { kind: t.kind, text: t.text, model: t.model } : null,
+    caption: captionOf(row.body),
   }
 }

@@ -33,6 +33,8 @@ export interface UiMedia {
   status: 'lido' | 'pendente' | 'falhou' | 'grande'
   /** what a model read from it, with the model that did */
   reading: { kind: 'transcricao' | 'descricao'; text: string; model: string } | null
+  /** what the person wrote with it, without the file name an export puts in its place */
+  caption: string
 }
 
 export interface UiParticipant {

@@ -1,0 +1,69 @@
+.media {
+  grid-column: 1;
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding: 2px 0;
+}
+
+.media__thumb {
+  display: block;
+  max-width: min(100%, 280px);
+  max-height: 240px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--line);
+  object-fit: cover;
+  background: var(--wash);
+}
+
+.media__audio {
+  width: min(100%, 320px);
+  height: 36px;
+}
+
+.media__video {
+  max-width: min(100%, 360px);
+  max-height: 240px;
+  border-radius: var(--r-sm);
+  background: var(--wash);
+}
+
+/* what a model read: quieter than typed text, behind a hairline, always labelled */
+.media__reading {
+  display: grid;
+  gap: 2px;
+  max-width: 60ch;
+  padding-left: var(--sp-3);
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+
+.media__label {
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.media__text {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.media__status {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.media__caption {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

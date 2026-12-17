@@ -4,6 +4,7 @@ import { useReader } from './readerContext'
 import { formatDateTime } from '../../../lib/format'
 import { formatTime, norm } from '../model/format'
 import type { SelectOpts } from './selection'
+import { MediaBlock } from './MediaBlock'
 import './MessageRow.css'
 
 interface Props {
@@ -44,7 +45,7 @@ const MEDIA: Record<string, string> = {
   image: 'Foto', video: 'Vídeo', audio: 'Áudio', sticker: 'Figurinha', gif: 'GIF',
   document: 'Documento', contact: 'Contato', location: 'Localização',
 }
-// media files are not stored in this version; the export only says one was there
+// a media message whose file Recall does not have: the export only says one was there
 const placeholder = (m: Message) =>
   m.kind === 'deleted' ? 'Mensagem apagada' : `${MEDIA[m.mediaType ?? ''] ?? 'Mídia'} · arquivo não guardado`
 
@@ -76,6 +77,8 @@ export function MessageRow({ message, senderName, showTime, anchored, selected, 
       )}
       {message.kind === 'text' ? (
         <p className="msg__text">{highlight(message.text, query)}</p>
+      ) : message.media ? (
+        <MediaBlock media={message.media} />
       ) : (
         <p className="msg__text msg__text--placeholder">{placeholder(message)}</p>
       )}

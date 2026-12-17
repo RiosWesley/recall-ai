@@ -14,6 +14,7 @@ import { AskField } from './AskField'
 import { LiquidOrb } from '../../components/Orb/LiquidOrb'
 import { familyOf } from '../../components/PersonOrb/PersonOrb'
 import { OtherWay } from '../../components/OtherWay/OtherWay'
+import { messageText } from '../../lib/mediaText'
 import './AnswerView.css'
 
 interface Props {
@@ -33,7 +34,7 @@ function copyText(a: Answer, ids: string[]): string {
   const body = a.segments.map((s) => `${s.text}${s.cites.map((c) => `[${num.get(c)}]`).join('')}`).join('')
   const refs = ids.map((id, i) => {
     const m = known.get(id)
-    return m ? `[${i + 1}] ${senderName(m.senderId)}, ${chatName(m.chatId)}, ${formatDateTime(m.at)}: “${m.text}”` : `[${i + 1}]`
+    return m ? `[${i + 1}] ${senderName(m.senderId)}, ${chatName(m.chatId)}, ${formatDateTime(m.at)}: “${messageText(m)}”` : `[${i + 1}]`
   })
   return `${a.question}\n\n${body}\n\n${refs.join('\n')}`
 }

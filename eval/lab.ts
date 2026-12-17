@@ -10,6 +10,8 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { openDb } from '../src/core/db/open.ts'
 import { commitImport, loadExport } from '../src/core/import/importer.ts'
+import { storeExportMedia } from '../src/core/media/fromExport.ts'
+import { setMediaRoot } from '../src/core/media/store.ts'
 import { listJobs, recover, retry } from '../src/core/jobs/queue.ts'
 import { JobRunner } from '../src/core/jobs/runner.ts'
 import { enqueueForChat, ensureEmbeddings, handlers } from '../src/core/indexing/handlers.ts'
@@ -41,6 +43,7 @@ function fail(message: string): never {
 
 const today = () => new Date().toLocaleDateString('sv-SE')
 const db = openDb(join(must('data'), 'recall.db'))
+setMediaRoot(join(must('data'), 'midia'))
 // --extract-model / --enrich-model / --answer-model try another model without touching the app's defaults
 const models = { ...GEMINI, extract: arg('extract-model') ?? GEMINI.extract, enrich: arg('enrich-model') ?? GEMINI.enrich, answer: arg('answer-model') ?? GEMINI.answer }
 const mode = (arg('mode') ?? 'nuvem') as EngineMode
@@ -70,7 +73,8 @@ async function build() {
     const ex = loadExport(join(dir!, f))
     const chatId = db.prepare('SELECT id FROM chats WHERE name = ?').pluck().get(ex.source.chatName) as number | undefined
     const r = commitImport(db, ex, { chatId, selfName })
-    console.log(`import ${f}: +${r.added} (${r.alreadyPresent} já existiam, ${r.unparsed.length} linhas não lidas)`)
+    const media = storeExportMedia(db, join(dir!, f), ex.parsed.messages, r.messageIds)
+    console.log(`import ${f}: +${r.added} (${r.alreadyPresent} já existiam, ${r.unparsed.length} linhas não lidas, ${media.stored} arquivos de mídia)`)
     enqueueForChat(db, r.chatId)
   }
   recover(db)
