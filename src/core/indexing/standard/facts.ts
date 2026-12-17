@@ -38,9 +38,9 @@ export function tidyTitle(title: string, self: string | null): string {
   return capitalise(replaceSecondPerson(t, self))
 }
 
-/** A bio: each sentence tidied, at most `maxSentences` of them. */
+/** A bio: each sentence tidied, at most `maxSentences` of them. Fact ids a model cites inline ("(189)") go. */
 export function tidyBio(text: string, self: string | null, maxSentences = 4): string {
-  const sentences = splitSentences(tidySpacing(text)).map((s) => tidySentence(s, self))
+  const sentences = splitSentences(tidySpacing(text.replace(/\s*\((?:\d+(?:\s*[,;e]\s*\d+)*)\)/g, ''))).map((s) => tidySentence(s, self))
   return sentences.slice(0, maxSentences).join(' ')
 }
 

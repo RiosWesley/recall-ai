@@ -29,6 +29,7 @@ test('a fact worded as a plan is filed as a plan; titles and bios follow the sta
   assert.equal(planCategory('Ana planeja comprar uma moto.', 'posse', 'Ana'), 'plano')
   assert.equal(planCategory('Ana comprou uma moto.', 'posse', 'Ana'), 'posse')
   assert.equal(tidyTitle('Sua prova do concurso.', 'Bruno'), 'Prova do concurso de Bruno')
+  assert.equal(tidyBio('Ana mora em Recife (69) e trabalha na Tux (12, 34).', null), 'Ana mora em Recife e trabalha na Tux.')
   assert.equal(tidyBio('Você trabalha na Tux. Mora em Recife! Gosta de café. Tem um gato. Joga bola', 'Bruno'), 'Bruno trabalha na Tux. Mora em Recife. Gosta de café. Tem um gato.')
 })
 
