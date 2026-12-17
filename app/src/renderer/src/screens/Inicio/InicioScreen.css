@@ -13,6 +13,10 @@
   margin: 0 auto;
   /* the scroll end clears the floating dock and the "+" bead that rises out of it */
   padding: var(--sp-2) var(--sp-7) calc(var(--dock-clear) + var(--sp-4));
+  /* the hero and its capsules sit in the middle of whatever height the window has */
+  display: grid;
+  align-content: center;
+  min-height: 100%;
 }
 
 .inicio__hero {
@@ -31,7 +35,7 @@
 /* every orb is sized in cqw of this box: capping its width by the height left
    after the band keeps the hero and the row below on one screen */
 .inicio__hero .cluster__box {
-  max-width: min(720px, calc((100dvh - var(--titlebar-h) - var(--dock-h) - 272px) * 640 / 540));
+  max-width: min(720px, calc((100dvh - var(--titlebar-h) - var(--dock-h) - 150px) * 640 / 540));
 }
 
 .inicio__story {
@@ -44,46 +48,17 @@
   margin-bottom: var(--sp-3);
 }
 
-/* one shelf of frosted glass, the dock's kin: its columns are whatever there is to show, equal in width */
+/* a loose row of small glass capsules, whatever there is to show: no box around them */
 .inicio__band {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  margin-top: var(--sp-4);
-  padding: var(--sp-5) var(--sp-3);
-  border-radius: var(--r-lg);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-filter);
-  box-shadow:
-    var(--glass-edge),
-    var(--sh-2);
-}
-
-.inicio__band:empty {
-  display: none;
-}
-
-.inicio__band > * {
-  padding-inline: var(--sp-5);
-}
-
-.inicio__band > * + * {
-  border-left: 1px solid var(--line);
-}
-
-.inicio__side {
-  display: grid;
-  align-content: start;
-  gap: var(--sp-4);
-  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
 }
 
 @media (max-width: 1240px) {
   .inicio__inner {
     padding-inline: var(--sp-6);
-  }
-
-  .inicio__band > * {
-    padding-inline: var(--sp-4);
   }
 }

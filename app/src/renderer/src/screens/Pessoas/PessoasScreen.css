@@ -21,8 +21,8 @@
   max-width: 36ch;
   padding: var(--sp-5);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: var(--sh-2);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
   text-align: center;
   color: var(--ink-2);
 }

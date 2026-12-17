@@ -16,7 +16,8 @@ const SETTLE_MS = 400
  * The floating dock. Importar is the glass "+" bead breaking the top edge.
  * One droplet sits under the active label (never behind it) and flows to the
  * next one with a retargetable CSS transition, so rapid switching stays smooth.
- * While a side sheet is open the dock shrinks to icons, to stay out of its way.
+ * Only the current destination shows its word; the others are icons with a tooltip.
+ * While a side sheet is open that word hides too, to stay out of its way.
  */
 export function NavBar({ active }: { active: string }) {
   const nav = useRef<HTMLElement>(null)
@@ -67,11 +68,13 @@ export function NavBar({ active }: { active: string }) {
   }
   const item = (d: (typeof destinations)[number]) => (
     <li key={d.path}>
-      <a href={`#/${d.path}`} aria-current={d.path === active ? 'page' : undefined} title={compact ? d.label : undefined} onClick={(e) => go(e, d.path)}>
+      <a href={`#/${d.path}`} aria-current={d.path === active ? 'page' : undefined} title={compact || d.path !== active ? d.label : undefined} onClick={(e) => go(e, d.path)}>
         <span className="navbar__icon">
           <Icon name={d.icon} size={18} />
         </span>
-        <span className="navbar__label">{d.label}</span>
+        <span className="navbar__label">
+          <span>{d.label}</span>
+        </span>
       </a>
     </li>
   )

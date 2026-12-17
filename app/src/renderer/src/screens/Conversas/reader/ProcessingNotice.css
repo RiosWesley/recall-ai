@@ -5,8 +5,8 @@
   margin: 0 var(--sp-5) var(--sp-4) var(--nav-w);
   padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
   font-size: var(--fs-small);
   color: var(--ink-2);
 }

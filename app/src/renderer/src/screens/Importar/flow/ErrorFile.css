@@ -4,8 +4,8 @@
   gap: var(--sp-4);
   padding: var(--sp-5);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: var(--sh-1);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
 }
 
 .imp-err__icon {

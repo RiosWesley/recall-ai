@@ -7,8 +7,8 @@
 .prc-now .prc-next {
   border-top: 0;
   border-radius: var(--r-lg);
-  background: var(--paper);
-  box-shadow: var(--sh-1);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
 }
 
 .prc-now__main {

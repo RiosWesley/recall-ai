@@ -49,8 +49,7 @@ function InicioHome() {
   const day = capital(new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${today}T12:00:00`)))
   const run = imports.data?.[0]
   const merge = pair?.a && pair.b ? { a: pair.a, b: pair.b } : undefined
-  // the last column holds three rows, like the others
-  const questions = asked.data?.slice(0, merge ? 2 : 3).map((a) => a.question) ?? []
+  const question = asked.data?.[0]?.question
   const nameHints = useMemo(() => new Map(home.data?.about.map((a) => [a.personId, a.nameHint])), [home.data])
 
   return (
@@ -74,13 +73,9 @@ function InicioHome() {
 
         <div className="inicio__band">
           <PeoplePulse lately={lately.data?.people.filter((p) => !p.isSelf) ?? []} all={others} nameHints={nameHints} />
-          {run && <RecentImport run={run} events={timeline.data?.events ?? []} />}
-          {(merge || questions.length > 0) && (
-            <div className="inicio__side">
-              {merge && <PendingMerge a={merge.a} b={merge.b} more={(all.data?.suggestions.length ?? 1) - 1} />}
-              {questions.length > 0 && <SuggestedQuestions questions={questions} />}
-            </div>
-          )}
+          {run && <RecentImport run={run} />}
+          {merge && <PendingMerge a={merge.a} b={merge.b} more={(all.data?.suggestions.length ?? 1) - 1} />}
+          {question && <SuggestedQuestions question={question} />}
         </div>
       </div>
     </div>

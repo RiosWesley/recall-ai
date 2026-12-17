@@ -7,8 +7,8 @@
   min-height: 360px;
   padding: var(--sp-6) var(--sp-6) var(--sp-6);
   border-radius: var(--r-lg);
-  background: var(--paper);
-  box-shadow: var(--sh-1);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
   text-align: center;
   transition:
     background var(--dur-1) var(--ease-hover),

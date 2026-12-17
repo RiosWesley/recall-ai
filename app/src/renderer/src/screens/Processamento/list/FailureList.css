@@ -22,8 +22,8 @@
   padding: 0 var(--sp-5);
   list-style: none;
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: var(--sh-1), inset 3px 0 0 color-mix(in oklab, var(--warn) 70%, transparent);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge), inset 3px 0 0 color-mix(in oklab, var(--warn) 70%, transparent);
 }
 
 .prc-fail__item {

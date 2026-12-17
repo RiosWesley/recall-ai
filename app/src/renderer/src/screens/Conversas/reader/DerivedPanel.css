@@ -3,8 +3,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--r-lg);
-  background: var(--paper);
-  box-shadow: var(--sh-1);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
 }
 
 .dpanel__content {

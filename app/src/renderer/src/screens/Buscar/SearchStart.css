@@ -77,8 +77,8 @@
   height: 100%;
   padding: var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
   text-align: left;
   transition:
     box-shadow var(--dur-hover) var(--ease-hover),

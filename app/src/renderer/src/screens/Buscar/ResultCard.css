@@ -4,8 +4,8 @@
   gap: var(--sp-2);
   padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
   color: inherit;
   text-decoration: none;
   transition:

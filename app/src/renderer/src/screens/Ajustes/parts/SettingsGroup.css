@@ -31,8 +31,8 @@
 .aj-group__sheet {
   padding: var(--sp-1) var(--sp-5);
   border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: var(--sh-1);
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
 }
 
 .aj-row {
