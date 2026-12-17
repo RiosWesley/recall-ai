@@ -26,6 +26,17 @@ Se duas conversas empatam, ela vira uma conversa nova: juntar errado mistura dua
 
 Cada mensagem nova é comparada com as do mesmo minuto e da mesma pessoa na conversa: texto igual (ignorando a marca "editada" do export) ou, para mídia e apagadas, o mesmo tipo. Se já existe, só é ligada, não entra de novo. O que entra recebe a mesma identidade que a importação daria, então importar o arquivo depois não repete as mensagens de texto.
 
+### Juntar à mão
+
+Quando a mesma conversa ficou em dois lugares (um empate virou conversa nova, ou o mesmo grupo foi importado com nomes diferentes), dá para juntar as duas à mão (`src/core/chats/merge.ts`):
+
+- Em Conversas, abra uma delas e use "Juntar com outra conversa" no painel ao lado. Em Ajustes › WhatsApp, a conversa que empatou mostra "Juntar à mão".
+- A janela lista as conversas do mesmo tipo, com as que têm mais gente em comum no topo, e diz antes quantas mensagens entram e quantas já estavam lá. Nada muda até confirmar.
+- Quem escreve é casado por "Você", pelo mesmo nome, pela mesma pessoa já ligada, e, em conversa individual, pela única outra pessoa. As mensagens repetidas usam a mesma comparação da sincronização (mesmo minuto, mesma pessoa, texto igual ou mesmo tipo de mídia) e ficam uma vez só, com a mídia e as ligações da sincronização passadas para a que fica.
+- Fatos, momentos, resumos e busca da conversa que some são apagados e a conversa que fica volta para a fila (`enqueueForChat`). A sincronização passa a apontar para ela, com o motivo "como você escolheu" (`manual`).
+- Recusa juntar uma conversa com ela mesma, grupo com individual, duas conversas que o WhatsApp sincroniza ou enquanto a fila trabalha nelas.
+- Não dá para desfazer.
+
 ## O risco
 
 O WhatsApp não permite clientes não oficiais e pode restringir ou banir o número que usa um. O dono do projeto aceitou o risco com a condição de que a pessoa seja avisada na tela de conexão, antes de conectar. Se o WhatsApp recusar a conexão, a tela diz isso e sugere olhar o celular antes de tentar de novo.

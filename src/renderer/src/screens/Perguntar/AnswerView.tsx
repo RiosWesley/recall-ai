@@ -12,7 +12,7 @@ import { CopyButton } from './CopyButton'
 import { EngineNote } from './EngineNote'
 import { AskField } from './AskField'
 import { LiquidOrb } from '../../components/Orb/LiquidOrb'
-import { familyOf } from '../../components/PersonOrb/PersonOrb'
+import { familyOf, photoOf } from '../../components/PersonOrb/PersonOrb'
 import { OtherWay } from '../../components/OtherWay/OtherWay'
 import { messageText } from '../../lib/mediaText'
 import './AnswerView.css'
@@ -73,7 +73,7 @@ export function AnswerView({ question, cited, onCite, onAsk }: Props) {
         <header className="aview__head">
           {/* the answer's glass fills as it is read and written, in the colour of whoever said most; no sources, no liquid */}
           <span className="aview__vessel" aria-hidden>
-            <LiquidOrb size={88} level={level} family={lead ? familyOf(lead) : 'noir'} running={!done} />
+            <LiquidOrb size={88} level={level} family={lead ? familyOf(lead) : 'noir'} photo={lead ? photoOf(lead) : null} running={!done} />
           </span>
           {done ? <p className="t-label aview__when">{answer ? `Perguntado ${formatRelative(answer.askedAt)}` : 'Agora'}</p> : <StatusLine phase={phase} reading={reading} />}
           <h2 className="aview__q">{question}</h2>
