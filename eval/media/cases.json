@@ -1,0 +1,56 @@
+{
+  "_": "Invented media (eval/media/make.ps1) and the facts a reading must keep. Each fact is a list of alternatives; it counts when the reading contains any of them (accents and case ignored). A forbidden phrase in the reading is a wrong fact.",
+  "cases": [
+    {
+      "file": "PTT-20260310-WA0001.opus",
+      "kind": "audio",
+      "facts": [["carla"], ["dentista"], ["quinta"], ["12", "doze"], ["3 da tarde", "tres da tarde", "15h", "15:00"], ["180", "cento e oitenta"]]
+    },
+    {
+      "file": "PTT-20260310-WA0002.opus",
+      "kind": "audio",
+      "facts": [["rodrigo"], ["aluguel"], ["2.300", "2300", "dois mil e trezentos"], ["mudanca"], ["sabado"], ["21", "vinte e um"]]
+    },
+    {
+      "file": "PTT-20260311-WA0003.opus",
+      "kind": "audio",
+      "facts": [["recife"], ["3 de marco", "tres de marco", "dia 3"], ["10", "dez"], ["mar azul"], ["boa viagem"]]
+    },
+    {
+      "file": "PTT-20260312-WA0008.opus",
+      "kind": "audio",
+      "facts": [["marcos"], ["logistica"], ["abril"], ["4.500", "4500", "quatro mil e quinhentos"], ["churrasco"], ["lucia"], ["condominio"], ["terca"], ["passou no vestibular"], ["medicina"], ["950", "novecentos e cinquenta"], ["pneus"]],
+      "forbidden": ["nao passou"]
+    },
+    {
+      "file": "IMG-20260214-WA0004.jpg",
+      "kind": "image",
+      "facts": [["farmacia"], ["bem estar"], ["87,40", "87.40"], ["14/02/2026"], ["dipirona"], ["protetor solar"], ["debito"]]
+    },
+    {
+      "file": "IMG-20260601-WA0005.jpg",
+      "kind": "image",
+      "facts": [["festa junina"], ["girassol"], ["20/06"], ["16h"], ["1 kg de alimento", "1kg de alimento"]]
+    },
+    {
+      "file": "IMG-20260602-WA0006.jpg",
+      "kind": "image",
+      "facts": [["casa"], ["sol"], ["gram", "verde"], ["telhado", "vermelh"]]
+    },
+    {
+      "file": "PTT-20260313-WA0009.opus",
+      "kind": "audio",
+      "facts": [["rodrigo"], ["aluguel"], ["2.300", "2300", "dois mil e trezentos"], ["mudanca"], ["sabado"], ["21", "vinte e um"]]
+    },
+    {
+      "file": "IMG-20260215-WA0010.jpg",
+      "kind": "image",
+      "facts": [["farmacia"], ["bem estar"], ["87,40", "87.40"], ["14/02/2026"], ["dipirona"], ["protetor solar"], ["debito"]]
+    },
+    {
+      "file": "VID-20260420-WA0007.mp4",
+      "kind": "video",
+      "facts": [["padaria"], ["trigo dourado"], ["inauguracao"], ["5 de maio", "cinco de maio"], ["8", "oito"], ["cafe"]]
+    }
+  ]
+}

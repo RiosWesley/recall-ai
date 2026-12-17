@@ -13,6 +13,9 @@ import { createIngester } from './ingest.ts'
 import { localOffset, wallClock, type SyncMessage } from './message.ts'
 import { createParticipantResolver } from './participants.ts'
 import { refreshPhotos } from './photos.ts'
+import { downloadPendingMedia } from './mediaDownload.ts'
+import { unpack } from './mediaPayload.ts'
+import type { WAMessage } from 'baileys'
 import { createRunLog, type SyncRun, type SyncTrigger } from './runs.ts'
 import { ensureSyncSchema, getSetting, setSetting } from './schema.ts'
 import { WhatsAppSession, type CloseReason, type SessionEvent } from './session.ts'
@@ -214,6 +217,10 @@ export function createSyncController(deps: SyncDeps) {
       const api = session.api
       if (api) {
         await refreshPhotos(db, photosDir, { urlOf: api.photoUrl, download: async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer()) }, Math.floor(Date.now() / 1000), () => stopping)
+        // voice notes, photos and videos of what was stored; the media job reads them
+        const withFiles = await downloadPendingMedia(db, (payload) => api.downloadMedia(unpack<WAMessage>(payload)), () => stopping)
+        for (const chatId of withFiles) enqueueForChat(db, chatId)
+        if (withFiles.length) deps.onStored(withFiles)
       }
     } catch (err) {
       error = err instanceof Error ? err.message : String(err)

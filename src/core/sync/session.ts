@@ -4,7 +4,7 @@
 // mistake elsewhere cannot send anything in the person's name.
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import makeWASocket, { Browsers, DisconnectReason, defaultReconnectPolicy, fetchLatestWaWebVersion, useSqliteAuthState, type BaileysEventMap, type WASocket } from 'baileys'
+import makeWASocket, { Browsers, DisconnectReason, defaultReconnectPolicy, downloadMediaMessage, fetchLatestWaWebVersion, useSqliteAuthState, type BaileysEventMap, type WAMessage, type WASocket } from 'baileys'
 import Database from 'better-sqlite3'
 import { isIgnoredJid } from './jid.ts'
 
@@ -174,6 +174,8 @@ export class WhatsAppSession {
     return {
       groups: () => sock.groupFetchAllParticipating(),
       photoUrl: (jid: string) => sock.profilePictureUrl(jid, 'image', 15000),
+      // no reuploadRequest: asking the sender's phone to upload an expired file again would send a message
+      downloadMedia: (message: WAMessage) => downloadMediaMessage(message, 'buffer', {}),
     }
   }
 }

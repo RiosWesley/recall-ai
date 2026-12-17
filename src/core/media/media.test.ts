@@ -72,7 +72,7 @@ test('the export names its files in two ways, and the caption is what follows th
   assert.equal(attachmentName('<Mídia oculta>'), null)
   assert.equal(captionOf('IMG-20260310-WA0002.jpg (arquivo anexado)\nolha o cartaz'), 'olha o cartaz')
   assert.equal(captionOf('<Mídia oculta>'), '')
-  const msgs = [
+  const msgs: { kind: 'media' | 'text'; body: string }[] = [
     { kind: 'media', body: 'IMG-20260310-WA0002.jpg (arquivo anexado)' },
     { kind: 'text', body: 'IMG-20260310-WA0002.jpg' },
     { kind: 'media', body: '<attached: 00000013-AUDIO-2026-03-10-09-02-00.opus>' },

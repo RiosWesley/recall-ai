@@ -50,6 +50,12 @@ export function createIngester(db: Db, deps: IngestDeps) {
   const insert = db.prepare(
     'INSERT INTO messages (chat_id, identity, at, sec, ord, participant_id, kind, media_type, body, import_run_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
   )
+  // the file comes later (mediaDownload.ts), unless the message already has one (an export with media)
+  const wantMedia = db.prepare(
+    `INSERT OR IGNORE INTO sync_media (message_id, payload, ext, size) SELECT ?, ?, ?, ?
+     WHERE NOT EXISTS (SELECT 1 FROM media_files WHERE message_id = ? AND sha256 IS NOT NULL)`,
+  )
+  const noteMedia = (messageId: number, m: SyncMessage) => m.media && wantMedia.run(messageId, m.media.payload, m.media.ext, m.media.size, messageId)
 
   function runFor(syncRunId: number, chatId: number): number {
     const key = `sync:${syncRunId}:${chatId}`
@@ -92,11 +98,14 @@ export function createIngester(db: Db, deps: IngestDeps) {
         const existing = alreadyImported(chatId, at, participantId, m)
         if (existing !== null) {
           claim.run(m.chatJid, m.waId, existing)
+          noteMedia(existing, m)
           merged++
           continue
         }
         importRunId ??= runFor(syncRunId, chatId)
-        claim.run(m.chatJid, m.waId, insertNew(chatId, at, sec, participantId, m, importRunId))
+        const id = insertNew(chatId, at, sec, participantId, m, importRunId)
+        claim.run(m.chatJid, m.waId, id)
+        noteMedia(id, m)
         added++
       }
       if (importRunId !== null) {

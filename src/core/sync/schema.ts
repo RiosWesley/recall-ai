@@ -4,7 +4,7 @@
 // say where they came from and how WhatsApp ids map onto Recall's chats and participants.
 import type { Db } from '../db/open.ts'
 
-const SYNC_SCHEMA_VERSION = 1
+const SYNC_SCHEMA_VERSION = 2
 
 const statements: string[] = [
   /* 1 */ `
@@ -60,6 +60,18 @@ const statements: string[] = [
     added INTEGER NOT NULL DEFAULT 0,
     merged INTEGER NOT NULL DEFAULT 0,   -- messages already there from a file
     chats INTEGER NOT NULL DEFAULT 0,
+    error TEXT
+  );
+  `,
+  /* 2 */ `
+  -- Media files WhatsApp announced for stored messages, waiting to be downloaded (mediaDownload.ts).
+  -- payload is what the downloader needs (key, URL, decryption key), never the file itself.
+  CREATE TABLE IF NOT EXISTS sync_media (
+    message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+    payload TEXT NOT NULL,
+    ext TEXT NOT NULL,
+    size INTEGER NOT NULL DEFAULT 0,
+    tries INTEGER NOT NULL DEFAULT 0,
     error TEXT
   );
   `,

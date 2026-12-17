@@ -1,6 +1,7 @@
 // One WhatsApp message (as the library hands it over, live or from a history batch) reduced to
 // what Recall stores. Pure: the jid book that knows which privacy id is which phone is passed in.
 import { mapContent, type Mapped, type WaContent } from './content.ts'
+import { mediaToFetch, type MediaToFetch } from './mediaPayload.ts'
 import { isGroupJid, isIgnoredJid, isLidJid, isPhoneJid, normalizeJid } from './jid.ts'
 
 export interface SyncMessage extends Mapped {
@@ -15,6 +16,8 @@ export interface SyncMessage extends Mapped {
   pushName: string | null
   /** unix seconds */
   ts: number
+  /** a voice note, photo or video to download (mediaDownload.ts) */
+  media?: MediaToFetch
 }
 
 /** The fields of the library's WAMessage read here. */
@@ -75,7 +78,8 @@ export function toSyncMessage(m: WaMessageLike, book: JidBook): SyncMessage | nu
     if (!raw) return null
     senderJid = book.canonical(raw)
   }
-  return { ...mapped, chatJid, waId: key.id, fromMe, senderJid, pushName: m.pushName?.trim() || null, ts }
+  const media = mapped.kind === 'media' ? mediaToFetch(m) : null
+  return { ...mapped, chatJid, waId: key.id, fromMe, senderJid, pushName: m.pushName?.trim() || null, ts, ...(media ? { media } : {}) }
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
