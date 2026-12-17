@@ -1,0 +1,128 @@
+/* Ajustes > Dados: the folder part by part, then the two ways of erasing (DESIGN.md: inside a card, group with hairlines) */
+.aj-places {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.aj-places__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aj-places__list li,
+.aj-places__apart {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) 0;
+}
+
+.aj-places__list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.aj-places__apart {
+  margin-top: var(--sp-3);
+  border-top: 1px solid var(--line-strong);
+  padding-top: var(--sp-4);
+}
+
+.aj-places__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.aj-places__name {
+  font-size: 14px;
+  font-weight: var(--w-medium);
+}
+
+.aj-places__what {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-places__size {
+  flex: none;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.aj-places__folder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.aj-places__folder code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.aj-wipe {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.aj-wipe__body {
+  max-width: 64ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.aj-wipe__goes {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-left: var(--sp-5);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.aj-wipe__actions {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+}
+
+.aj-wipe__danger {
+  color: var(--warn);
+}
+
+.aj-wipe__error {
+  font-size: 13px;
+  color: var(--warn);
+}
+
+/* inside the dialog */
+.aj-wipe-keep {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.aj-wipe-keep legend {
+  padding: 0;
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-label);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+}
+
+.aj-wipe-word {
+  display: grid;
+  gap: var(--sp-2);
+  font-size: 14px;
+}

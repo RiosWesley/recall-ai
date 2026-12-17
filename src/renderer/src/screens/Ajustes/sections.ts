@@ -1,6 +1,6 @@
 import type { Family } from '../../components/Orb/families'
 
-export type SectionId = 'ia' | 'whatsapp' | 'aparencia' | 'atalhos' | 'sobre'
+export type SectionId = 'ia' | 'whatsapp' | 'aparencia' | 'atalhos' | 'dados' | 'sobre'
 
 /** Each section has its own orb, in the nav and over the section, so the two read as one place. */
 export const sections: { id: SectionId; label: string; hint: string; family: Family }[] = [
@@ -8,6 +8,7 @@ export const sections: { id: SectionId; label: string; hint: string; family: Fam
   { id: 'whatsapp', label: 'WhatsApp', hint: 'Manter as conversas em dia', family: 'matcha' },
   { id: 'aparencia', label: 'Aparência', hint: 'Tema, movimento e fotos', family: 'amber' },
   { id: 'atalhos', label: 'Atalhos de teclado', hint: 'Ctrl K busca de qualquer tela', family: 'noir' },
+  { id: 'dados', label: 'Dados', hint: 'Onde ficam, tamanho e apagar', family: 'clay' },
   { id: 'sobre', label: 'Sobre', hint: 'Versão, dados e licenças', family: 'champagne' },
 ]
 

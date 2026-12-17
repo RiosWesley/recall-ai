@@ -8,12 +8,14 @@ import { AtalhosSection } from './atalhos/AtalhosSection'
 import { AparenciaSection } from './aparencia/AparenciaSection'
 import { SobreSection } from './sobre/SobreSection'
 import { WhatsappSection } from './whatsapp/WhatsappSection'
+import { DadosSection } from './dados/DadosSection'
 
 const bodies: Record<SectionId, ComponentType> = {
   ia: IaSection,
   whatsapp: WhatsappSection,
   aparencia: AparenciaSection,
   atalhos: AtalhosSection,
+  dados: DadosSection,
   sobre: SobreSection,
 }
 
