@@ -168,6 +168,15 @@ app.whenReady().then(async () => {
     if (/^https?:/.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
   })
+  // nor does a link the window follows: the window only ever shows the app's own page
+  win.webContents.on('will-navigate', (e, url) => {
+    const current = win!.webContents.getURL()
+    const here = URL.canParse(current) ? new URL(current) : null
+    const there = URL.canParse(url) ? new URL(url) : null
+    if (here && there && there.protocol === here.protocol && there.host === here.host && there.pathname === here.pathname) return
+    e.preventDefault()
+    if (/^https?:/.test(url)) void shell.openExternal(url)
+  })
   if (process.env.ELECTRON_RENDERER_URL) await win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else await win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
 
