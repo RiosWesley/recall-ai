@@ -7,8 +7,11 @@ import type { UsageSummary, UsageLine, UsageDay } from '../core/ai/usage.ts'
 import type { Purpose } from '../core/ai/engine.ts'
 import type { EngineMode } from '../core/ai/mode.ts'
 import type { Backend as LocalBackend } from '../core/ai/local/catalog.ts'
+import type { OnboardingState, OnboardingStep } from '../core/onboarding/state.ts'
+import type { WipeOptions } from '../core/wipe/wipe.ts'
+import type { DerivedCounts } from '../core/wipe/derived.ts'
 
-export type { ImportPreview, ImportTarget, UnparsedLine, JobKind, JobStatus, Semantic, Via, UsageSummary, UsageLine, UsageDay, Purpose, EngineMode, LocalBackend }
+export type { ImportPreview, ImportTarget, UnparsedLine, JobKind, JobStatus, Semantic, Via, UsageSummary, UsageLine, UsageDay, Purpose, EngineMode, LocalBackend, OnboardingStep, WipeOptions, DerivedCounts }
 
 export interface UiMessage {
   id: string
@@ -330,6 +333,20 @@ export interface Api {
   'chats:mergePlan'(from: string, into: string): UiMergePlan
   /** merges `from` into `into` (it stops existing) and reads `into` again */
   'chats:merge'(from: string, into: string): UiMergePlan
+  /** the first-run flow: whether it shows now and where it stopped */
+  'onboarding:get'(): UiOnboarding
+  /** saves where the flow is (resumes there if the app closes); status 'pendente' reopens it */
+  'onboarding:save'(patch: Partial<OnboardingState>): UiOnboarding
+  /** what this computer has, for the recommended mode */
+  'onboarding:machine'(): UiMachine
+  /** where the data lives and how big each part is (Ajustes > Dados) */
+  'data:usage'(): UiDataUsage
+  /** deletes what the AI generated (messages stay) and queues it again; returns what was removed */
+  'data:wipeDerived'(): DerivedCounts
+  /** deletes everything and restarts the app in its first run; `confirmation` is the word the person typed */
+  'data:wipeAll'(options: WipeOptions, confirmation: string): void
+  /** opens the data folder or the local engine's folder in Explorer */
+  'data:openFolder'(which: 'dados' | 'modelos'): void
 }
 
 /** One mentioned name in one chat. `nameKey` 'n:<key>' with no chat means every chat where it counts as nobody known. */
@@ -551,4 +568,30 @@ export interface PushEvents {
   'local:progress': UiLocalTask
   /** the engine mode, key or local pieces changed */
   'engine:changed': null
+}
+
+export interface UiOnboarding extends OnboardingState {
+  show: boolean
+}
+
+export interface UiMachine {
+  /** the NVIDIA card nvidia-smi reports, if any */
+  gpu: string | null
+  vramBytes: number | null
+  ramBytes: number
+  /** free bytes on the disk that would hold the local engine */
+  freeBytes: number
+}
+
+export interface UiDataUsage {
+  folder: string
+  /** bytes: the database, media files, profile photos and the WhatsApp session */
+  db: number
+  media: number
+  photos: number
+  whatsapp: number
+  /** the local engine and its models, outside the data folder */
+  models: { folder: string; bytes: number }
+  /** what "apagar só o que a IA gerou" would remove */
+  derived: DerivedCounts
 }

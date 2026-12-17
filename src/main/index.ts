@@ -22,6 +22,10 @@ import { serveMedia } from './media/mediaScheme.ts'
 import { createAppearance } from './appearance.ts'
 import { setMediaRoot } from '../core/media/store.ts'
 import { windowState } from './windowState.ts'
+import { completeWipe } from '../core/wipe/wipe.ts'
+import { removeLocalEngine } from '../core/wipe/localEngine.ts'
+import { createDataHandlers } from './dataService.ts'
+import { createOnboardingHandlers } from './onboardingService.ts'
 
 // The data folder is %APPDATA%\recall in development and installed alike (docs/instalador.md): pinned
 // here so a product name in the installer can never move it. RECALL_USER_DATA picks an isolated
@@ -30,8 +34,10 @@ app.setPath('userData', process.env.RECALL_USER_DATA || join(app.getPath('appDat
 // the same id as the installer's shortcuts (electron-builder.yml), so the taskbar groups them
 if (app.isPackaged) app.setAppUserModelId('app.recall.desktop')
 // one Recall per data folder: a second launch brings the open window forward instead
-const primary = app.requestSingleInstanceLock()
-if (!primary) app.quit()
+// after "apagar tudo" the app starts itself again while the old process is still letting go of the lock
+const RESTARTED = '--recall-reiniciado'
+let primary = app.requestSingleInstanceLock()
+if (!primary && !process.argv.includes(RESTARTED)) app.quit()
 registerPhotoScheme()
 
 let win: BrowserWindow | null = null
@@ -44,7 +50,18 @@ app.on('second-instance', () => {
 const send = <E extends keyof PushEvents>(event: E, payload: PushEvents[E]) => win?.webContents.send(event, payload)
 
 app.whenReady().then(async () => {
-  if (!primary) return
+  for (let i = 0; !primary && process.argv.includes(RESTARTED) && i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 250))
+    primary = app.requestSingleInstanceLock()
+  }
+  if (!primary) return app.quit()
+  // a wipe asked for before the restart (Ajustes > Dados) is finished before anything opens a file
+  try {
+    completeWipe(app.getPath('userData'), { removeModels: removeLocalEngine })
+  } catch (err) {
+    dialog.showErrorBox('Recall', `Não foi possível terminar de apagar os dados: ${err instanceof Error ? err.message : String(err)}\n\nFeche programas que possam estar usando a pasta de dados e abra o Recall de novo; ele continua de onde parou.`)
+    return app.exit(1)
+  }
   const db = openDb(join(app.getPath('userData'), 'recall.db'))
   // audio, photos and videos of the chats, stored once by content (docs/midia.md)
   setMediaRoot(join(app.getPath('userData'), 'midia'))
@@ -132,6 +149,28 @@ app.whenReady().then(async () => {
     },
     ...engineHandlers({ db, holder: engine, keys, local }),
     ...appearance.handlers,
+    ...createOnboardingHandlers({ db, engineConfigured: () => engine.status().configured }),
+    ...createDataHandlers({
+      db,
+      userData: app.getPath('userData'),
+      stopJobs: () => runner.stop(),
+      startJobs: () => runner.start(),
+      async stopAll() {
+        local.cancel()
+        await runner.stop()
+        // logs this computer out of WhatsApp when connected; a dead network must not hold the wipe
+        await Promise.race([sync?.disconnect().catch(() => {}), new Promise((r) => setTimeout(r, 10_000))])
+        await sync?.stop()
+        await engine.stop()
+      },
+      restart() {
+        db.close()
+        app.relaunch({ args: [...process.argv.slice(1).filter((a) => a !== RESTARTED), RESTARTED] })
+        app.exit(0)
+      },
+      openFolder: (path) => void shell.openPath(path),
+      changed: () => (jobsChanged(), send('data:changed', null)),
+    }),
     'window:act'(action: 'minimize' | 'maximize' | 'close') {
       if (action === 'minimize') win?.minimize()
       else if (action === 'close') win?.close()

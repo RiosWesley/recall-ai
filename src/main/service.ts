@@ -20,6 +20,8 @@ import { SYNC_FORMAT } from '../core/sync/ingest.ts'
 import { photoLinks } from './sync/photoLinks.ts'
 import type { SyncChannels } from './sync/syncService.ts'
 import type { EngineChannels } from './engineIpc.ts'
+import type { DataChannels } from './dataService.ts'
+import type { OnboardingChannels } from './onboardingService.ts'
 
 export interface ServiceDeps {
   db: Db
@@ -38,7 +40,7 @@ export const localToday = () => {
 
 type Handlers = { [C in keyof Api]: (...args: Parameters<Api[C]>) => ReturnType<Api[C]> | Promise<ReturnType<Api[C]>> }
 
-export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'window:act' | 'appearance:get' | 'appearance:set' | SyncChannels | EngineChannels> {
+export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'window:act' | 'appearance:get' | 'appearance:set' | SyncChannels | EngineChannels | DataChannels | OnboardingChannels> {
   const { db } = d
 
   const importRun = (r: Record<string, unknown>): UiImportRun => ({
