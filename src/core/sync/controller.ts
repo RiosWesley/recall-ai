@@ -149,6 +149,7 @@ export function createSyncController(deps: SyncDeps) {
     else if (e.type === 'connecting') set({ phase: 'conectando', qr: null })
     else if (e.type === 'open') {
       onAccount(e.account)
+      setSetting(db, 'sync.paired', '1')
       set({ phase: 'conectado', qr: null, message: null })
       openWaiters.forEach((w) => w.resolve())
       openWaiters = []
@@ -159,7 +160,7 @@ export function createSyncController(deps: SyncDeps) {
     } else if (e.type === 'closed') {
       if (e.reason === 'local' || stopping) return
       if (e.reason === 'saiu') {
-        session.wipe()
+        forget()
         buffer.clear()
       }
       const message = e.reason === 'erro' && e.detail ? `${CLOSE_MESSAGES.erro} (${e.detail})` : CLOSE_MESSAGES[e.reason]
@@ -171,6 +172,13 @@ export function createSyncController(deps: SyncDeps) {
   }
 
   const session = new WhatsAppSession(dir, onSession, (m) => deps.log?.(`whatsapp: ${m}`))
+
+  /** Credentials of a finished pairing. A session file left by a pairing that never completed does not count. */
+  const paired = () => session.hasCredentials() && getSetting(db, 'sync.paired') === '1'
+  const forget = () => {
+    session.wipe()
+    setSetting(db, 'sync.paired', null)
+  }
 
   function waitOpen(): Promise<void> {
     if (live.phase === 'conectado' && session.api) return Promise.resolve()
@@ -190,7 +198,7 @@ export function createSyncController(deps: SyncDeps) {
   }
 
   async function pass(trigger: SyncTrigger) {
-    if (live.busy || !session.hasCredentials()) return
+    if (live.busy || !paired()) return
     touchedByRun.clear()
     const run = runs.begin(trigger)
     set({ busy: true })
@@ -235,7 +243,8 @@ export function createSyncController(deps: SyncDeps) {
     /** On app start: a paired account connects and runs the opening pass; then every few hours. */
     start() {
       schedule()
-      if (session.hasCredentials()) void pass('abertura')
+      if (!paired() && session.hasCredentials()) forget()
+      if (paired()) void pass('abertura')
     },
 
     async stop() {
@@ -247,12 +256,12 @@ export function createSyncController(deps: SyncDeps) {
     status(): SyncState {
       return {
         ...live,
-        account: session.hasCredentials() && getSetting(db, 'sync.account') ? { jid: getSetting(db, 'sync.account')!, name: getSetting(db, 'sync.accountName') ?? null } : null,
+        account: paired() && getSetting(db, 'sync.account') ? { jid: getSetting(db, 'sync.account')!, name: getSetting(db, 'sync.accountName') ?? null } : null,
         consentAt: getSetting(db, 'sync.consentAt') ?? null,
         lastPass: runs.lastPass(),
         sinceLastPass: runs.addedSinceLastPass(),
         selected: chats.selectedJids().size,
-        nextAt: nextAt && session.hasCredentials() ? new Date(nextAt).toISOString() : null,
+        nextAt: nextAt && paired() ? new Date(nextAt).toISOString() : null,
       }
     },
 
@@ -263,7 +272,7 @@ export function createSyncController(deps: SyncDeps) {
       if (!accepted) throw new Error('Confirme que leu o aviso antes de conectar.')
       setSetting(db, 'sync.consentAt', new Date().toISOString())
       if (session.running) return
-      if (session.hasCredentials()) return void pass('manual')
+      if (paired()) return void pass('manual')
       set({ phase: 'conectando', message: null, qr: null })
       await session.start()
       // the first pass runs once the phone confirms the pairing
@@ -272,9 +281,9 @@ export function createSyncController(deps: SyncDeps) {
 
     /** Stops pairing before the code is read. */
     async cancel() {
-      if (session.hasCredentials() && live.phase !== 'qr') return
+      if (paired() && live.phase !== 'qr') return
       await session.stop()
-      session.wipe()
+      forget()
       set({ phase: 'desligado', qr: null, message: null })
     },
 
@@ -297,6 +306,7 @@ export function createSyncController(deps: SyncDeps) {
         await session.logout()
       } finally {
         stopping = false
+        forget()
       }
       // the account id stays, only to notice if a different number connects next
       buffer.clear()

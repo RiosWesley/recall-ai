@@ -1,0 +1,255 @@
+/* Ajustes > WhatsApp. Cards hold flat rows and text (DESIGN.md rule 1); one ink button per state. */
+
+.wa-notice,
+.wa-last__error {
+  max-width: 60ch;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.wa-notice::before,
+.wa-last__error::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--sp-2);
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.wa-foot {
+  max-width: 64ch;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+/* the warning */
+.wa-risk {
+  display: grid;
+  gap: var(--sp-5);
+  max-width: 760px;
+}
+
+.wa-risk__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.wa-risk__list strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+
+.wa-risk__list li {
+  position: relative;
+  padding-left: var(--sp-5);
+}
+
+.wa-risk__list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.45em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.wa-risk__list li.is-risk::before {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.wa-risk__consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid rgb(19 20 22 / 0.07);
+}
+
+.wa-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: var(--w-medium);
+  cursor: pointer;
+}
+
+.wa-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.wa-check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* the pairing code */
+.wa-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-6);
+  max-width: 760px;
+}
+
+.wa-qr__code {
+  flex: none;
+  border-radius: var(--r-sm);
+}
+
+.wa-qr__bg {
+  fill: var(--paper);
+}
+
+.wa-qr__dots {
+  fill: var(--ink);
+}
+
+.wa-qr__side {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-4);
+  flex: 1 1 260px;
+}
+
+.wa-qr__steps {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-left: var(--sp-5);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+
+/* last sync and the actions under the hero */
+.wa-last {
+  display: grid;
+  gap: 2px;
+  max-width: 60ch;
+}
+
+.wa-last__main {
+  font-size: 14px;
+  font-weight: var(--w-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-last__more {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-actions {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.wa-actions__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* the conversations */
+.wa-pick__count {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.wa-pick__search {
+  max-width: 320px;
+  border-radius: var(--r-pill);
+  padding: 0 var(--sp-4);
+}
+
+.wa-pick {
+  display: grid;
+  margin: 0;
+  padding: var(--sp-2);
+  list-style: none;
+}
+
+.wa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 56px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  transition: background-color var(--dur-hover) var(--ease-hover);
+}
+
+.wa-row + .wa-row {
+  box-shadow: 0 -1px 0 rgb(19 20 22 / 0.05);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wa-row:hover {
+    background: rgb(19 20 22 / 0.03);
+  }
+}
+
+.wa-row__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wa-row__name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wa-row__meta {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.wa-row.is-on .wa-row__merge {
+  color: var(--ink-2);
+}
+
+.wa-empty {
+  max-width: 760px;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.wa-pick__more {
+  justify-self: start;
+}
+
+@media (max-width: 1240px) {
+  .wa-risk__list {
+    grid-template-columns: 1fr;
+  }
+}

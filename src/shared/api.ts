@@ -29,6 +29,8 @@ export interface UiParticipant {
   personId: string
   isSelf: boolean
   messages: number
+  /** profile photo saved by the WhatsApp connection (recall-photo:// address), when there is one */
+  photo?: string | null
 }
 
 export interface UiChat {
@@ -46,6 +48,8 @@ export interface UiChat {
   indexed: boolean
   /** what enrichment stored for this chat, counted as chats:derived returns it */
   derived: { facts: number; events: number; summaries: number }
+  /** group or contact photo saved by the WhatsApp connection, when there is one */
+  photo?: string | null
 }
 
 export interface UiImportRun {
@@ -203,6 +207,61 @@ export interface Api {
   'asked:list'(): UiAsked[]
   /** what Início shows beyond people and the timeline; `today` is 'YYYY-MM-DD' */
   'home:get'(today: string): UiHome
+  /** the WhatsApp connection: state, last sync, what is waiting */
+  'sync:status'(): UiSyncStatus
+  /** conversations WhatsApp reported, chosen ones first */
+  'sync:chats'(): UiSyncChat[]
+  /** starts pairing; `accepted` says the person read the warning and agreed */
+  'sync:connect'(accepted: boolean): UiSyncStatus
+  /** stops pairing before the code is read */
+  'sync:cancel'(): void
+  /** keeps a conversation in sync, or stops */
+  'sync:choose'(jid: string, on: boolean): void
+  'sync:now'(): void
+  /** logs this computer out of WhatsApp and deletes the credentials; messages stay */
+  'sync:disconnect'(): void
+}
+
+export type UiSyncPhase = 'desligado' | 'qr' | 'conectando' | 'conectado' | 'erro'
+
+export interface UiSyncStatus {
+  phase: UiSyncPhase
+  /** the code to show while pairing */
+  qr: string | null
+  account: { name: string | null; phone: string | null } | null
+  /** why the connection is off or failed */
+  message: string | null
+  /** history the phone is still sending after pairing, 0-100 */
+  progress: number | null
+  /** a sync pass is running */
+  busy: boolean
+  /** when the person last agreed to the warning, ISO */
+  consentAt: string | null
+  lastPass: { at: string; added: number; merged: number; chats: number; error: string | null } | null
+  /** messages that arrived after the last pass */
+  sinceLastPass: number
+  selected: number
+  /** next periodic pass, ISO */
+  nextAt: string | null
+  /** screenshots only: a fake connection that never reaches WhatsApp */
+  preview?: boolean
+}
+
+/** How a WhatsApp conversation merges into Recall: by recent messages, phone, name, as a new chat, or new because two chats looked the same. */
+export type UiSyncMatch = 'mensagens' | 'telefone' | 'nome' | 'nova' | 'ambigua'
+
+export interface UiSyncChat {
+  jid: string
+  name: string
+  kind: 'grupo' | 'direta'
+  /** last activity WhatsApp reported, ISO */
+  lastAt: string | null
+  selected: boolean
+  /** decided when it is chosen */
+  merge: { chatId: string | null; chatName: string | null; reason: UiSyncMatch } | null
+  photo: string | null
+  /** recent messages in memory, stored if it is chosen now */
+  waiting: number
 }
 
 export interface UiPerson {
@@ -216,6 +275,8 @@ export interface UiPerson {
   scoped: number
   first: string | null
   last: string | null
+  /** profile photo saved by the WhatsApp connection, when there is one */
+  photo?: string | null
 }
 
 export interface UiJoinSuggestion {
@@ -322,4 +383,5 @@ export interface PushEvents {
   'jobs:changed': null
   'data:changed': null
   'ask:event': { askId: string; event: UiAskEvent }
+  'sync:changed': null
 }

@@ -8,6 +8,7 @@ import { listAsked } from '../core/search/history.ts'
 import type { Api, UiAnswer, UiEvent, UiFact, UiPerson } from '../shared/api.ts'
 import { MESSAGE_COLUMNS, messagesByIds, toUiMessage, type MessageRow } from './convert.ts'
 import { messagesThisWeek, recentChanges } from './home.ts'
+import { personPhoto, photoLinks } from './sync/photoLinks.ts'
 
 type Handlers = { [C in keyof Api]: (...args: Parameters<Api[C]>) => ReturnType<Api[C]> }
 type PeopleChannels = 'people:list' | 'people:get' | 'people:join' | 'people:undoJoin' | 'people:separate' | 'people:name' | 'people:dismiss' | 'people:undismiss' | 'timeline:get' | 'timeline:monthly' | 'asked:list' | 'home:get'
@@ -56,7 +57,8 @@ export function createPeopleService(db: Db, changed: () => void): Pick<Handlers,
   const after = <T>(r: T) => (changed(), r)
   return {
     'people:list'(scope) {
-      const people = listPeople(db, { since: scope.since, chatId: scope.chatId ? Number(scope.chatId) : undefined }).map(toUiPerson)
+      const photos = photoLinks(db)
+      const people = listPeople(db, { since: scope.since, chatId: scope.chatId ? Number(scope.chatId) : undefined }).map((p) => ({ ...toUiPerson(p), photo: personPhoto(photos, p.participantIds) }))
       const mentioned = listMentioned(db)
         .filter((m) => m.facts >= MENTIONED_MIN)
         .map((m) => ({ id: m.key, name: m.name, facts: m.facts }))
@@ -97,7 +99,7 @@ export function createPeopleService(db: Db, changed: () => void): Pick<Handlers,
         .prepare(`SELECT ${MESSAGE_COLUMNS} FROM messages WHERE participant_id IN (SELECT value FROM json_each(?)) AND kind = 'text' ORDER BY at DESC, ord DESC LIMIT 3`)
         .all(JSON.stringify(id.participantIds)) as MessageRow[]
       return {
-        person: toUiPerson(person),
+        person: { ...toUiPerson(person), photo: personPhoto(photoLinks(db), person.participantIds) },
         participants: participants.map((p) => ({ id: `p${p.participant_id}`, chatId: String(p.chat_id), name: p.display_name, messages: p.n, lastAt: p.last })),
         mentioned: false,
         about: toUiAbout(about),

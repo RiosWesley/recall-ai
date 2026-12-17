@@ -6,9 +6,11 @@ import { parseSection, type SectionId } from './sections'
 import { IaSection } from './ia/IaSection'
 import { AtalhosSection } from './atalhos/AtalhosSection'
 import { SobreSection } from './sobre/SobreSection'
+import { WhatsappSection } from './whatsapp/WhatsappSection'
 
 const bodies: Record<SectionId, ComponentType> = {
   ia: IaSection,
+  whatsapp: WhatsappSection,
   atalhos: AtalhosSection,
   sobre: SobreSection,
 }

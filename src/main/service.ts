@@ -14,6 +14,9 @@ import type { Api, JobAction, UiAnswer, UiAskEvent, UiChat, UiImportRun, UiJob, 
 import { MESSAGE_COLUMNS, messagesByIds, toCoreFilters, toUiFilters, toUiMessage, type MessageRow } from './convert.ts'
 import { createPeopleService } from './peopleService.ts'
 import { saveAsked } from '../core/search/history.ts'
+import { SYNC_FORMAT } from '../core/sync/ingest.ts'
+import { photoLinks } from './sync/photoLinks.ts'
+import type { SyncChannels } from './sync/syncService.ts'
 
 export interface ServiceDeps {
   db: Db
@@ -32,7 +35,7 @@ export const localToday = () => {
 
 type Handlers = { [C in keyof Api]: (...args: Parameters<Api[C]>) => ReturnType<Api[C]> | Promise<ReturnType<Api[C]>> }
 
-export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'engine:setKey' | 'engine:clearKey' | 'engine:test' | 'window:act'> {
+export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'engine:setKey' | 'engine:clearKey' | 'engine:test' | 'window:act' | SyncChannels> {
   const { db } = d
 
   const importRun = (r: Record<string, unknown>): UiImportRun => ({
@@ -91,7 +94,8 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
       return { ...run, participants: r.participants }
     },
 
-    'import:history': () => (db.prepare(`${RUNS} ORDER BY r.id DESC`).all() as Record<string, unknown>[]).map(importRun),
+    // what the WhatsApp connection brought is told in its own place (Ajustes > WhatsApp), not as files
+    'import:history': () => (db.prepare(`${RUNS} WHERE r.format != ? ORDER BY r.id DESC`).all(SYNC_FORMAT) as Record<string, unknown>[]).map(importRun),
 
     'chats:list'(): UiChat[] {
       const chats = db.prepare('SELECT id, name, kind FROM chats ORDER BY id').all() as { id: number; name: string; kind: 'group' | 'direct' }[]
@@ -107,6 +111,7 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
       const indexed = db.prepare("SELECT status FROM jobs WHERE chat_id = ? AND kind = 'index' ORDER BY id DESC LIMIT 1").pluck()
       // same filters as chats:derived, so a count always matches the list it stands for
       const v = INDEX_VERSION
+      const photos = photoLinks(db)
       const derived = db.prepare(
         `SELECT (SELECT count(*) FROM facts WHERE chat_id = @id AND version = @extract AND id NOT IN (SELECT fact_id FROM fact_links WHERE kind IN ('repeat', 'doubt'))) facts,
                 (SELECT count(*) FROM events WHERE chat_id = @id AND version = @extract AND coalesce(importance, 2) >= 2) events,
@@ -121,7 +126,7 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
           kind: c.kind === 'group' ? 'grupo' : 'direta',
           participants: parts
             .filter((p) => p.chat_id === c.id)
-            .map((p) => ({ id: `p${p.id}`, chatId: String(c.id), name: p.name, personId: p.person_key, isSelf: p.is_self === 1, messages: p.n })),
+            .map((p) => ({ id: `p${p.id}`, chatId: String(c.id), name: p.name, personId: p.person_key, isSelf: p.is_self === 1, messages: p.n, photo: photos.participant(p.id) })),
           messageCount: s.n,
           firstAt: s.first,
           lastAt: s.last,
@@ -129,6 +134,7 @@ export function createService(d: ServiceDeps): Omit<Handlers, 'import:pick' | 'e
           lastImport: li ? { fileName: li.file_name, at: li.imported_at } : null,
           indexed: indexed.get(c.id) === 'done',
           derived: derived.get({ id: c.id, extract: v.extract, summaries: v.summaries }) as UiChat['derived'],
+          photo: photos.chat(c.id),
         }
       })
     },

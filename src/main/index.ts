@@ -8,9 +8,15 @@ import { createService } from './service.ts'
 import { createEngineHolder } from './engineKey.ts'
 import { runSmoke } from './smoke.ts'
 import type { PushEvents } from '../shared/api.ts'
+import { createSyncController } from '../core/sync/controller.ts'
+import { ensureSyncSchema } from '../core/sync/schema.ts'
+import { createSyncHandlers, type SyncHandlers } from './sync/syncService.ts'
+import { previewSync } from './sync/preview.ts'
+import { registerPhotoScheme, servePhotos } from './sync/photoScheme.ts'
 
 // an isolated data folder for smoke runs and experiments
 if (process.env.RECALL_USER_DATA) app.setPath('userData', process.env.RECALL_USER_DATA)
+registerPhotoScheme()
 
 let win: BrowserWindow | null = null
 const send = <E extends keyof PushEvents>(event: E, payload: PushEvents[E]) => win?.webContents.send(event, payload)
@@ -37,8 +43,33 @@ app.whenReady().then(async () => {
     emitAsk: (askId, event) => send('ask:event', { askId, event }),
   })
 
+  // the WhatsApp connection; RECALL_SYNC_PREVIEW swaps in a fake one for screenshots (preview.ts)
+  let syncChanged: NodeJS.Timeout | null = null
+  const sendSyncChanged = () => (syncChanged ??= setTimeout(() => ((syncChanged = null), send('sync:changed', null)), 200))
+  let sync: ReturnType<typeof createSyncController> | null = null
+  let syncHandlers: SyncHandlers
+  if (process.env.RECALL_SYNC_PREVIEW) {
+    ensureSyncSchema(db)
+    syncHandlers = previewSync(db, process.env.RECALL_SYNC_PREVIEW, sendSyncChanged)
+  } else {
+    sync = createSyncController({
+      db,
+      userData: app.getPath('userData'),
+      onStored: () => {
+        runner.kick()
+        jobsChanged()
+        send('data:changed', null)
+      },
+      onChange: sendSyncChanged,
+      log: (msg) => console.error(msg),
+    })
+    syncHandlers = createSyncHandlers(sync)
+  }
+  servePhotos(join(app.getPath('userData'), 'whatsapp', 'fotos'))
+
   const all = {
     ...service,
+    ...syncHandlers,
     async 'import:pick'() {
       const r = await dialog.showOpenDialog(win!, {
         title: 'Escolha o export do WhatsApp',
@@ -104,7 +135,11 @@ app.whenReady().then(async () => {
   else await win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
 
   runner.start()
-  app.on('before-quit', () => void runner.stop())
+  sync?.start()
+  app.on('before-quit', () => {
+    void runner.stop()
+    void sync?.stop()
+  })
 
   if (process.env.RECALL_SMOKE_DIR) {
     const code = await runSmoke(win, process.env.RECALL_SMOKE_DIR)

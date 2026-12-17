@@ -13,4 +13,4 @@ export interface Bridge {
   pathForFile(file: File): string
 }
 
-export const PUSH_EVENTS = ['jobs:changed', 'data:changed', 'ask:event'] as const satisfies (keyof PushEvents)[]
+export const PUSH_EVENTS = ['jobs:changed', 'data:changed', 'ask:event', 'sync:changed'] as const satisfies (keyof PushEvents)[]
