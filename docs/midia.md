@@ -13,7 +13,7 @@ Importar um export com mídia depois de uma importação sem mídia, ou depois d
 
 ## Como é lido
 
-Uma tarefa nova na fila, "Áudios, fotos e vídeos" (`media`), lê os arquivos que ainda não têm leitura e, ao terminar, refaz a busca, os fatos e os resumos da conversa. Uma leitura que falhou é tentada de novo até 3 vezes. Falta de chave, de cota ou de rede pausa a tarefa, como nas outras.
+Uma tarefa nova na fila, "Áudios, fotos e vídeos" (`media`), lê os arquivos que ainda não têm leitura e, ao terminar, refaz a busca, os fatos e os resumos da conversa. Uma leitura que falhou é tentada de novo até 3 vezes; "Reprocessar" a conversa devolve as tentativas. Falta de chave, de cota ou de rede pausa a tarefa, como nas outras. No modo local sem o ffmpeg, áudios e vídeos ficam esperando sem contar tentativa, as fotos da conversa são lidas mesmo assim, e a tarefa volta sozinha quando o ffmpeg é instalado. Na nuvem, os arquivos enviados junto com o pedido somam no máximo 48 MB na memória ao mesmo tempo.
 
 O texto é guardado com o tipo (transcrição ou descrição) e o modelo que o fez, e chega aos modelos marcado como `[Áudio, transcrição automática]`, `[Imagem, descrição automática]` ou `[Vídeo, descrição automática]`, com `[Legenda]` para o que a pessoa escreveu. Quando um trecho tem mídia lida, o prompt avisa que essas linhas não foram digitadas e podem ter erros.
 
