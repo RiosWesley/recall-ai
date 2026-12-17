@@ -4,13 +4,11 @@ import { ScreenFrame } from './kit/ScreenFrame'
 import { SettingsNav } from './parts/SettingsNav'
 import { parseSection, type SectionId } from './sections'
 import { IaSection } from './ia/IaSection'
-import { AparenciaSection } from './aparencia/AparenciaSection'
 import { AtalhosSection } from './atalhos/AtalhosSection'
 import { SobreSection } from './sobre/SobreSection'
 
 const bodies: Record<SectionId, ComponentType> = {
   ia: IaSection,
-  aparencia: AparenciaSection,
   atalhos: AtalhosSection,
   sobre: SobreSection,
 }

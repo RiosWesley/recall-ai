@@ -9,6 +9,7 @@
 }
 
 .inicio__inner {
+  animation: inicio-in var(--dur-3) var(--ease-out);
   max-width: 1320px;
   margin: 0 auto;
   /* the scroll end clears the floating dock and the "+" bead that rises out of it */
@@ -60,5 +61,11 @@
 @media (max-width: 1240px) {
   .inicio__inner {
     padding-inline: var(--sp-6);
+  }
+}
+
+@keyframes inicio-in {
+  from {
+    opacity: 0;
   }
 }

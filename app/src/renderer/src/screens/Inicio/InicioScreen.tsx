@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { chats, today, useDirectory } from '../../data/directory'
-import { useIpc } from '../../data/useIpc'
+import { useIpc, type Query } from '../../data/useIpc'
 import { PeopleCluster } from './PeopleCluster'
 import { FeaturedMemory } from './FeaturedMemory'
 import { RecentImport } from './RecentImport'
@@ -16,6 +16,9 @@ const sixtyDaysAgo = () => {
   d.setDate(d.getDate() - 60)
   return d.toISOString().slice(0, 10)
 }
+
+/** A query that has answered at least once, with data or with an error. */
+const settled = (q: Query<unknown>) => q.data !== undefined || q.error !== null
 
 /** Route: #/inicio. Built only from what is stored: people, their counts, events, facts, imports, past questions. */
 export function InicioScreen() {
@@ -51,6 +54,13 @@ function InicioHome() {
   const merge = pair?.a && pair.b ? { a: pair.a, b: pair.b } : undefined
   const question = asked.data?.[0]?.question
   const nameHints = useMemo(() => new Map(home.data?.about.map((a) => [a.personId, a.nameHint])), [home.data])
+
+  // Six answers build this screen. Drawn as each one lands, the hero changes person and the capsules
+  // push each other along the band: it reads as a flicker. So the first picture waits for all of them
+  // and comes in once; after that, new data updates in place.
+  const shown = useRef(false)
+  shown.current ||= [all, lately, timeline, imports, asked, home].every(settled) && (!selected || settled(detail))
+  if (!shown.current) return <div className="inicio" aria-busy />
 
   return (
     <div className="inicio">

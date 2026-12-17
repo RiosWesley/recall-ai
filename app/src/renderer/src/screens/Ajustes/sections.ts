@@ -1,11 +1,10 @@
 import type { Family } from '../../components/Orb/families'
 
-export type SectionId = 'ia' | 'aparencia' | 'atalhos' | 'sobre'
+export type SectionId = 'ia' | 'atalhos' | 'sobre'
 
 /** Each section has its own orb, in the nav and over the section, so the two read as one place. */
 export const sections: { id: SectionId; label: string; hint: string; family: Family }[] = [
   { id: 'ia', label: 'Motor de IA', hint: 'Chave, gastos e o que sai daqui', family: 'fjord' },
-  { id: 'aparencia', label: 'Aparência', hint: 'Movimento, densidade e orbes', family: 'iris' },
   { id: 'atalhos', label: 'Atalhos de teclado', hint: 'Ctrl K busca de qualquer tela', family: 'noir' },
   { id: 'sobre', label: 'Sobre', hint: 'Versão, dados e licenças', family: 'champagne' },
 ]

@@ -1,7 +1,0 @@
-.aj-orbs {
-  display: flex;
-}
-
-.aj-orbs .orb + .orb {
-  margin-left: -16px;
-}
